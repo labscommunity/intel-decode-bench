@@ -88,6 +88,14 @@ class Reference(unittest.TestCase):
                 pairs = score_reference.matched(pcs, ref, cohorts)
                 self.assertEqual(tuple(pairs[i]["replicas"] for i in (0, 3)), counts)
                 self.assertEqual(pairs[-1]["reference_format"], weights)
+                self.assertEqual(pcs[0]["source"], ref[0]["source"])
+                self.assertEqual(pcs[0]["source_revision"], ref[0]["source_revision"])
+                self.assertEqual(pcs[0]["artifact_repo"], "OpenVINO/Qwen3-14B-int4-ov")
+                self.assertEqual(ref[0]["artifact_repo"], repo)
+                self.assertEqual(ref[0]["revision"], reference.release(dev, "qwen14")["revision"])
+                self.assertEqual(
+                    ref[0]["activation_dtype"], "float16" if dev == "rtx6000" else "bfloat16"
+                )
                 curve = intelinside.to_file(ref)
                 self.assertEqual((curve["quant"], curve["modelRepo"]), (quant, repo))
                 self.assertIn(

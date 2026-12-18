@@ -18,7 +18,7 @@ from sharing import UNITS, assert_private_details_absent
 OUT = ROOT / "intelinside"
 BASE = "https://www.intelinside.ai/docs/"
 DISPLAY = {"alpha": "PC A", "beta": "PC B", "lunar": "Lunar Lake"}
-METRICS = "device key runtime model date concurrency repeats input_tokens output_tokens decode_tps min_tps max_tps per_stream_share wall_tps median_ttft_ms p95_ttft_ms requests generated_tokens gpu weights version vs_internal_eight kv_cache_gb"
+METRICS = "device key runtime model source source_revision artifact_repo revision activation_dtype date concurrency repeats input_tokens output_tokens decode_tps min_tps max_tps per_stream_share wall_tps median_ttft_ms p95_ttft_ms requests generated_tokens gpu weights version vs_internal_eight kv_cache_gb"
 COUNTS = "gpu model device streams reference_tps pc_tps raw_ratio replicas total_requests ideal_fleet_tps required_fraction low high reference_format pc_format reference_runtime pc_runtime fixed_demand_pcs fixed_demand_tps fixed_allocation"
 PAIR = "key per_pc total_concurrency repeats requests generated_tokens paired_tps min_tps max_tps projected ratio"
 CONTROL = "device concurrency base_decode_tps chat_decode_tps change_pct"

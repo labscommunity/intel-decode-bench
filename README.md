@@ -46,6 +46,8 @@ For Qwen3 30B, these counts require 1,152 and 1,280 simultaneous PC requests res
 
 ## Evidence and tools
 
+The [data guide](docs/DATA.md) explains the tables, units, joins and calculation for a single result.
+
 - Download [the calculator](report/capacity.html) as a raw file and open it locally. It works offline. Choose a measured GPU or a custom target. Adjust the fraction of throughput retained to allow for routing overhead. For example, Qwen3 30B at 90% of the summed Alpha rates requires 11 PCs to match the eight-stream H100 measurement. This scenario is separate from the measured two-PC result.
 - [Intel medians](derived/summary.csv), [NVIDIA medians](derived/reference.csv) and [capacity estimates](derived/capacity.csv) cover 1, 2, 4 and 8 streams. The capacity table includes unrounded ratios, observed sensitivity, simultaneous requests needed and the fixed-demand calculation.
 - [Run inventory](derived/volume.csv) counts timed cohorts, requests and tokens separately for the primary results, follow-up tests and paired runs. Calibration, warm-ups and failed attempts are excluded.
@@ -74,6 +76,8 @@ python3 -m venv .venv
 The verifier checks the committed SHA-256 digests, rebuilds in a temporary directory and reruns the test suite without modifying the checkout. A separate [audit](scripts/audit.py) checks both the physical pair and each fixed-demand allocation. It uses binary search on raw event times and exact rational arithmetic to check the medians, rounded counts and ranges. It can also run alone with `python3 scripts/audit.py` using only the standard library. Use `.venv/bin/python scripts/build.py` to regenerate files after a new import.
 
 To check both upload formats, pass local copies of the [site file schema](https://github.com/labscommunity/intelinside/blob/main/results/schema.json) and [OpenAPI document](https://www.intelinside.ai/api/openapi.json) as `--file-schema` and `--openapi`. The command validates the actual curves and example request structures offline. The placeholder numeric rig ID stays in memory. To prepare a local set of eligible primary results for review, use `python3 scripts/intelinside.py --catalog --stage-ready .work/ready`. The only network action reads the live catalog.
+
+For an optional browser test, use Node with Playwright 1.63.0 and Chromium. Run `node tests/browser.cjs` from this directory. If the browser is installed separately, set `CHROME` to its executable path. The test uses `python3` for the CSV and ZIP inputs. It compares every workload and four planning assumptions per point against the rendered private calculator and the HTML inside the site package with networking disabled. It checks three screen widths.
 
 ## Run on a benchmark machine
 

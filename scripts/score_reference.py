@@ -107,7 +107,7 @@ def validate(path, load_study=False, chat=False):
         row.update(
             gpu=info["gpu"],
             gpu_count=1,
-            weights=meta["weights"],
+            activation_dtype=resolved["dtype"].removeprefix("torch."),
             method=info["method"],
             version=info["versions"]["vllm"],
             cuda=info["cuda"],
