@@ -13,10 +13,10 @@ import pymupdf
 from analyze import HW, MODELS, ROOT, require
 
 import report
+from sharing import UNITS, assert_private_details_absent
 
 OUT = ROOT / "intelinside"
 BASE = "https://www.intelinside.ai/docs/"
-UNITS = {"alpha": "pc-a", "beta": "pc-b", "lunar": "lunar", "h100": "h100", "b200": "b200"}
 DISPLAY = {"alpha": "PC A", "beta": "PC B", "lunar": "Lunar Lake"}
 METRICS = "device key runtime model date concurrency repeats input_tokens output_tokens decode_tps min_tps max_tps per_stream_share wall_tps median_ttft_ms p95_ttft_ms requests generated_tokens gpu weights version vs_internal_eight kv_cache_gb"
 COUNTS = "gpu model device streams reference_tps pc_tps raw_ratio replicas total_requests low high reference_format pc_format reference_runtime pc_runtime fixed_demand_pcs fixed_demand_tps fixed_allocation"
@@ -132,34 +132,6 @@ def method(points, refs, files):
         .replace("<!--FILES-->", tables)
         .encode()
     )
-
-
-def assert_private_details_absent(s):
-    lower = s.lower()
-    for flag in (
-        "/users/",
-        "/home/",
-        "c:\\users",
-        "@localhost",
-        "127.0.0.1",
-        "192.168.",
-        "intel-decode-bench",
-        "planning brief",
-        "output_sha256",
-        "input_ids_sha256",
-        "token_us",
-        "prompt_token_ids",
-        "service byte",
-        "private",
-        "bearer ",
-        "api_key",
-        "ssh-ed25519",
-        "nova lake",
-        "node_id=",
-        "alpha",
-        "beta",
-    ):
-        require(flag not in lower, "review site preview for " + flag)
 
 
 def package(study):

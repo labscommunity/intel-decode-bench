@@ -55,7 +55,7 @@ python3 -m venv .venv
 
 The verifier checks the committed SHA-256 digests, rebuilds in a temporary directory and reruns the test suite without modifying the checkout. A separate [audit](scripts/audit.py) uses binary search on raw event times and exact rational arithmetic to check the medians, rounded counts and ranges. It can also run alone with `python3 scripts/audit.py` using only the standard library. Use `.venv/bin/python scripts/build.py` to regenerate files after a new import.
 
-To check both upload formats, pass local copies of the [site file schema](https://github.com/labscommunity/intelinside/blob/main/results/schema.json) and [OpenAPI document](https://www.intelinside.ai/api/openapi.json) as `--file-schema` and `--openapi`. The command validates the actual curves and example request structures offline. The placeholder numeric rig ID stays in memory. For a read-only live catalog check use `python3 scripts/intelinside.py --catalog`.
+To check both upload formats, pass local copies of the [site file schema](https://github.com/labscommunity/intelinside/blob/main/results/schema.json) and [OpenAPI document](https://www.intelinside.ai/api/openapi.json) as `--file-schema` and `--openapi`. The command validates the actual curves and example request structures offline. The placeholder numeric rig ID stays in memory. To prepare a local set of eligible primary results for review, use `python3 scripts/intelinside.py --catalog --stage-ready .work/ready`. The only network action reads the live catalog.
 
 ## Run on a benchmark machine
 

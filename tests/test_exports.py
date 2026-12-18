@@ -5,6 +5,7 @@ import io
 import json
 import sys
 import unittest
+import tempfile
 from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
@@ -83,6 +84,53 @@ class PublicFormats(unittest.TestCase):
                 ):
                     self.assertEqual(a[k], b[k])
                 self.assertIn(b["device"], ("pc-a", "pc-b", "lunar"))
+
+    def test_local_staging_filters_missing_models_and_avoids_aliases(self):
+        data, _ = analyze.check_run(ROOT / "raw/alpha-oss20")
+        base = intelinside.to_file(data)
+        curves = {
+            "alpha-oss20": ("alpha", base),
+            "alpha-qwen14": ("alpha", dict(base, model="qwen3-14b")),
+        }
+        gpu = base["component"]
+        cpu = intelinside.HW["alpha"]["cpuId"]
+        catalog = {
+            "hardware": [{"id": cpu, "integrated": [gpu]}, {"id": gpu}],
+            "models": [{"id": base["model"]}],
+            "quants": [{"id": base["quant"]}],
+            "runtimes": [{"id": base["runtime"]}],
+        }
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            patch.object(intelinside, "api", side_effect=AssertionError("network")),
+        ):
+            dst = Path(temp) / "draft"
+            self.assertEqual(intelinside.stage_available(dst, curves, catalog, set(curves)), 1)
+            (file,) = list(dst.rglob("*.json"))
+            self.assertIn("pc-a-oss20", file.name)
+            self.assertNotIn("alpha", file.name + file.read_text().lower())
+            self.assertEqual(json.loads(file.read_text()), base)
+            with self.assertRaises(FileExistsError):
+                intelinside.stage_available(dst, curves, catalog, set(curves))
+            with self.assertRaisesRegex(ValueError, "no selected curves"):
+                intelinside.stage_available(Path(temp) / "empty", curves, catalog, {"alpha-qwen14"})
+            self.assertFalse((Path(temp) / "empty").exists())
+            unsafe = {"alpha-oss20": ("alpha", dict(base, notes="Nova Lake"))}
+            with self.assertRaises(ValueError):
+                intelinside.stage_available(Path(temp) / "unsafe", unsafe, catalog, set(curves))
+            self.assertFalse((Path(temp) / "unsafe").exists())
+
+    def test_staging_cannot_publish(self):
+        for flags in [["--publish"], ["--register", "alpha"], ["--check"]]:
+            with (
+                patch.object(intelinside, "api", side_effect=AssertionError("network")),
+                patch.object(intelinside, "collect_study"),
+                patch.object(intelinside, "export", return_value={}),
+                patch("sys.stdout", new=io.StringIO()),
+                patch("sys.argv", ["intelinside.py", "--catalog", "--stage-ready", "unused", *flags]),
+            ):
+                with self.assertRaises(ValueError):
+                    intelinside.main()
 
     def test_exact_match_before_upload(self):
         rig = intelinside.proposal("beta")

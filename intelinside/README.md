@@ -2,9 +2,21 @@
 
 Nothing in this project publishes on a timer or on a Git push. The private repo stores full, per-token evidence. The leaderboard accepts component measurements, run conditions and optional public links. A PDF file, raw logs and a private repository URL are not part of a result upload.
 
+## Prepare files for review
+
+From the project root, use Python 3.11 or newer. This command reads the current public catalog and prepares a local draft. It does not need a key.
+
+~~~sh
+python3 scripts/intelinside.py --catalog --stage-ready .work/ready
+~~~
+
+Open `.work/ready/results/t8/` to review the JSON. The folder contains primary curves with a matching model, hardware, quantization and runtime in the live catalog. The filenames replace lab aliases with PC A and PC B. Add `--include-controls` to include separate prompt, engine and high-load runs. Use a new output directory for each review. If a catalog entry is missing, the command lists it, leaves that curve out and keeps its original in the private archive. Rerun after any approved catalog update. The catalog check does not verify account ownership, rig registration or prior submissions.
+
+For a report, calculator and aggregate tables, use [the website package](#share-a-one-page-report-and-calculator). Keep these separate from the leaderboard submissions.
+
 ## Preview
 
-Run these commands from the benchmark repository root with Python 3.11 or newer.
+To refresh the full private archive and see catalog coverage without staging a draft, run the following commands.
 
 ```sh
 python3 scripts/analyze.py
@@ -15,7 +27,7 @@ The second command regenerates one result file per verified rig and model under 
 
 NVIDIA reference captures are exported on separate GPU rigs, with vLLM, the source model revision and the actual BF16 or MXFP4 format. A GPU-only rig describes the one visible accelerator. The host CPU and available RAM are recorded in its notes. An Intel rig includes its host CPU and integrated GPU. Paired runs and projected counts are not represented as individual device results.
 
-The live catalog at the start of the study lacked Qwen3 14B and Qwen3 30B-A3B Instruct 2507. The latter is a separate checkpoint from the existing base board. The accompanying `catalog.patch` adds both IDs with INT4 and BF16. Apply it to a clean copy of [labscommunity/intelinside](https://github.com/labscommunity/intelinside) with `git apply /path/to/intel-decode-bench/intelinside/catalog.patch` and run `npm --prefix frontend run catalog:validate`. Have the catalog change reviewed, merged and deployed before posting those points. The other boards are independent.
+The live catalog at the start of the study lacked Qwen3 14B and Qwen3 30B-A3B Instruct 2507. The latter is a separate checkpoint from the existing base board. The accompanying `catalog.patch` adds both IDs with INT4 and BF16. Apply it to a clean copy of [labscommunity/intelinside](https://github.com/labscommunity/intelinside) with `git apply /path/to/intel-decode-bench/intelinside/catalog.patch` and run `npm --prefix frontend run catalog:validate`. Have the catalog change reviewed, merged and deployed before posting those points. The other boards are independent. The site treats model-specific quant lists as suggestions. Its [catalog implementation](https://github.com/labscommunity/intelinside/blob/24c4a6497b1d985ea730420acb9d13a622e5d2fc/frontend/src/catalog/index.ts#L421-L427) permits a globally registered quant even if it is absent from a particular model’s suggestions.
 
 ## API
 
@@ -32,7 +44,7 @@ The script recomputes results from the raw captures and sends a single atomic `s
 
 ## File workflow
 
-As an alternative, copy only the reviewed result files to the matching `results/t8/` folder in a clean checkout of the public leaderboard. The rig names must match rigs registered to the PR author. Numeric IDs can replace names. From that checkout run `node frontend/scripts/validate-results.mjs --author t8 results/t8/FILE.json` with the actual filename. The [official submission workflow](https://github.com/labscommunity/intelinside/tree/main/results) verifies author and rig ownership. Merging imports the measurements. Use one submission method per point to prevent duplicates.
+As an alternative, copy only the approved JSON files from the local review folder into the matching `results/t8/` folder in a clean checkout of the public leaderboard. The rig names must match rigs registered to the PR author. Numeric IDs can replace names. From that checkout run `node frontend/scripts/validate-results.mjs --author t8 results/t8/FILE.json` with the actual filename. The [official submission workflow](https://github.com/labscommunity/intelinside/tree/main/results) verifies author and rig ownership. Merging imports the measurements. Use one submission method per point to prevent duplicates.
 
 ## Share a one-page report and calculator
 

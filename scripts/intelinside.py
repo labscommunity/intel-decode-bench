@@ -8,11 +8,13 @@ import os
 import re
 from collections import defaultdict
 from urllib.parse import urlencode
+from pathlib import Path
 
 from analyze import ENGINE, MODELS, ROOT, require
 from analyze import HW as INTEL
 from corpus import collect_study
 
+from sharing import UNITS, assert_private_details_absent
 from workloads import REFERENCE
 
 NVIDIA = json.loads((ROOT / "config/reference-hardware.json").read_text())
@@ -94,6 +96,10 @@ def to_file(points):
             obj["runtimeFlags"] = obj["runtimeFlags"].replace("1 GB KV cache", "3 GB KV cache")
         elif key in ("gemma12", "qwen27"):
             obj["runtimeFlags"] = obj["runtimeFlags"].replace("1 GB KV cache", "on-demand cache")
+    if device == "beta" and key == "qwen35":
+        obj["notes"] += (
+            " Unusually slow on this 32 GB Windows unit. OpenVINO reported 17.68 GB of GPU memory. This is configuration specific and the cause is unresolved."
+        )
     if key == "gemma12":
         obj["thinking"] = False
         obj["notes"] += " Gemma one-turn template with thinking disabled."
@@ -174,6 +180,7 @@ def to_file(points):
         if q["concurrency"] > 1:
             v["decodeScope"] = "total"
         obj["points"].append(v)
+    assert_private_details_absent(json.dumps(obj))
     return obj
 
 
@@ -295,9 +302,40 @@ def export(points):
     return curves
 
 
+def stage_available(destination, curves, catalog, chosen):
+    """Write only explicitly eligible leaderboard files into a new local review folder."""
+    planned = {}
+    for name, (device, curve) in curves.items():
+        if name not in chosen or catalog_gaps(catalog, device, curve):
+            continue
+        require(device in ALLOWED and name.startswith(device + "-"), "unexpected curve identifier")
+        label = UNITS[device] + name[len(device) :]
+        filename = curve["runDate"] + "-" + label + "-cb.json"
+        require(
+            re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+[.]json", filename), "invalid filename"
+        )
+        require(filename not in planned, "duplicate filename")
+        assert_private_details_absent(filename + json.dumps(curve))
+        planned[filename] = curve
+    require(planned, "no selected curves match the current catalog")
+    destination.mkdir(exist_ok=False, parents=True)
+    for filename, curve in planned.items():
+        write_json(destination / "results" / "t8" / filename, curve)
+    return len(planned)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", action="store_true", help="public read-only catalog check")
+    parser.add_argument(
+        "--stage-ready",
+        type=Path,
+        metavar="NEW_FOLDER",
+        help="with --catalog, copy eligible primary curves to a new local PR folder",
+    )
+    parser.add_argument(
+        "--include-controls", action="store_true", help="include the separate control runs when staging"
+    )
     parser.add_argument("--run", help="one run such as beta-qwen30")
     parser.add_argument("--rig", help="registered rig ID to check and use for this submission")
     parser.add_argument("--check", action="store_true", help="authenticated read-only rig check")
@@ -313,7 +351,10 @@ def main():
         not ((a.run or a.rig) and not (a.check or a.publish)),
         "use --run and --rig with --check or --publish",
     )
-    curves = export(collect_study().single_device)
+    require(not a.stage_ready or a.catalog, "local staging requires --catalog")
+    require(not a.include_controls or a.stage_ready, "controls option requires --stage-ready")
+    study = collect_study()
+    curves = export(study.single_device)
     print(f"Prepared {len(curves)} curves in intelinside/results/t8")
     if a.register:
         require(
@@ -330,6 +371,10 @@ def main():
         for run, (dev, curve) in curves.items():
             gaps = catalog_gaps(cat, dev, curve)
             print(run, "catalog OK" if not gaps else "catalog change needed for " + ", ".join(gaps))
+    if a.stage_ready:
+        chosen = {p["run"] for p in (study.single_device if a.include_controls else study.primary)}
+        count = stage_available(a.stage_ready, curves, cat, chosen)
+        print(f"Staged {count} eligible result files locally under {a.stage_ready}/results/t8")
     if a.publish or a.check:
         require(not (a.publish and a.check), "choose check or publish")
         require(a.run in curves and a.rig, "select a single run and registered rig")
