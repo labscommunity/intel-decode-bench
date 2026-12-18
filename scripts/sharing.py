@@ -2,7 +2,15 @@
 
 from analyze import require
 
-UNITS = {"alpha": "pc-a", "beta": "pc-b", "lunar": "lunar", "h100": "h100", "b200": "b200"}
+UNITS = {
+    "alpha": "pc-a",
+    "beta": "pc-b",
+    "lunar": "lunar",
+    "h100": "h100",
+    "b200": "b200",
+    "gh200": "gh200",
+    "rtx6000": "rtx6000",
+}
 
 
 def assert_private_details_absent(s):

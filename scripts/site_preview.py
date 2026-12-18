@@ -100,13 +100,19 @@ def method(points, refs, files):
     for key, m in MODELS.items():
         if not any(p["key"] == key for p in points):
             continue
-        from workloads import REFERENCE
+        from reference import release
 
-        src = REFERENCE[key]
+        src = release(None, key)
         links.append(
             f'<li><a href="https://huggingface.co/{src["repo"]}/tree/{src["revision"]}">{html.escape(m["name"])}</a> · '
             f'<a href="https://huggingface.co/{m["repo"]}/tree/{m["revision"]}">Intel INT4 export</a></li>'
         )
+        if any(p["device"] == "rtx6000" and p["key"] == key for p in refs):
+            awq = release("rtx6000", key)
+            links[-1] = (
+                links[-1].removesuffix("</li>")
+                + f' · <a href="https://huggingface.co/{awq["repo"]}/tree/{awq["revision"]}">Quadro AWQ release</a></li>'
+            )
     links = "\n".join(links)
     tables = "".join(
         f'<li><a href="{name}">{name}</a></li>' for name in sorted(files) if name.endswith(".csv")
@@ -116,7 +122,7 @@ def method(points, refs, files):
     for d, hw in {**HW, **gpu_meta}.items():
         if not any(p["device"] == d for p in points + refs):
             continue
-        label = DISPLAY.get(d, hw["gpu"])
+        label = DISPLAY.get(d, hw["platform"])
         platforms.append(
             "<li>"
             + html.escape(

@@ -94,7 +94,7 @@ def build(study, site_url=None, destination=None):
     groups = {(p["device"], p["key"], p["concurrency"]): p for p in allpoints}
     ratios = {(p["reference_run"].split("-")[0], p["device"], p["key"], p["streams"]): p for p in pairs}
     order = [key for key in MODELS if any(p["key"] == key for p in allpoints)]
-    refs_order = [d for d in ("h100", "b200") if any(p["device"] == d for p in refs)]
+    refs_order = [d for d in ("h100", "gh200", "b200", "rtx6000") if any(p["device"] == d for p in refs)]
     hosts = ["alpha", "beta", "lunar"]
     names = {
         "alpha": "Alpha",
@@ -102,6 +102,8 @@ def build(study, site_url=None, destination=None):
         "lunar": "Lunar Lake",
         "h100": "H100 SXM",
         "b200": "B200 SXM",
+        "gh200": "GH200",
+        "rtx6000": "RTX 6000",
     }
     devices = hosts + refs_order
     days = sorted({date.fromisoformat(p["date"]) for p in allpoints})
@@ -170,7 +172,7 @@ def build(study, site_url=None, destination=None):
         )
     tx(36, 222, "Measured decode rates", 14.4, "B")
     tx(576, 221, "MEDIAN TOKENS / SECOND", 8.4, "S", MUTED, "right")
-    first = 173
+    first = 155 if len(devices) >= 6 else 173
     width = (576 - first) / len(devices)
 
     def model_label(key):
@@ -196,7 +198,7 @@ def build(study, site_url=None, destination=None):
         x = first + width * j
         rect(x, 235, 0.5, 22, RULE)
         heading = {"alpha": "Alpha / Ubuntu", "beta": "Beta / Windows"}.get(d, names[d])
-        tx(x + width / 2, 243, heading, 9.1, "B", INK, "center", width - 4)
+        tx(x + width / 2, 243, heading, 8.5 if len(devices) >= 6 else 9.1, "B", INK, "center", width - 4)
         pair_columns(x, width, 255)
     y = 262
     h = 19.5
@@ -215,11 +217,11 @@ def build(study, site_url=None, destination=None):
                     x + width * (n + 1) / 2 - 4,
                     mid,
                     txt,
-                    8.8 if len(devices) == 5 else 9.15,
+                    (7.85 if len(devices) >= 6 else 8.8) if len(devices) >= 5 else 9.15,
                     "S" if n else "R",
                     (BLUE if n else INK) if pt else "#7f98a5",
                     "right",
-                    width / 2 - 5,
+                    width / 2 - (3.5 if len(devices) >= 6 else 5),
                 )
         y += h
     line(36, y, 576)
@@ -233,7 +235,7 @@ def build(study, site_url=None, destination=None):
     )
     note = "Eight-stream rates are totals. 14B often returned numbers only."
     if chat:
-        note += f" Chat still gave {chat['replicas']} Alpha PCs."
+        note += f" Chat also projects to {chat['replicas']} Alphas per H100."
     note += " A dash means no verified run."
     tx(
         36,
@@ -246,7 +248,7 @@ def build(study, site_url=None, destination=None):
     )
     ty = max(y + 39, 385)
     tx(36, ty, "Estimated PCs to match one GPU", 14, "B")
-    tx(576, ty - 1, "ONE STREAM   /   EIGHT STREAMS PER PC", 8, "S", GREEN, "right")
+    tx(576, ty - 1, "1   /   8  INDEPENDENT REQUESTS PER DEVICE", 8, "S", GREEN, "right")
     top = ty + 10
     left = 173
     span = (576 - left) / len(refs_order)
@@ -259,7 +261,9 @@ def build(study, site_url=None, destination=None):
         tx(
             x + span / 2,
             top + 13.2,
-            names[d] + "  /  " + ("80 GB" if d == "h100" else "180 GB"),
+            ("Quadro RTX 6000" if d == "rtx6000" else names[d])
+            + "  /  "
+            + {"h100": "80 GB", "b200": "180 GB", "gh200": "96 GB", "rtx6000": "24 GB"}[d],
             9.25,
             "B",
             GREEN,
@@ -278,12 +282,12 @@ def build(study, site_url=None, destination=None):
             x = left + span * j
             for m, system in enumerate(hosts):
                 a, b = [ratios.get((d, system, k, cnt)) for cnt in [1, 8]]
-                val = f"{a['replicas']}  /  {b['replicas']}" if a and b else "—"
+                val = f"{a['replicas']} / {b['replicas']}" if a and b else "—"
                 tx(
                     x + (m + 0.5) * span / 3,
                     y + 12,
                     val,
-                    9.7,
+                    8.9 if len(refs_order) >= 3 else 9.7,
                     "S",
                     GREEN if a else "#7f98a5",
                     "center",
@@ -327,9 +331,9 @@ def build(study, site_url=None, destination=None):
         36,
         t + 15,
         540,
-        "Model releases and input IDs match. Intel uses INT4 in Cascadia 0.2.7 with OpenVINO GenAI 2026.4.1 or direct OpenVINO (*). NVIDIA uses "
+        "Input IDs match. Intel runs INT4 via Cascadia 0.2.7 with OpenVINO GenAI 2026.4.1 or direct OpenVINO (*). NVIDIA runs "
         + backend
-        + " on CUDA with BF16 weights except gpt-oss-20b, which uses MXFP4 experts.",
+        + " on CUDA. H100 and GH200 use BF16 or MXFP4 experts for gpt-oss. Quadro uses Qwen’s AWQ INT4.",
         9.1,
         11.5,
     )

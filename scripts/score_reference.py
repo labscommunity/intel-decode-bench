@@ -4,9 +4,9 @@ import json
 
 from analyze import GRID, ROOT, collect, csv_write, require, summarize
 from compare import compare, fixed_demand
-from reference import GPU, LOAD_GRID, LOAD_SETTINGS, SETTINGS, SPLIT
+from reference import GPU, LOAD_GRID, LOAD_SETTINGS, SETTINGS, SPLIT, release
 
-from workloads import REFERENCE, read
+from workloads import read
 
 RAW = ROOT / "raw/reference"
 PINS = dict(
@@ -20,11 +20,13 @@ def validate(path, load_study=False, chat=False):
     info = json.loads((path / "run.json").read_text())
     dev = info["device"]
     key = info["model_key"]
-    meta = REFERENCE[key]
+    meta = release(dev, key)
     require(info.get("chat_control", False) == chat and not (chat and load_study), "wrong prompt study")
     packet = read(key, chat)
     require(info.get("load_study", False) == load_study, "wrong reference track")
     settings = dict(SETTINGS, language_model_only=key in SPLIT)
+    if dev == "rtx6000":
+        settings.update(dtype="half")
     if load_study:
         require(key in ("qwen14", "qwen30"), "unexpected load study checkpoint")
         settings.update(LOAD_SETTINGS)
@@ -39,6 +41,14 @@ def validate(path, load_study=False, chat=False):
             and 78000 < info["memory_mib"] < 85000,
             "wrong H100 variant",
         )
+    if dev == "rtx6000":
+        require(
+            name in ("QUADRO RTX 6000", "NVIDIA QUADRO RTX 6000") and 22000 < info["memory_mib"] < 25000,
+            "wrong Quadro variant",
+        )
+    if dev == "gh200":
+        require("GH200" in name.split() and 95000 < info["memory_mib"] < 100000, "wrong GH200 variant")
+        require("aarch64" in info["os"], "expected Grace host")
     if dev == "b200":
         require(
             "B200" in name.split() and 170000 < info["memory_mib"] < 194000, "wrong Blackwell variant"
@@ -72,8 +82,13 @@ def validate(path, load_study=False, chat=False):
         require(resolved[k] == settings[k], k)
     require(resolved["world_size"] == 1 and not resolved["max_prefix"], "multi-rank or prefix reuse")
     require(resolved["gpu_memory_utilization"] == settings["gpu_memory_utilization"], "GPU budget")
-    require("bfloat16" in resolved["dtype"], "unexpected activation dtype")
-    if key == "oss20":
+    require(
+        resolved["dtype"] == ("torch.float16" if dev == "rtx6000" else "torch.bfloat16"),
+        "unexpected activation dtype",
+    )
+    if dev == "rtx6000":
+        require(key == "qwen14" and resolved["quantization"] == "auto_awq", "missing Qwen3 AWQ weights")
+    elif key == "oss20":
         require("mxfp4" in str(resolved["quantization"]).lower(), "missing MXFP4 expert weights")
     else:
         require(resolved["quantization"] is None, "unexpected quantization")

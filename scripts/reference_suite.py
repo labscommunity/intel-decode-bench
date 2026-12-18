@@ -103,6 +103,11 @@ def main():
     os.chdir(ROOT)
     LOGS.mkdir(exist_ok=True)
     remaining(a.deadline)
+    if a.device == "rtx6000":
+        supported = ("qwen14",) if a.mode == "stage" else ("qwen14", "qwen14-chat")
+        if a.runs and not set(a.runs) <= set(supported):
+            ps.error("the 24 GB Quadro run uses the official Qwen3 14B AWQ release only")
+        a.runs = a.runs or supported
     if a.mode == "stage":
         stage(a.device, a.deadline, a.runs or PRIMARY)
     else:

@@ -8,5 +8,25 @@
     "os": "Ubuntu 24.04.5 LTS",
     "driver": "580.105.08",
     "notes": "One dedicated GPU, 81,559 MiB visible. 26 vCPUs. MIG disabled."
+  },
+  "gh200": {
+    "platform": "Lambda",
+    "processor": "Grace Arm Neoverse-V2 vCPU",
+    "gpu": "GH200 96GB",
+    "gpuId": "nvidia-gh200-96gb",
+    "ram": "525 GiB visible to guest",
+    "os": "Ubuntu 24.04.5 LTS",
+    "driver": "580.105.08",
+    "notes": "One dedicated GPU with 97,871 MiB visible to CUDA. The reported GH200 480GB device name includes host memory. 64 vCPUs. MIG disabled."
+  },
+  "rtx6000": {
+    "platform": "Lambda",
+    "processor": "AMD EPYC-Rome vCPU",
+    "gpu": "Quadro RTX 6000 24GB",
+    "gpuId": "nvidia-quadro-rtx-6000",
+    "ram": "54 GiB visible to guest",
+    "os": "Ubuntu 24.04.5 LTS",
+    "driver": "580.105.08",
+    "notes": "One dedicated GPU with 23,040 MiB visible. 14 vCPUs. Compute capability 7.5. MIG unavailable."
   }
 }

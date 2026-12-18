@@ -23,7 +23,12 @@ GRID = (1, 2, 4, 8)
 LOAD_GRID = (8, 16, 32, 64)
 LOAD_SETTINGS = dict(max_num_seqs=64, max_num_batched_tokens=4096)
 SPLIT = {"gemma12", "qwen27", "qwen35"}
-GPU = {"h100": "H100 SXM 80GB", "b200": "B200 SXM 180GB"}
+GPU = {
+    "h100": "H100 SXM 80GB",
+    "b200": "B200 SXM 180GB",
+    "gh200": "GH200 96GB",
+    "rtx6000": "Quadro RTX 6000 24GB",
+}
 SETTINGS = dict(
     tensor_parallel_size=1,
     pipeline_parallel_size=1,
@@ -80,6 +85,15 @@ def device_check(label):
             or not 78000 < int(mem) < 85000
         ):
             raise ValueError("expected H100 SXM 80GB, found " + name + " " + mem)
+    elif label == "rtx6000":
+        if (
+            name.upper() not in ("QUADRO RTX 6000", "NVIDIA QUADRO RTX 6000")
+            or not 22000 < int(mem) < 25000
+        ):
+            raise ValueError("expected Quadro RTX 6000 24GB")
+    elif label == "gh200":
+        if "GH200" not in name.upper().split() or not 95000 < int(mem) < 100000:
+            raise ValueError("expected GH200 96GB")
     elif label == "b200":
         if "B200" not in name.upper().split() or not 170000 < int(mem) < 194000:
             raise ValueError("expected B200 180GB")
@@ -113,8 +127,17 @@ def save(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def stage_reference(key, download=False):
-    meta = REFERENCE[key]
+def release(label, key):
+    if label == "rtx6000":
+        alt = json.loads((ROOT / "config/rtx-reference-models.json").read_text())[key]
+        if alt["files"]["tokenizer.json"] != REFERENCE[key]["files"]["tokenizer.json"]:
+            raise ValueError("alternate tokenizer mismatch")
+        return alt
+    return REFERENCE[key]
+
+
+def stage_reference(key, download=False, label=None):
+    meta = release(label, key)
     folder = ROOT / "models" / key
     folder.mkdir(parents=True, exist_ok=True)
     needs = sum(f["bytes"] for name, f in meta["files"].items() if not (folder / name).is_file())
@@ -204,9 +227,9 @@ def run(label, key, download=False, suffix="", load_study=False, chat_control=Fa
     if (ROOT / "PAUSE").exists():
         raise RuntimeError("PAUSE flag")
     device_check(label)
-    folder, files = stage_reference(key, download)
+    folder, files = stage_reference(key, download, label)
     packet = read(key, chat_control)
-    spec = REFERENCE[key]
+    spec = release(label, key)
     dest = ROOT / "captures" / (label + "-" + key + suffix)
     dest.mkdir(parents=True, exist_ok=False)
     # Disable downloads, usage reporting and persistent telemetry in the worker.
@@ -224,6 +247,8 @@ def run(label, key, download=False, suffix="", load_study=False, chat_control=Fa
     from vllm import EngineArgs, LLMEngine, SamplingParams
 
     settings = dict(SETTINGS, language_model_only=key in SPLIT)
+    if label == "rtx6000":
+        settings.update(dtype="half")
     if load_study:
         settings.update(LOAD_SETTINGS)
     gpu = device_check(label)
@@ -316,6 +341,6 @@ if __name__ == "__main__":
     p.add_argument("--chat-control", action="store_true", help="Qwen3 14B prompt sensitivity check")
     args = p.parse_args()
     if args.stage_only:
-        stage_reference(args.key, True)
+        stage_reference(args.key, True, args.gpu)
     else:
         run(args.gpu, args.key, args.download, args.suffix, args.load_study, args.chat_control)

@@ -6,7 +6,7 @@ With **only eight requests total**, splitting them across eight Alpha PCs projec
 
 [One-page PDF](report/intel-decode.pdf) · [Offline calculator](report/capacity.html) · [All systems and ranges](derived/capacity.csv) · [Site upload guide](intelinside/README.md)
 
-## Results for Alpha
+## Alpha compared with H100 SXM
 
 Each table entry uses medians of five measured cohorts. The last column gives a **projected count of whole PCs** at eight streams on each device. These are independent capacity estimates. The Alpha host uses a Core Ultra X7 358H with Arc B390 graphics and 32 GB DDR5-4800.
 
@@ -23,7 +23,13 @@ Rates are decode tokens/s. Concurrent values are totals. The headline model was 
 
 **The two Panther Lake PCs diverged on Qwen3.6 35B.** At eight streams, Beta on Windows delivered 10.89 tokens/s, or a projected 104 PCs, versus Alpha’s 110.68 tokens/s and 11 PCs. All five repeats showed the gap. [Memory observations and token timing](docs/HOSTS.md#why-the-two-35b-results-stay-separate) document this result. The cause remains unresolved.
 
-The PCs run compressed OpenVINO INT4 releases. Cascadia uses the local streaming API. Split exports use direct OpenVINO GenAI. The H100 runs the corresponding source releases through vLLM on CUDA with BF16 weights or, for gpt-oss-20b, MXFP4 expert weights. We checked tokenizer equivalence for all 48 primary prompts and replayed the exact token ID arrays on NVIDIA. Precision and timing boundaries can affect the comparison. No quality, cost or power equivalence is implied. A missing GPU has no measured entry. The study makes no GB300 estimate.
+## Other NVIDIA deployments
+
+At eight streams each, the **GH200 96 GB** produced 1,052.17 tokens/s on Qwen3 30B. Alpha would need 11 fully loaded replicas with 88 simultaneous requests. The GH200 delivered 233.72 tokens/s to a single response. This Grace Hopper measurement is separate from the H100 and from Blackwell hardware.
+
+The older **Quadro RTX 6000 24 GB** was tested only on Qwen3 14B, using the official AWQ INT4 release and FP16 activations. It reached 50.19 tokens/s at one stream and 284.02 at eight. Matching the latter projects to six Alphas serving 48 requests. The H100 and GH200 each ran the larger BF16 weights for this model. Their measured eight-stream rates of 689.97 and 814.76 tokens/s project to 13 and 16 Alphas respectively.
+
+The PCs run compressed OpenVINO INT4 releases. Cascadia uses the local streaming API. Split exports use direct OpenVINO GenAI. H100 and GH200 run the corresponding source releases through vLLM on CUDA with BF16 weights or, for gpt-oss-20b, MXFP4 expert weights. We checked tokenizer equivalence for all 48 primary prompts and replayed the exact token ID arrays on NVIDIA. Precision and timing boundaries can affect the comparison. No quality, cost or power equivalence is implied. B200 was unavailable. Lambda’s single-GPU list did not include GB300. The study makes no estimate for either. See [model and hardware selection](docs/RESEARCH.md).
 
 ## Evidence and tools
 

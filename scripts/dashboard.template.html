@@ -85,6 +85,7 @@ const data=/*MEASUREMENTS*/;
 const $=id=>document.getElementById(id), fmt=n=>n.toFixed(2), rows=data.rows;
 const el=(tag,txt)=>{const node=document.createElement(tag);node.textContent=txt;return node};
 const label=d=>data.hardware[d].label;
+const firstGPU=(a,b)=>a===b?0:a==='h100'?-1:b==='h100'?1:a.localeCompare(b);
 const chosen=()=>Number(document.querySelector('[name=load]:checked').value);
 for(const [k,v] of Object.entries(data.models))$('model').add(new Option(v,k));
 if(data.models.qwen30)$('model').value='qwen30';
@@ -105,7 +106,7 @@ function refresh(reset=true){
  $('detail').textContent='Median time to first token was '+(p.median_ttft_ms/1000).toFixed(2)+' s. Including prefill and drain, the rate was '+fmt(p.wall_tps)+' tok/s. '+(p.runtime==='cascadia'?'Timed via Cascadia’s local streaming API.':'Timed directly in OpenVINO GenAI.');
  $('chart').replaceChildren();const peak=Math.max(...g.map(x=>x.decode_tps));
  for(const x of g){const div=el('div','');div.className='row'+(x===p?' active':'');const b=el('div','');b.className='bar';const inner=el('b','');inner.style.width=(100*x.decode_tps/peak)+'%';b.append(inner);div.append(el('span',x.concurrency+' stream'+(x.concurrency>1?'s':'')),b,el('span',fmt(x.decode_tps)));$('chart').append(div)}
- const refs=data.references.filter(x=>x.key===k&&x.concurrency===chosen()).sort((a,b)=>b.device.localeCompare(a.device));
+ const refs=data.references.filter(x=>x.key===k&&x.concurrency===chosen()).sort((a,b)=>firstGPU(a.device,b.device));
  if(reset){
    const pref=$('reference').value;
    $('reference').replaceChildren();
@@ -159,7 +160,7 @@ for(const k of Object.keys(data.models)){
  for(const x of g)tr.append(el('td',fmt(x.decode_tps)));
  tr.append(el('td',fmt(g[3].decode_tps/g[0].decode_tps)+'×'));$('rows').append(tr)
  }}
-const boards=[...new Map(data.references.map(p=>[p.device,p.gpu])).entries()].sort((a,b)=>b[0].localeCompare(a[0]));
+const boards=[...new Map(data.references.map(p=>[p.device,p.gpu])).entries()].sort((a,b)=>firstGPU(a[0],b[0]));
 for(const [id,name] of boards)$('board').add(new Option(name,id));
 function matrix(){
  const b=$('board').value;
@@ -182,7 +183,14 @@ function matrix(){
   }
  }
 }
-$('board').onchange=()=>{matrix(); if([...$('reference').options].some(x=>x.value===$('board').value)){$('reference').value=$('board').value;refresh(false)}};
+$('board').onchange=()=>{
+ const gpu=$('board').value;
+ const models=data.references.filter(x=>x.device===gpu).map(x=>x.key);
+ if(!models.includes($('model').value)){
+   $('model').value=models[0];systems($('pc').value);refresh();
+ }
+ $('board').value=gpu;$('reference').value=gpu;matrix();refresh(false);
+};
 matrix();
 for(const k of Object.keys(data.models)){
  for(const [id,name] of boards){

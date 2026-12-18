@@ -15,14 +15,14 @@ from analyze import HW as INTEL
 from corpus import collect_study
 
 from sharing import UNITS, assert_private_details_absent
-from workloads import REFERENCE
+from reference import release
 
 NVIDIA = json.loads((ROOT / "config/reference-hardware.json").read_text())
 HW = dict(INTEL, **NVIDIA)
 
 OUT = ROOT / "intelinside"
 HOST = "www.intelinside.ai"
-ALLOWED = {"alpha", "beta", "lunar", "h100", "b200"} & set(HW)
+ALLOWED = {"alpha", "beta", "lunar", "h100", "b200", "gh200", "rtx6000"} & set(HW)
 SCHEMA = "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json"
 
 
@@ -104,7 +104,7 @@ def to_file(points):
         obj["thinking"] = False
         obj["notes"] += " Gemma one-turn template with thinking disabled."
     if device in NVIDIA:
-        src = REFERENCE[key]
+        src = release(device, key)
         primary = max(
             (f for f in src["files"] if f.endswith(".safetensors")),
             key=lambda f: src["files"][f]["bytes"],
@@ -115,7 +115,7 @@ def to_file(points):
             runtimeVersion=p["version"],
             revision="v" + p["version"],
             decodeMethod="engine",
-            quant="mxfp4" if key == "oss20" else "bf16",
+            quant="awq-4bit" if device == "rtx6000" else "mxfp4" if key == "oss20" else "bf16",
             modelRepo=src["repo"],
             modelFile=primary,
             modelSha256=src["files"][primary]["sha256"],
@@ -129,6 +129,8 @@ def to_file(points):
             + p["weights"]
             + ".",
         )
+    if device == "rtx6000":
+        obj["notes"] += " Official Qwen3 14B AWQ release with FP16 activations on the 24 GB Turing model."
     if p.get("engine_control"):
         obj["notes"] += (
             " Separate Qwen3 30B control using the same IR and scheduler limits as the Cascadia streaming test."

@@ -1,0 +1,11 @@
+{
+  "name": "Lambda / NVIDIA Quadro RTX 6000 24GB / Ubuntu 24.04.5 LTS",
+  "os": "Ubuntu 24.04.5 LTS",
+  "notes": "One dedicated GPU with 23,040 MiB visible. 14 vCPUs. Compute capability 7.5. MIG unavailable. AMD EPYC-Rome vCPU. 54 GiB visible to guest. GPU driver 580.105.08.",
+  "components": [
+    {
+      "hardwareId": "nvidia-quadro-rtx-6000",
+      "quantity": 1
+    }
+  ]
+}

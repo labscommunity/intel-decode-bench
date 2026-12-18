@@ -76,6 +76,55 @@ class Reference(unittest.TestCase):
         pcs, _ = check_run(ROOT / "raw/beta-qwen30")
         self.assertFalse(score_reference.matched(pcs, ref, cohorts))
 
+    def test_distinct_grace_and_quadro_deployments(self):
+        pcs, _ = check_run(ROOT / "raw/alpha-qwen14")
+        for dev, repo, quant, weights, one, eight, counts in [
+            ("gh200", "Qwen/Qwen3-14B", "bf16", "BF16", 105.31, 814.76, (15, 16)),
+            ("rtx6000", "Qwen/Qwen3-14B-AWQ", "awq-4bit", "AWQ INT4", 50.19, 284.02, (8, 6)),
+        ]:
+            with self.subTest(dev=dev):
+                ref, cohorts = score_reference.validate(ROOT / "raw/reference" / (dev + "-qwen14"))
+                self.assertEqual([round(ref[i]["decode_tps"], 2) for i in (0, 3)], [one, eight])
+                pairs = score_reference.matched(pcs, ref, cohorts)
+                self.assertEqual(tuple(pairs[i]["replicas"] for i in (0, 3)), counts)
+                self.assertEqual(pairs[-1]["reference_format"], weights)
+                curve = intelinside.to_file(ref)
+                self.assertEqual((curve["quant"], curve["modelRepo"]), (quant, repo))
+                self.assertIn(
+                    curve["modelSha256"],
+                    [p.get("sha256") for p in reference.release(dev, "qwen14")["files"].values()],
+                )
+                self.assertEqual(ref[0]["input_ids_sha256"], pcs[0]["input_ids_sha256"])
+
+    def test_reject_gpu_mislabel(self):
+        for dev, name, mem in [
+            ("gh200", "NVIDIA H100 80GB HBM3", 97871),
+            ("gh200", "NVIDIA GH200 480GB", 144000),
+            ("rtx6000", "NVIDIA RTX 6000 Ada Generation", 23040),
+            ("rtx6000", "Quadro RTX 6000", 49152),
+        ]:
+            output = [f"{name}, {mem}, 580.105.08, Disabled, 0, 0"]
+            with (
+                self.subTest(dev=dev, name=name),
+                patch.object(reference, "smi", side_effect=[output]),
+                self.assertRaises(ValueError),
+            ):
+                reference.device_check(dev)
+
+    def test_quadro_requires_the_published_awq_release(self):
+        p = self.path.parent / "rtx6000-qwen14"
+        shutil.copytree(ROOT / "raw/reference" / p.name, p)
+        f = p / "run.json"
+        obj = json.loads(f.read_text())
+        for field, val in (
+            ("source", "Qwen/Qwen3-14B"),
+            ("resolved", dict(obj["resolved"], quantization=None)),
+            ("resolved", dict(obj["resolved"], dtype="torch.bfloat16")),
+        ):
+            f.write_text(json.dumps(dict(obj, **{field: val})))
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                score_reference.validate(p)
+
     def test_blackwell_identity(self):
         for name in ["NVIDIA GB200", "NVIDIA B300", "NVIDIA H100 80GB HBM3"]:
             gpu = [name + ", 180000, 580.105.08, Disabled, 0, 0"]

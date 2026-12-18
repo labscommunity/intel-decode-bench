@@ -26,13 +26,14 @@ One NVIDIA GPU per instance keeps the accelerator count unambiguous. The [Lambda
 | Candidate | Decision |
 | --- | --- |
 | H100 SXM, 80 GB | First choice for the requested Hopper comparison. The measured unit reported 80 GB HBM3. All six text workloads ran on one accelerator. It supplied the primary throughput measurements and the two high-load controls. |
-| B200 SXM6, 180 GB | Best single-GPU Blackwell comparison in this catalog. The additional memory leaves more room for KV state and larger batches. Only a verified capture on an allocated B200 qualifies for a result. |
-| GH200, 96 GB | Another Hopper choice, with a Grace host. Less useful for this question than measuring the exact H100 and a newer generation. |
+| B200 SXM6, 180 GB | Best single-GPU Blackwell comparison in this catalog. The additional memory leaves more room for KV state and larger batches. There was no B200 available for the study. The runner accepts a future capture on the exact device. |
+| GH200, 96 GB | Measured on one [Grace Hopper](https://www.nvidia.com/en-us/data-center/grace-hopper-superchip/) with a 64-vCPU Arm host. This is a second Hopper deployment. The public one-GPU price was $2.59 per hour. |
+| Quadro RTX 6000, 24 GB | Measured as a supplementary, older Turing deployment. The one-GPU listing showed $0.69 per hour. Its 24 GB capacity distinguishes this card from the 48 GB Ada and 96 GB RTX PRO variants. |
 | H100 PCIe, 80 GB | A separate hardware variant. Avoid substituting it when SXM is the requested reference. |
 | H200, 141 GB | An alternative Hopper GPU with more [HBM capacity and bandwidth](https://www.nvidia.com/en-us/data-center/h200/). It was absent from the individual-instance table checked for this study. |
 | GB300 NVL72 | A [72-GPU system with 36 Grace CPUs](https://www.nvidia.com/en-us/data-center/gb300-nvl72/). Neither this rack nor a single GB300 appeared in Lambda’s one-GPU table. A result for one Blackwell Ultra GPU would have to come from that GPU. |
 
-The study used an existing dedicated instance. The controller verified the GPU name, memory, MIG state, driver, idle counters and absence of GPU clients before loading each model. Every completed capture was copied off the instance and checked independently. [Lambda billing](https://docs.lambda.com/public-cloud/billing/) continues until instance termination. Closing SSH leaves billing active while the allocation remains provisioned. Account lifecycle management stays with the instance owner.
+The study used existing dedicated instances. The controller verified the GPU name, memory, MIG state, driver, idle counters and absence of GPU clients before loading each model. Every completed capture was copied off the instance and checked independently. [Lambda billing](https://docs.lambda.com/public-cloud/billing/) continues until instance termination. Closing SSH leaves billing active while the allocation remains provisioned. Account lifecycle management stays with the instance owner.
 
 ## How the checkpoints fit
 
@@ -49,8 +50,12 @@ The [reference manifest](../config/reference-models.json) pins the source revisi
 
 The primary illustration uses Qwen3 30B because both Panther Lake hosts already held matching weight files before testing. It can run through the stock [Cascadia OpenVINO path](https://github.com/labscommunity/cascadia/blob/v0.2.7/docs/engines/ov-genai.md) and it exercises expert routing. The dense 14B control distinguishes total parameter count from the active subset. A label such as 35B does not imply that every weight participates in each generated token. The estimates therefore stay separate by model.
 
+### Why the Quadro has one result
+
+The 29.54 GB Qwen3 14B BF16 checkpoint alone exceeds the Quadro’s 23,040 MiB visible GPU memory. The [official Qwen AWQ release](https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3) fits in 9.98 GB of weight files. [vLLM documents AWQ on Turing](https://docs.vllm.ai/en/v0.35.0/features/quantization/). The runner verified the same tokenizer file digest as Qwen3 14B and replayed exactly the same input IDs for both raw continuation and chat. The [separate manifest](../config/rtx-reference-models.json) identifies the compressed release. It uses FP16 activations. We chose this single control to keep the metered test short. Blank cells denote untested combinations. A Quadro result cannot establish a per-generation hardware advantage at a fixed precision.
+
 ## Matching and interpretation
 
 The three Cascadia cases have identical tokenizer JSON digests across the IR and original model. For the three split exports the tokenizer files differ. All 48 primary prompt sequences matched across the original tokenizer, export tokenizer and OpenVINO graph. A further eight sequences matched for the Qwen3 14B chat check. The [workloads](../workloads) contain every input ID. The [vLLM engine](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/engine/llm_engine.py) receives those IDs directly. We observed one new token per continuing request per decoding step and checked actual [scheduler settings](https://docs.vllm.ai/en/stable/configuration/engine_args/) on each capture.
 
-The source weights are BF16 except gpt-oss-20b, which uses MXFP4 experts with BF16 tensors. The Intel side uses compressed OpenVINO IRs. A common release, prompt, timing rule and load make the deployed systems comparable for capacity planning. They leave open the effects of weight compression, quality and engine overhead. No public benchmark, theoretical bandwidth ratio or vendor speedup supplies a result cell. See the [measurement protocol](PROTOCOL.md) and [the complete per-load comparisons](../derived/capacity.csv).
+H100 and GH200 used BF16 weights except for gpt-oss-20b, which uses MXFP4 experts with BF16 tensors. The Quadro used the separately identified AWQ weights. The Intel side uses compressed OpenVINO IRs. A common release, prompt, timing rule and load make the deployed systems comparable for capacity planning. They leave open the effects of weight compression, quality and engine overhead. No public benchmark, theoretical bandwidth ratio or vendor speedup supplies a result cell. See the [measurement protocol](PROTOCOL.md) and [the complete per-load comparisons](../derived/capacity.csv).
