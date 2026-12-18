@@ -52,6 +52,31 @@ node frontend/scripts/validate-results.mjs --author t8 "$review"/results/t8/*.js
 
 The validator passed all 30 files locally. Only include reviewed result files in the normal site pull request after approval and catalog availability. For a smaller submission, prefer the live staging command above. The control curves remain separate in the study repository.
 
+## Rehearse the upload without an account
+
+[The integration test](../tests/leaderboard.mjs) uses the site's own request handler, migrations, test account and disposable PGlite database. It loads the catalog from the local checkout, creates the proposed rigs, submits each curve as one batch and submits the identical batch again. It checks the stored data, shared run IDs, result links and row count. It never connects to the hosted database or reads a personal API key. The test discards the database on exit.
+
+Run from the benchmark root with Node 24 and Python 3.12. Set `SITE` to a trusted local site checkout at [the tested revision](https://github.com/labscommunity/intelinside/tree/24c4a6497b1d985ea730420acb9d13a622e5d2fc) with frontend dependencies installed. For the first command, use an unmodified checkout and the local folder prepared by the catalog check above.
+
+~~~sh
+node tests/leaderboard.mjs "$SITE" .work/ready/results/t8
+~~~
+
+For all models, use a checkout with the [catalog patch](catalog.patch) applied. Use the unzipped primary folder for the first test below. Omitting the folder includes the separate control runs.
+
+~~~sh
+node tests/leaderboard.mjs "$SITE" "$review/results/t8"
+node tests/leaderboard.mjs "$SITE"
+~~~
+
+| Catalog and selection | Rigs | Curves | Points after retry |
+| --- | ---: | ---: | ---: |
+| Original catalog, matching primary files | 4 | 15 | 60 |
+| Patched catalog, primary package | 6 | 30 | 120 |
+| Patched catalog, primary and controls | 6 | 41 | 164 |
+
+All three checks passed in isolation. These checks do not confirm the identity, scopes or rig ownership of a live account. For a future deployment, verify that the [catalog sync](https://github.com/labscommunity/intelinside/blob/24c4a6497b1d985ea730420acb9d13a622e5d2fc/docs/SUPABASE.md#catalog-sync) completed before registering the new GPU rigs.
+
 ## API
 
 1. For an approved public submission, sign in at [API keys](https://www.intelinside.ai/settings/api-keys), create a read/write personal key and provide it to the process as `INTELINSIDE_API_KEY`. Never put it in a result file, shell command history or Git.

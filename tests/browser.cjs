@@ -19,6 +19,14 @@ with open("derived/capacity.csv", encoding="utf-8") as f:
         for r in csv.DictReader(f)
     ]))
 `], {encoding: 'utf8'}));
+const paired = JSON.parse(execFileSync(python, ['-c', `
+import csv, json
+with open("derived/paired.csv", encoding="utf-8") as f:
+    print(json.dumps([dict(model=r["key"], streams=int(r["per_pc"]),
+                           total=int(r["total_concurrency"]), rate=float(r["paired_tps"]),
+                           summed=float(r["projected"]), ratio=float(r["ratio"]))
+                      for r in csv.DictReader(f)]))
+`], {encoding: 'utf8'}));
 const slug = JSON.parse(readFileSync('intelinside/website.json', 'utf8')).directory;
 const siteMember = 'frontend/public/docs/' + slug + '/index.html';
 const publicPage = execFileSync(python, ['-c', `
@@ -28,7 +36,7 @@ with zipfile.ZipFile("intelinside/website.zip") as archive:
 `, siteMember], {encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
 
 // No importing the calculator's data or helpers. Interact with the rendered DOM.
-function verifyMatrix({points, preview}) {
+function verifyMatrix({points, paired, preview}) {
   const byId = id => document.getElementById(id);
   function same(actual, expected, field) {
     if (actual !== expected) throw new Error(field + ': ' + actual + ' vs ' + expected);
@@ -38,6 +46,15 @@ function verifyMatrix({points, preview}) {
     box.value = value;
     box.dispatchEvent(new Event(event, {bubbles: true}));
     if (event === 'change') same(box.value, value, id);
+  }
+  const rows = [...byId('pairRows').children];
+  same(rows.length, paired.length, 'number of measured two-PC points');
+  for (const [i, p] of paired.entries()) {
+    const actual = [...rows[i].cells].map(c => c.textContent);
+    const label = [...byId('model').options].find(o => o.value === p.model).textContent;
+    const expected = [label, String(p.streams), String(p.total), p.rate.toFixed(2),
+                      p.summed.toFixed(2), (100 * p.ratio).toFixed(2) + '%'];
+    same(JSON.stringify(actual), JSON.stringify(expected), 'measured pair');
   }
   let checks = 0;
   for (const p of points) {
@@ -52,6 +69,14 @@ function verifyMatrix({points, preview}) {
          p.replicas.toLocaleString() + (p.replicas === 1 ? ' PC' : ' PCs'), 'PC count');
     same(byId('rate').textContent, p.rate.toFixed(2), 'PC rate');
     same(byId('target').value, p.target.toFixed(2), 'GPU rate');
+    const together = paired.find(r => r.model === p.model && r.streams === p.streams);
+    const showPair = Boolean(together) && ['alpha', 'beta'].includes(p.device);
+    same(byId('measuredPair').hidden, !showPair, 'paired systems');
+    if (showPair) {
+      const label = byId('measuredPair').textContent;
+      same(label.includes(together.rate.toFixed(2) + ' tok/s'), true, 'measured pair rate');
+      same(label.includes(together.total + ' total requests'), true, 'pair request count');
+    }
     const row = [...byId('sizing').children].find(r =>
       r.dataset.k === p.model && r.dataset.d === device);
     same(row.children[3 + Math.log2(p.streams)].textContent, String(p.replicas), 'grid');
@@ -93,7 +118,7 @@ async function main() {
       });
       if (preview) await page.setContent(publicPage);
       else await page.goto(pathToFileURL(resolve('report/capacity.html')).href);
-      const result = await page.evaluate(verifyMatrix, {points: inputs, preview});
+      const result = await page.evaluate(verifyMatrix, {points: inputs, paired, preview});
       for (const width of [1200, 390, 320]) {
         await page.setViewportSize({width, height: 900});
         assert.ok(await page.evaluate(() =>

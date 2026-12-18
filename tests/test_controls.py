@@ -127,6 +127,25 @@ class LoadControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "insufficient overlap"):
                 validate_cohort(failed, failed["model"], grid=[2, 4, 8, 16], warm=64, assignment=[0, 1])
 
+    def test_late_overlap_failure_excludes_an_entire_sweep(self):
+        path = ROOT / "raw/excluded/pair-oss20-3/trace.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        self.assertEqual(len(rows), 21)
+        for r in rows[:-1]:
+            check_row(r, r["model"])
+        last = rows[-1]
+        self.assertEqual((last["rep"], last["per_pc"], last["cap"]), (4, 1, 256))
+        self.assertEqual(last["streams"][1]["device"], "beta")
+        self.assertEqual(last["counts"][1], 178)
+        with self.assertRaisesRegex(ValueError, "insufficient overlap"):
+            check_row(last, last["model"])
+        times = last["streams"][1]["token_us"]
+        longest = consecutive = 0
+        for left, right in zip(times, times[1:]):
+            consecutive = consecutive + 1 if right - left > 100_000 else 0
+            longest = max(longest, consecutive)
+        self.assertEqual(longest, 13)
+
     def test_paired_prompt_set_and_rotation(self):
         for key in PAIR_KEYS:
             packet = read(key, paired=True)

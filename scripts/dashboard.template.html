@@ -57,7 +57,7 @@
 </section>
 <section class="table" id="checked" hidden>
 <div class="between"><h2>Two PCs serving together</h2><small>Alpha + Beta</small></div>
-<p class="sub">Measured from a single client clock over the local network. Expected throughput adds the separate medians at the same load per PC.</p>
+<p class="sub">One client timed both PCs on the local network. Expected throughput adds the separate medians at the same load per PC. Percentages just above 100% can reflect run-to-run variation. These measurements cover two PCs only.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>Requests per PC</th><th>Total requests</th><th>Measured tok/s</th><th>Expected tok/s</th><th>Measured / expected</th></tr></thead><tbody id="pairRows"></tbody></table></div>
 </section>
 <section class="table" id="higher" hidden>
@@ -153,9 +153,9 @@ function refresh(reset=true){
  if(Number.isFinite(target)&&target>0&&target<=100000000){
  const pick=frontier.find(x=>x.capacity>=target);
  if(p.concurrency>1) $('fixed').textContent=pick?'Using '+pick.pcs+' PC'+(pick.pcs>1?'s':'')+' gives a projected '+fmt(pick.capacity)+' tok/s, with '+pick.streams.join(' + ')+' requests across the selected systems.':'Target out of reach with this request total. '+limit;
- const pair=data.paired.find(x=>x.key===k&&x.per_pc===p.concurrency);
+ const pair=h.platform==='Panther Lake'&&data.paired.find(x=>x.key===k&&x.per_pc===p.concurrency);
  $('measuredPair').hidden=!pair;
- if(pair)$('measuredPair').textContent='Our two Panther Lake PCs together reached '+fmt(pair.ratio*100)+'% of their summed rates at this load. A larger fleet may behave differently.';
+ if(pair)$('measuredPair').textContent='At '+pair.total_concurrency+' total requests, the two Panther Lake PCs delivered '+fmt(pair.paired_tps)+' tok/s together, '+fmt(pair.ratio*100)+'% of their summed rates. A larger fleet may behave differently.';
  const n=Math.ceil(target/p.decode_tps), lo=Math.ceil((ref?ref.min_tps:target)/p.max_tps), hi=Math.ceil((ref?ref.max_tps:target)/p.min_tps);
  $('estimate').textContent=n.toLocaleString()+' PC'+(n>1?'s':'');
  $('reason').textContent=(ref?'One '+ref.gpu+' delivered '+fmt(target)+' tok/s, ':'Your target is ')+fmt(target/p.decode_tps)+'× this PC’s rate. At '+(n*p.concurrency).toLocaleString()+' simultaneous request'+(n*p.concurrency>1?'s':'')+', projected capacity is '+fmt(n*p.decode_tps)+' tok/s. The fleet needs '+fmt(100*target/(n*p.decode_tps))+'% of that sum to match the target. The range across repeats is '+(lo===hi?lo:lo+'–'+hi)+' PC'+(hi>1?'s':'')+'.';

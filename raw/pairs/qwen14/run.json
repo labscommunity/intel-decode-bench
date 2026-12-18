@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T22:52:35+00:00",
+  "prompt_sha256": "71887af49cd036180aacb8cd92b6a21ab852e2446abdd243a01c893bd5d1eb02",
+  "input_ids_sha256": "e636bfef500b154a8d27d3dd71941b3f1782e0051764848c3f0e5f2915b6e21b",
+  "key": "qwen14",
+  "devices": [
+    "alpha",
+    "beta"
+  ],
+  "transport": "SSH local forwards to Cascadia loopback",
+  "clock": "controller_perf_counter_ns",
+  "warmup": 64,
+  "repeats": 5
+}

@@ -80,7 +80,9 @@ For a physical scale check the controller opens one private SSH forward to a loo
 
 Compare the median paired rate against the sum of Alpha's and Beta's separately measured medians for that per-device load. Near agreement on two machines cannot validate linear scaling on ten or more. The paired rates stay separate from all single-device and leaderboard rows.
 
-The first 192-token gpt-oss setup passed every warm-up. Later, a timed single-stream pair missed the common-window minimum by one token. We retained that full [attempt](../raw/excluded/pair-oss20-3). We specified one confirmation run with the unchanged 192-token setup after the dense control. The acceptance rule stays the same for both runs. The paired check is supplementary and never changes a standalone median.
+The first 192-token gpt-oss setup passed every warm-up. Later, a timed single-stream pair missed the common-window minimum by one token. We retained that full [attempt](../raw/excluded/pair-oss20-3). We [specified one confirmation](https://github.com/labscommunity/intel-decode-bench/blob/790662f/docs/PROTOCOL.md#two-pc-validation) with the unchanged 192-token setup after the dense control. The acceptance rule stays the same for both runs. The paired check is supplementary and never changes a standalone median.
+
+Both Qwen models passed all four warm-ups and 20 timed cohorts. At eight requests on each PC, [the measured Qwen3 14B median](../derived/paired.csv) was 108.04 tokens/s. The 107.34 tokens/s sum of isolated medians lies inside the observed range of 106.68 to 108.24. The 0.7% difference provides no evidence of a benefit from adding network transport. The Qwen3 30B paired median was 197.89 tokens/s, 0.9% below its 199.71 tokens/s sum.
 
 For a fresh test, stage the matching models, scripts and configuration on the two idle workers in the `intel-decode-bench` directory under each account’s home folder. Both workers must already pass their single-device checks. Use a controller with the corresponding individual results and no existing pair directory for the selected model.
 
@@ -105,3 +107,5 @@ The same chat comparison on GH200 yielded 815.04 tokens/s at eight streams, with
 ## Evidence archive
 
 Importers decode Windows text as UTF-8 and store line endings as LF, the same format used by the private Git repository. Machine paths and discovery identifiers are removed from the logs. Numeric fields and token timings are preserved. The SHA-256 manifest describes the archived evidence. The verifier recomputes it before attempting an offline rebuild.
+
+We checked all 164 normalized files from 41 single-device runs against the controller records. Each has a prompt file, event trace, worker log and configuration. The initial Beta 30B worker was launched directly. Its configuration came from the process capture and its log from the release executable. We compared the prompts and trace with a second copy from Beta and reproduced the archived metadata and log from those original records. A separate comparison verified the pre-normalization digests of 104 transferred files from the three NVIDIA hosts and the guarded Lunar Lake node, including an unscored Lunar Lake attempt.

@@ -6,7 +6,7 @@ With **only eight requests total**, splitting them across eight Alpha PCs projec
 
 [One-page PDF](report/intel-decode.pdf) · [Offline calculator](report/capacity.html) · [All systems and ranges](derived/capacity.csv) · [Site upload guide](intelinside/README.md) · [Site preview ZIP](intelinside/website.zip) · [Primary results ZIP](intelinside/primary-results.zip)
 
-**We tested two PCs together.** A single client routed independent requests to Alpha and Beta over the local network. With eight streams each, the two machines delivered 197.89 tokens/s on Qwen3 30B, or 99.1% of the sum of their unrounded standalone medians. With only eight requests total, four on each PC, they delivered 135.69 tokens/s. Larger fleet counts are projections. See the [paired medians](derived/paired.csv) and [all paired cohorts](derived/paired-cohorts.csv).
+**We tested two PCs together.** On Qwen3 30B with eight streams each, Alpha and Beta delivered 197.89 tokens/s together, 99.1% of their summed standalone medians. With only eight requests total they delivered 135.69 tokens/s. [The physical test](#two-pcs-serving-together) covers two machines. Larger fleet counts are projections.
 
 ## Panther Lake results on Alpha
 
@@ -43,6 +43,17 @@ With 64 active requests per device on the larger scheduler, the GPU and PC curve
 | Qwen3 30B-A3B Instruct 2507 | 259.47 | 4,483.23 | 5,166.82 | 18 | 20 |
 
 For Qwen3 30B, these counts require 1,152 and 1,280 simultaneous PC requests respectively. With only 64 requests across the entire fleet and the primary one-to-eight-stream PC settings, the best ideal split projects to 2,115.71 tokens/s. We saw higher throughput at 64 streams than at 8. We did not establish a peak. See the [matched results](derived/load-matched.csv) and the [separate fixed-demand projections](derived/load-scenarios.csv).
+
+## Two PCs serving together
+
+One client sent distinct prompts to Alpha and Beta over the local network and timed both hosts with one clock. Rates are median decode tokens/s. The last column compares the measured 16-request batch with the sum of the two standalone eight-stream medians. Values slightly over 100% can reflect run-to-run variation.
+
+| Model | 4 per PC, 8 total | 8 per PC, 16 total | Sum at 8 per PC | Measured / sum |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3 14B | 55.88 | 108.04 | 107.34 | 100.7% |
+| Qwen3 30B-A3B Instruct 2507 | 135.69 | 197.89 | 199.71 | 99.1% |
+
+See the [paired medians](derived/paired.csv) and [all paired cohorts](derived/paired-cohorts.csv) for the four loads. These physical tests cover one Linux PC and one Windows PC. They cannot establish how efficiently ten identical machines would share traffic.
 
 ## Evidence and tools
 
