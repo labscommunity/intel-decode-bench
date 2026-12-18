@@ -26,6 +26,31 @@ def agree(score, value):
     check(math.isclose(float(score), float(value), rel_tol=1e-12), f"{score} disagrees with {value}")
 
 
+def audit_fixed(row, scores, target):
+    """Independent check via ordered allocations that use exactly the available demand."""
+    n = int(row["streams"])
+    speed = {c: scores[row["pc_run"], c][2] for c in (1, 2, 4, 8)}
+    available = {0: Fraction(0)}
+    candidates = {}
+    for size in range(1, n + 1):
+        updated = {}
+        for previous, value in available.items():
+            for c, rate in speed.items():
+                used = previous + c
+                if used <= n:
+                    updated[used] = max(updated.get(used, 0), value + rate)
+        available = updated
+        if n in available:
+            candidates[size] = available[n]
+    feasible = next((count for count, total in candidates.items() if total >= target), None)
+    check(row["fixed_demand_pcs"] == ("" if feasible is None else str(feasible)), "fixed request count")
+    expected = candidates[feasible] if feasible is not None else max(candidates.values())
+    allocation = list(map(int, row["fixed_allocation"].split("+")))
+    check(sum(allocation) == n and sum(speed[c] for c in allocation) == expected, "fixed allocation")
+    check(not feasible or len(allocation) == feasible, "fixed allocation length")
+    agree(expected, row["fixed_demand_tps"])
+
+
 def audit():
     scores = defaultdict(list)
     captured = {}
@@ -73,6 +98,15 @@ def audit():
             if source == "paired":
                 k = ("pairs/" + row["key"], int(row["total_concurrency"]))
                 val = row["paired_tps"]
+                n = int(row["per_pc"])
+                check(2 * n == k[1], "paired load")
+                expected = Fraction(0)
+                for device in ("alpha", "beta"):
+                    alone = scores[device + "-" + row["key"], n][2]
+                    agree(alone, row["isolated_" + device])
+                    expected += alone
+                agree(expected, row["projected"])
+                agree(scores[k][2] / expected, row["ratio"])
             else:
                 k = (row.get("run") or row["direct_run"], int(row["concurrency"]))
                 val = row.get("decode_tps") or row.get("direct_tps") or row["chat_decode_tps"]
@@ -100,6 +134,8 @@ def audit():
             for column, i in [("low", 0), ("replicas", 2), ("high", 4)]:
                 check(math.ceil(gpu[i] / pc[4 - i]) == int(row[column]), source + " " + column)
             check(int(row["total_requests"]) == n * int(row["replicas"]), source + " demand")
+            if "fixed_demand_pcs" in row:
+                audit_fixed(row, scores, gpu[2])
             comparisons += 1
     print(
         f"Exact arithmetic verified {len(seen)} medians, {comparisons} comparisons and {sum(captured.values()):,} timed requests."

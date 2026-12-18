@@ -42,7 +42,14 @@ SSH = [
     "-o",
     "ServerAliveCountMax=3",
 ]
-WARM = 64
+
+
+# Longer gpt-oss setup absorbs the observed difference in time to first token.
+# The overlap requirement and all timed cohorts remain identical across models.
+def warm_tokens(model):
+    return 192 if model == MODELS["oss20"]["repo"].split("/")[1] else 64
+
+
 FOLDER = ROOT / "raw/pairs"
 
 
@@ -106,7 +113,7 @@ def indices(count, rep):
 
 def measure(ports, model, prompts, rep, c):
     tasks = indices(2 * c, rep)
-    n = WARM if rep < 0 else OUTPUT
+    n = warm_tokens(model) if rep < 0 else OUTPUT
     gate = threading.Barrier(len(tasks))
     row = dict(utc=stamp(), model=model, rep=rep, c=len(tasks), per_pc=c, cap=n)
     with ThreadPoolExecutor(max_workers=len(tasks)) as clients:
@@ -129,7 +136,7 @@ def check_row(row, model):
         "paired assignments",
     )
     return validate_cohort(
-        row, model, grid=[2 * x for x in GRID], warm=WARM, assignment=indices(c, row["rep"])
+        row, model, grid=[2 * x for x in GRID], warm=warm_tokens(model), assignment=indices(c, row["rep"])
     )
 
 
@@ -177,7 +184,8 @@ def verify_worker(folder, dev, key):
     )
     count = [int(x) for x in re.findall(r"cb task done [^\n]+?\btokens=(\d+)\b", log)]
     require(
-        count.count(OUTPUT) == sum(GRID) * REPEATS and count.count(WARM) == sum(GRID),
+        count.count(OUTPUT) == sum(GRID) * REPEATS
+        and count.count(warm_tokens(cfg["repo"].split("/")[1])) == sum(GRID),
         "server completions",
     )
 
@@ -191,7 +199,7 @@ def verify(folder, points):
         and setup["devices"] == HOSTS
         and setup["transport"] == "SSH local forwards to Cascadia loopback"
         and setup["clock"] == "controller_perf_counter_ns"
-        and setup["warmup"] == WARM
+        and setup["warmup"] == warm_tokens(MODELS[key]["repo"].split("/")[1])
         and setup["repeats"] == REPEATS
         and setup["prompt_sha256"] == packet["prompt_sha256"]
         and setup["input_ids_sha256"] == packet["input_ids_sha256"],
@@ -305,7 +313,7 @@ def acquire(a):
         devices=HOSTS,
         transport="SSH local forwards to Cascadia loopback",
         clock="controller_perf_counter_ns",
-        warmup=WARM,
+        warmup=warm_tokens(MODELS[key]["repo"].split("/")[1]),
         repeats=REPEATS,
     )
     (folder / "run.json").write_text(json.dumps(setup, indent=2) + "\n", encoding="utf-8", newline="\n")

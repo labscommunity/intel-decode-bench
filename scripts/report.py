@@ -233,9 +233,9 @@ def build(study, site_url=None, destination=None):
         ),
         None,
     )
-    note = "Eight-stream rates are totals. 14B often returned numbers only."
+    note = "Blue sums eight streams. Qwen3 14B often listed numbers."
     if chat:
-        note += f" Chat also projects to {chat['replicas']} Alphas per H100."
+        note += f" Chat also gave {chat['replicas']} Alphas per H100."
     note += " A dash means no verified run."
     tx(
         36,
@@ -296,8 +296,8 @@ def build(study, site_url=None, destination=None):
         y += 18
     line(36, y, 576)
     counts = (
-        "Round each GPU-to-PC median ratio up, assuming linear scaling. "
-        f"Qwen3 30B at eight streams spans {eight['low']}–{eight['high']} Alpha PCs across repeats."
+        "Counts round up GPU ÷ PC rates and assume linear scaling. "
+        f"H100 on Qwen3 30B at eight streams spans {eight['low']}–{eight['high']} Alpha PCs across repeats."
     )
     control = next(
         (
@@ -322,7 +322,7 @@ def build(study, site_url=None, destination=None):
         36,
         y + 14,
         540,
-        "Alpha (Ubuntu) and Beta (Windows 11) use Core Ultra X7 358H, Arc B390 and 32 GB DDR5-4800 on Panther Lake. Lunar Lake uses Core Ultra 7 258V, Arc 140V and 32 GB LPDDR5X-8533 on Windows 11.",
+        "Alpha (Ubuntu) and Beta (Windows 11) use Core Ultra X7 358H, Arc B390 and 32 GB DDR5-4800 on Panther Lake. Lunar Lake uses Core Ultra 7 258V, Arc 140V and 32 GB LPDDR5X-8533 on Windows 11. GH200 uses Hopper. We tested neither B200 nor GB300.",
         9.1,
         11.5,
     )
@@ -389,7 +389,7 @@ def build(study, site_url=None, destination=None):
             maxw=526,
         )
         if dual:
-            detail = f"At eight streams each, Alpha and Beta delivered {dual['paired_tps']:.2f} tok/s together, {dual['ratio'] * 100:.1f}% of their combined standalone rates."
+            detail = f"Qwen3 30B, eight streams each · Alpha + Beta measured {dual['paired_tps']:.2f} tok/s together, {dual['ratio'] * 100:.1f}% of their standalone sum."
         else:
             detail = "The 64-stream test used a larger scheduler and repeated the eight prompts with prefix reuse off. Peak capacity is unknown."
         tx(43, 738, detail, 8.65, "R", INK, maxw=526)

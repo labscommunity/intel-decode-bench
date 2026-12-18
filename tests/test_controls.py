@@ -14,7 +14,7 @@ from score_reference import validate
 
 from intelinside import to_file
 from workloads import PAIR_KEYS, read
-from pair import indices, check_row
+from pair import indices, check_row, verify, warm_tokens
 from compare import compare
 from load_study import best_at_fixed_total
 
@@ -86,6 +86,30 @@ class LoadControls(unittest.TestCase):
         curve = to_file([dict(row, engine_control=True) for row in pc])
         self.assertEqual(curve["decodeMethod"], "engine")
         self.assertIn("same IR", curve["notes"])
+
+    def test_pair_result_uses_only_two_physical_hosts(self):
+        a, _ = check_run(ROOT / "raw/alpha-qwen30")
+        b, _ = check_run(ROOT / "raw/beta-qwen30")
+        folder = ROOT / "raw/pairs/qwen30"
+        with self.assertRaisesRegex(ValueError, "no isolated comparison"):
+            verify(folder, a)
+        rows, cohorts = verify(folder, a + b)
+        self.assertEqual(len(cohorts), 24)
+        self.assertEqual([round(r["paired_tps"], 2) for r in rows], [64.36, 93.49, 135.69, 197.89])
+        self.assertEqual(sum(r["requests"] for r in rows), 150)
+        self.assertEqual(rows[-1]["projected"], a[-1]["decode_tps"] + b[-1]["decode_tps"])
+        self.assertAlmostEqual(rows[-1]["ratio"], 0.990845245635, places=9)
+
+    def test_failed_paired_warmups_retain_original_checks(self):
+        from analyze import validate_cohort
+
+        for run, count in [(1, 27), (2, 39)]:
+            path = ROOT / f"raw/excluded/pair-oss20-{run}"
+            failed = json.loads((path / "trace.jsonl").read_text())
+            self.assertEqual((failed["rep"], failed["cap"], min(failed["counts"])), (-1, 64, count))
+            self.assertEqual(warm_tokens(failed["model"]), 192)
+            with self.assertRaisesRegex(ValueError, "insufficient overlap"):
+                validate_cohort(failed, failed["model"], grid=[2, 4, 8, 16], warm=64, assignment=[0, 1])
 
     def test_paired_prompt_set_and_rotation(self):
         for key in PAIR_KEYS:

@@ -1,0 +1,16 @@
+2026-12-18T22:41:53.849507Z  INFO cascadia_cli: cascadia worker starting engine=OvGenai rank=0 total=1 device=GPU model=$ROOT\models\gpt-oss-20b-int4-ov
+2026-12-18T22:41:53.850308Z  INFO cascadia_runner: runner connect upstream=None downstream=None
+2026-12-18T22:41:53.850376Z  INFO cascadia_runner: runner load
+2026-12-18T22:42:19.290545Z  INFO cascadia_runner: load progress locating IR at $ROOT\models\gpt-oss-20b-int4-ov
+2026-12-18T22:42:19.290624Z  INFO cascadia_runner: load progress compiling ContinuousBatchingPipeline on GPU (cache 1 GB, max_num_seqs 16, max_batched_tokens 1024)
+2026-12-18T22:42:19.290779Z  INFO cascadia_runner: load progress ready
+2026-12-18T22:42:19.290797Z  INFO cascadia_runner: runner build engine
+2026-12-18T22:42:19.290928Z  INFO cascadia_runner: runner warmup
+2026-12-18T22:42:20.395896Z  INFO cascadia_engine_openvino::genai: ov-genai continuous-batching warmup ok
+2026-12-18T22:42:20.395981Z  INFO cascadia_runner: runner ready
+2026-12-18T22:42:20.397195Z  INFO cascadia_cli: probe listener bound addr=0.0.0.0:18836
+2026-12-18T22:42:20.684363Z  INFO cascadia_discovery: cascadia service registered node_id=[redacted] port=18836
+2026-12-18T22:42:20.685256Z  INFO cascadia_cli: loaded chat_template from tokenizer_config.json model=$ROOT\models\gpt-oss-20b-int4-ov bos=true eos=true
+2026-12-18T22:42:20.686807Z  INFO cascadia_api: chat_template distinguishes OpenAI reasoning_effort words; passing the caller's own
+2026-12-18T22:42:20.687507Z  INFO cascadia_cli: API + dashboard serving host=127.0.0.1 port=18835
+2026-12-18T22:42:29.402473Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-f8a82f412bbd4a388d6fca3c0325afaf tokens=64 elapsed_s=6.4453081 tok_s=9.92970374837473 in_flight=0

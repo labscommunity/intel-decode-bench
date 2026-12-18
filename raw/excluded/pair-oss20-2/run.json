@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T22:43:09+00:00",
+  "prompt_sha256": "6059044ecd078e5b40c23e37cee5e129160104ee5879cceb84d59077c254105f",
+  "input_ids_sha256": "0acb473d4d3bda8bec24855343fdcf35d5790c38e0cda02591f7d8d54eb7eefd",
+  "key": "oss20",
+  "devices": [
+    "alpha",
+    "beta"
+  ],
+  "transport": "SSH local forwards to Cascadia loopback",
+  "clock": "controller_perf_counter_ns",
+  "warmup": 64,
+  "repeats": 5
+}
