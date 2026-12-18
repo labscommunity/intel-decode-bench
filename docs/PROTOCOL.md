@@ -97,3 +97,7 @@ A separate Qwen3 14B control replaces the unfinished numbered list with the [off
 For a clean run, add `--chat-control` to `scripts/run.py alpha qwen14` and `scripts/reference.py h100 qwen14` on the respective machines. Copy the captures back to the controller, import with `--chat-control` for a PC or `--reference --chat-control` for a GPU, and rebuild. Each run must have an existing, verified primary curve for that device and revision.
 
 In the primary 14B captures, 73 of 75 Alpha completions and all 75 H100 completions had no ASCII letters. After applying the chat template every Alpha completion contained at least 105 distinct lowercased words and every H100 completion contained at least 108 under the same counting rule. Throughput at eight streams changed by +1.85% on Alpha and −0.09% on H100. The [matched chat comparison](../derived/chat-capacity.csv) still projects to 13 Alphas at one and eight streams. The 64-stream study uses the initial synthetic completion prompt and has no chat counterpart.
+
+## Evidence archive
+
+Importers decode Windows text as UTF-8 and store line endings as LF, the same format used by the private Git repository. Machine paths and discovery identifiers are removed from the logs. Numeric fields and token timings are preserved. The SHA-256 manifest describes the archived evidence. The verifier recomputes it before attempting an offline rebuild.

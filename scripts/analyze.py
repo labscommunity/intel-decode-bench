@@ -329,7 +329,9 @@ def save(points, cohorts):
     directory.mkdir(exist_ok=True)
     csv_write(directory / "cohorts.csv", cohorts)
     csv_write(directory / "summary.csv", points)
-    (directory / "summary.json").write_text(json.dumps(points, indent=2) + "\n")
+    (directory / "summary.json").write_text(
+        json.dumps(points, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     print(
         sum(x["requests"] for x in points),
         "timed requests,",

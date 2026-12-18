@@ -230,5 +230,5 @@ def package(study):
         "proposed_url": url + "index.html",
         "files": {k: sha256(v).hexdigest() for k, v in sorted(files.items())},
     }
-    (OUT / "website.json").write_text(json.dumps(meta, indent=2) + "\n")
+    (OUT / "website.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("Verified a private site preview with", len(files), "files.")

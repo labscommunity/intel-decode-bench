@@ -130,6 +130,9 @@ def evidence():
     ]
     files += [ROOT / "intelinside" / name for name in ("website.zip", "website.json", "catalog.patch")]
     files += [ROOT / "README.md", ROOT / "intelinside/README.md"]
+    for f in files:
+        if f.suffix.lower() not in (".ttf", ".pdf", ".zip"):
+            require(b"\r\n" not in f.read_bytes(), "use LF for Git evidence before hashing " + str(f))
     lines = [
         hashlib.sha256(f.read_bytes()).hexdigest() + "  " + f.relative_to(ROOT).as_posix()
         for f in sorted(files)

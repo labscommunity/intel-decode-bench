@@ -308,7 +308,7 @@ def acquire(a):
         warmup=WARM,
         repeats=REPEATS,
     )
-    (folder / "run.json").write_text(json.dumps(setup, indent=2) + "\n")
+    (folder / "run.json").write_text(json.dumps(setup, indent=2) + "\n", encoding="utf-8", newline="\n")
     model = MODELS[key]["repo"].split("/")[1]
     logs = [folder.parent / (d + ".log") for d in HOSTS]
     print("Paired capture", session, folder.name, flush=True)
@@ -328,8 +328,10 @@ def acquire(a):
             with request(port, "/v1/models", timeout=15) as r:
                 require(json.load(r)["data"][0]["id"] == model, "unexpected forwarded server")
         prompts = packet["prompts"]
-        (folder / "prompts.json").write_text(json.dumps(prompts, indent=2) + "\n")
-        with (folder / "trace.jsonl").open("x") as trace:
+        (folder / "prompts.json").write_text(
+            json.dumps(prompts, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+        with (folder / "trace.jsonl").open("x", encoding="utf-8", newline="\n") as trace:
             for rep in range(-1, REPEATS):
                 for n in GRID if rep < 0 or rep % 2 == 0 else GRID[::-1]:
                     require(
@@ -363,7 +365,7 @@ def acquire(a):
             from import_run import scrub_log
 
             data = scrub_log(data)
-            file.write_text(data)
+            file.write_text(data, encoding="utf-8", newline="\n")
     stats, _ = verify(folder, points)
     dest.parent.mkdir(parents=True, exist_ok=True)
     folder.rename(dest)

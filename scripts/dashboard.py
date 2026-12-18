@@ -32,7 +32,7 @@ def build(study):
         "/*MEASUREMENTS*/",
         json.dumps(dataset, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
     )
-    (ROOT / "report/capacity.html").write_text(html)
+    (ROOT / "report/capacity.html").write_text(html, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

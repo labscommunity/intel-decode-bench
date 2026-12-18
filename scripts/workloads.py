@@ -125,7 +125,7 @@ def create(key, cache, chat=False, paired=False):
         + ",\n    ".join(json.dumps(x) for x in values)
         + "\n  ]\n}\n"
     )
-    (FOLDER / (packet_key(key, chat, paired) + ".json")).write_text(body, encoding="utf-8")
+    (FOLDER / (packet_key(key, chat, paired) + ".json")).write_text(body, encoding="utf-8", newline="\n")
     check = read(key, chat, paired)
     print(key, len(check["input_ids"]), "matched prompt sequences", check["input_ids_sha256"][:16])
 

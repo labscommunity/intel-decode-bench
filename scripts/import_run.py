@@ -57,11 +57,13 @@ def ingest(
             data = (source / name).read_text(encoding="utf-8-sig")
             if name == "worker.log":
                 data = scrub_log(data)
-            (stage / name).write_text(data, encoding="utf-8")
+            (stage / name).write_text(data, encoding="utf-8", newline="\n")
         if guard_log:
             from guard_log import extract
 
-            (stage / "guard.log").write_text(extract(guard_log, source.name))
+            (stage / "guard.log").write_text(
+                extract(guard_log, source.name), encoding="utf-8", newline="\n"
+            )
         pts, _ = validator(stage)
         print(source.name, [round(p["decode_tps"], 3) for p in pts])
         stage.rename(dest)
