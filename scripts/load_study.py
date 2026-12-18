@@ -34,4 +34,45 @@ def score_load(pcs,refs):
         path=ROOT/'derived'/(name+'.csv')
         if rows: csv_write(path,rows)
         else: require(not path.exists(),'stale higher-load results')
+    for pt in higher:
+        pt['measured_rates']=[r['decode_tps'] for r in cohorts if r['run']==pt['run'] and
+                              r['concurrency']==pt['concurrency'] and not r['warmup']]
     return higher,capacity
+
+
+def score_pc_load(pcs,higher):
+    """Cross-check at the same larger load, independently of the fixed-eight scenarios."""
+    from analyze import check_run
+    from compare import compare
+    from measure import LOAD_CACHE
+    rows=[]; trials=[]; counts=[]
+    seen=set()
+    for file in sorted((ROOT/'raw/pc-load').glob('*/run.json')):
+        group,cohorts=check_run(file.parent,pc_load=True)
+        anchor=group[0]
+        key=anchor['key']
+        dev=anchor['device']
+        require((dev,key) not in seen,'duplicate wide PC control')
+        seen.add((dev,key))
+        base,=[p for p in pcs if p['key']==key and p['device']==dev and p['concurrency']==8]
+        require(anchor['input_ids_sha256']==base['input_ids_sha256'] and
+                anchor['revision']==base['revision'],'PC load control does not match primary')
+        for point in group:
+            point['vs_matched_eight']=point['decode_tps']/base['decode_tps']
+            point['vs_internal_eight']=point['decode_tps']/anchor['decode_tps']
+            point['kv_cache_gb']=LOAD_CACHE[key]
+            matches=[r for r in higher if r['key']==key and r['concurrency']==point['concurrency']]
+            require(matches,'missing matched high-load GPU point')
+            for ref in matches:
+                rates=ref['measured_rates']
+                pair=compare(point,dict(ref,rates=rates))
+                pair.update(key=key,pc_run=point['run'],reference_run=ref['run'])
+                counts.append(pair)
+        rows+=group
+        trials+=cohorts
+        print('verified separate PC load study',file.parent.name,[round(r['decode_tps'],2) for r in group])
+    for name,data in [('load-pcs',rows),('load-pc-cohorts',trials),('load-matched',counts)]:
+        path=ROOT/'derived'/(name+'.csv')
+        if data: csv_write(path,data)
+        else: require(not path.exists(),'stale PC control')
+    return rows,counts

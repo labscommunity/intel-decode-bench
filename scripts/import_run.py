@@ -3,13 +3,29 @@ import argparse, re, shutil, tempfile
 from pathlib import Path
 from analyze import check_run,ROOT
 
-def ingest(source, guard_log=None, reference=False, load_study=False, chat=False):
+
+def scrub_log(data):
+    data=re.sub(r'\x1b\[[0-9;]*m','',data)
+    data=re.sub(r'(?i)C:\\Users\\[^\\\r\n]+\\intel-decode-bench',r'$ROOT',data)
+    data=re.sub(r'/home/[^/\s]+/intel-decode-bench',r'$ROOT',data)
+    data=re.sub(r'(?i)C:\\models\\',r'$MODEL_STORE/',data)
+    data=re.sub(r'/home/[^/\s]+/models/',r'$MODEL_STORE/',data)
+    data=re.sub(r'node_id=\S+',r'node_id=[redacted]',data)
+    if re.search(r'(?i)(authorization:|Bearer |api[_-]?key=|credential=)',data):
+        raise ValueError('review sensitive worker metadata')
+    return data
+
+def ingest(source, guard_log=None, reference=False, load_study=False, chat=False, pc_load=False):
     folder=ROOT/'raw'
     validator=check_run
     if reference or load_study:
         from score_reference import validate,RAW
         validator=lambda d: validate(d,load_study)
         folder=ROOT/"raw/load-study" if load_study else RAW
+    if pc_load:
+        if reference or load_study or chat: raise ValueError('mixed controls')
+        folder=ROOT/'raw/pc-load'
+        validator=lambda d: check_run(d,pc_load=True)
     if chat:
         if load_study: raise ValueError('cannot mix load and prompt studies')
         folder=ROOT/'raw/chat-control'
@@ -23,12 +39,7 @@ def ingest(source, guard_log=None, reference=False, load_study=False, chat=False
         for name in ['worker.log','prompts.json','trace.jsonl','run.json']:
             data=(source/name).read_text(encoding='utf-8-sig')
             if name=='worker.log':
-                data=re.sub(r'\x1b\[[0-9;]*m','',data)
-                data=re.sub(r'(?i)C:\\Users\\[^\\\r\n]+\\intel-decode-bench',r'$ROOT',data)
-                data=re.sub(r'/home/[^/\s]+/intel-decode-bench',r'$ROOT',data)
-                data=re.sub(r'node_id=\S+',r'node_id=[redacted]',data)
-                if re.search(r'(?i)(authorization:|Bearer |api[_-]?key=|credential=)',data):
-                    raise ValueError('review sensitive worker metadata')
+                data=scrub_log(data)
             (stage/name).write_text(data,encoding='utf-8')
         if guard_log:
             from guard_log import extract
@@ -43,7 +54,8 @@ if __name__=='__main__':
     parser.add_argument('--reference',action='store_true',help='validate as a CUDA capture')
     parser.add_argument('--load-study',action='store_true',help='validate separate 8 to 64 stream CUDA captures')
     parser.add_argument('--chat-control',action='store_true',help='Qwen3 14B prompt sensitivity')
+    parser.add_argument('--pc-load',action='store_true',help='Alpha at 8 to 64 concurrent requests')
     args=parser.parse_args()
-    if sum([bool(args.guard_log),args.reference,args.load_study])>1:
+    if sum([bool(args.guard_log),args.reference,args.load_study,args.pc_load])>1:
         parser.error('use one measurement track')
-    for source in args.sources: ingest(source,args.guard_log,args.reference,args.load_study,args.chat_control)
+    for source in args.sources: ingest(source,args.guard_log,args.reference,args.load_study,args.chat_control,args.pc_load)

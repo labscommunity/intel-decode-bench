@@ -33,3 +33,17 @@ The script recomputes results from the raw captures and sends a single atomic `s
 ## File workflow
 
 As an alternative, copy only the reviewed result files to the matching `results/t8/` folder in a clean checkout of the public leaderboard. The rig names must match rigs registered to the PR author. Numeric IDs can replace names. From that checkout run `node frontend/scripts/validate-results.mjs --author t8 results/t8/FILE.json` with the actual filename. The [official submission workflow](https://github.com/labscommunity/intelinside/tree/main/results) verifies author and rig ownership. Merging imports the measurements. Use one submission method per point to prevent duplicates.
+
+## Share a one-page report and calculator
+
+The API accepts individual device results. To share the comparison itself, `scripts/build.py` also prepares [website.zip](website.zip) and the [file digests and proposed URL](website.json). These are a **private preview**. There is no network write. This optional package contains a separately rendered PDF, an interactive calculator, comparison tables, methodology, sources and aggregate CSVs. It labels the two Panther Lake machines PC A and PC B. It omits the private GitHub link, lab aliases, service information, local paths, prompts, outputs and token traces.
+
+Review the package before any public release. To test it in a separate, clean intelinside checkout, unpack at the checkout root. The archive contains only the versioned subdirectory underneath `frontend/public/docs/`. That directory is served as static files under the site's [current routing configuration](https://github.com/labscommunity/intelinside/blob/main/frontend/vercel.json).
+
+~~~sh
+unzip -n /path/to/intel-decode-bench/intelinside/website.zip
+npm --prefix frontend ci
+npm --prefix frontend run build
+~~~
+
+Open the new `index.html` under `frontend/dist/docs/` and check the file links. The links in the PDF point to the proposed hosted location. Only after approval, include the single reviewed `frontend/public/docs/decode-…` directory in the normal site pull request and deployment process. Do not copy this private repository or its raw evidence to that checkout. The preview path includes a content digest so revised study data can have its own permanent link. Confirm the proposed URL works before citing it. The leaderboard file format accepts an optional top-level `evidenceUrl` set to the approved, live HTTPS page. Leave it out until then.

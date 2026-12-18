@@ -18,3 +18,5 @@ ov/
 winov/
 watch/
 *.zip
+
+!intelinside/website.zip

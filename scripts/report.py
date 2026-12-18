@@ -13,23 +13,27 @@ LABEL={'qwen30':'Qwen3 30B-A3B Instruct 2507','gemma12':'Gemma 4 12B IT','qwen14
 for k,style in [('R','Regular'),('B','Bold'),('S','SemiBold')]:
     pdfmetrics.registerFont(TTFont(k,str(OUT/'fonts'/('IBMPlexSans-'+style+'.ttf'))))
 
-def build(points,refs=None,pairs=None):
-    c=canvas.Canvas(str(OUT/'intel-decode.pdf'),pagesize=(612,792),invariant=1,pageCompression=1)
+def build(points,refs=None,pairs=None,paired=None,scenarios=None,wide_counts=None,site_url=None,destination=None):
+    c=canvas.Canvas(str(destination or OUT/'intel-decode.pdf'),pagesize=(612,792),invariant=1,pageCompression=1)
     c.setTitle('Intel PC decode throughput per NVIDIA GPU')
     c.setAuthor('Cascadia')
-    c.setSubject('Private device measurements at one to eight streams')
+    c.setSubject('Device measurements at one to eight streams' if site_url else 'Private device measurements at one to eight streams')
+    def display(s):
+        if not site_url: return s
+        return s.replace('Alpha PCs','PC A replicas').replace('one Alpha PC','PC A').replace('Alpha','PC A').replace('Beta','PC B')
     def line(x1,y,x2,color=RULE,width=.6):
         c.setLineWidth(width);c.setStrokeColor(HexColor(color));c.line(x1,792-y,x2,792-y)
     def rect(x,y,w,h,col):
         c.setFillColor(HexColor(col));c.rect(x,792-y-h,w,h,fill=1,stroke=0)
     def tx(x,y,s,size=10,font='R',col=INK,align='left',maxw=None):
+        s=display(s)
         if maxw and pdfmetrics.stringWidth(s,font,size)>maxw+.1:
             raise ValueError((s,pdfmetrics.stringWidth(s,font,size),maxw))
         c.setFillColor(HexColor(col));c.setFont(font,size)
         {'left':c.drawString,'right':c.drawRightString,'center':c.drawCentredString}[align](x,792-y,s)
     def para(x,y,w,s,sz=9.5,lh=12.2,col=MUTED):
         row=''
-        for word in s.split():
+        for word in display(s).split():
             trial=(row+' '+word).strip()
             if pdfmetrics.stringWidth(trial,'R',sz)>w:
                 tx(x,y,row,sz,'R',col);y+=lh;row=word
@@ -43,6 +47,13 @@ def build(points,refs=None,pairs=None):
     if refs is None or pairs is None:
         from score_reference import score
         refs,_,pairs=score(points)
+    if paired is None:
+        from pair import scores
+        paired=scores(points)
+    if scenarios is None or wide_counts is None:
+        from load_study import score_load, score_pc_load
+        high,scenarios=score_load(points,refs)
+        wide_counts=score_pc_load(points,high)[1]
     allpoints=points+refs
     groups={(p['device'],p['key'],p['concurrency']):p for p in allpoints}
     ratios={(p['reference_run'].split('-')[0],p['device'],p['key'],p['streams']):p for p in pairs}
@@ -60,15 +71,15 @@ def build(points,refs=None,pairs=None):
     eight=ratios[gpu,'alpha',focus,8]
     rect(0,0,612,5,BLUE)
     tx(36,27,'CASCADIA    /    DECODE THROUGHPUT',9.1,'B',BLUE)
-    tx(576,27,'PRIVATE     •     '+stamp,8.9,'S',MUTED,'right')
+    tx(576,27,('STUDY     •     ' if site_url else 'PRIVATE     •     ')+stamp,8.9,'S',MUTED,'right')
     line(36,37,576)
-    title='How many Intel PCs match one '+('H100?' if refs_order==['h100'] else 'GPU?')
-    tx(35,69,title,26.5,'B',INK,maxw=542)
+    title='How many Intel PCs match one '+('H100?' if refs_order==['h100'] else 'NVIDIA GPU?')
+    tx(35,69,title,26.5 if len(refs_order)==1 else 24,'B',INK,maxw=542)
     tx(36,89,LABEL[focus]+'    /    Eight independent requests per device',10.7,'S',MUTED,maxw=538)
     rect(36,101,540,71,INK)
     for x,val,desc,col in [(51,f"{eight['reference_tps']:.2f}",'tok/s on one '+names[gpu],'#ffffff'),
                            (226,f"{eight['pc_tps']:.2f}",'tok/s on one Alpha PC','#ffffff'),
-                           (398,f"{eight['replicas']} PCs",f"at {eight['total_requests']} simultaneous requests",'#78f1d1')]:
+                           (398,f"{eight['replicas']} PCs",f"projected at {eight['total_requests']} requests",'#78f1d1')]:
         tx(x,137,val,27.4,'B',col,maxw=153)
         tx(x,157,desc,9.3,'S','#d3e6f1',maxw=164)
     for x in [209,381]:rect(x,114,.6,45,'#496271')
@@ -134,19 +145,43 @@ def build(points,refs=None,pairs=None):
                 tx(x+(m+.5)*span/3,y+12,val,9.7,'S',GREEN if a else '#7f98a5','center',span/3-4)
         y+=18
     line(36,y,576)
-    t=para(36,y+14,540,'Each pair gives the count at one and eight streams per PC. Divide the GPU median by the matching PC median and round up. The projection assumes linear scaling with enough work to keep all PCs busy.',9.05,11.7,INK)
-    y=max(583,t+21)
+    counts='Divide each GPU median by the matching PC median and round up. Counts assume linear scaling and enough independent requests to keep every PC busy.'
+    if ('beta','qwen35',8) in groups:
+        counts+=' Beta’s unusually slow 35B result applies to that configuration.'
+    t=para(36,y+14,540,counts,9.15,11.6,INK)
+    y=max(583,t+20)
     tx(36,y,'How to read the comparison',11.8,'B')
-    t=para(36,y+15,540,'Alpha and Beta are 32 GB Panther Lake PCs with Core Ultra X7 358H and Arc B390 graphics, on Ubuntu and Windows 11 respectively. Lunar Lake uses a 32 GB Core Ultra 7 258V with Arc 140V on Windows 11.',9.1,11.7)
-    backend='vLLM '+refs[0]['version']+' on CUDA'
-    t=para(36,t+16,540,'The deployments share model releases and input token IDs. Intel uses INT4 through Cascadia 0.2.7 with OpenVINO GenAI 2026.4.1, or direct OpenVINO for starred rows. NVIDIA uses '+backend+' with BF16 weights except for gpt-oss-20b, which uses MXFP4 experts. Format and runtime affect speed.',9.1,11.7)
-    t=para(36,t+16,540,'Each stream has 512 input and 256 generated tokens. Five greedy runs follow a warm-up per load. Counts start after the latest first token and end at the earliest last token. Cascadia times local streaming. Direct OpenVINO and vLLM time engine steps. Eight streams do not establish peak server capacity.',9.1,11.7)
-    if t>746: raise ValueError(('footer overlap',t))
+    t=para(36,y+14,540,'Alpha and Beta are 32 GB Panther Lake PCs with Core Ultra X7 358H and Arc B390 graphics, on Ubuntu and Windows 11 respectively. The 32 GB Lunar Lake PC uses Core Ultra 7 258V and Arc 140V on Windows 11.',9.1,11.5)
+    backend='vLLM '+refs[0]['version']
+    t=para(36,t+15,540,'Model releases and input IDs match. Intel uses INT4 in Cascadia 0.2.7 with OpenVINO GenAI 2026.4.1 or direct OpenVINO (*). NVIDIA uses '+backend+' on CUDA with BF16 weights except gpt-oss-20b, which uses MXFP4 experts.',9.1,11.5)
+    t=para(36,t+15,540,'We timed five warm, greedy runs per load with 512 input and 256 output tokens per stream. Decode spans the latest first token to the earliest last token. Cascadia uses local streaming. Direct OpenVINO and vLLM use engine steps.',9.1,11.5)
+    if t>703: raise ValueError(('footer overlap',t))
+    wide=next((s for s in scenarios if s['key']==focus and s['pc']=='alpha' and s['gpu_streams']==64
+               and s['gpu'].startswith(gpu.upper())),None)
+    dual=next((p for p in paired if p['key']==focus and p['per_pc']==8),None)
+    equal=next((r for r in wide_counts if r['key']==focus and r['device']=='alpha' and r['streams']==64
+               and r['gpu'].startswith(gpu.upper())),None)
+    if wide:
+        rect(36,711,540,35,TINT)
+        phrase=(f"{equal['replicas']} Alpha PCs at 64 streams each" if equal else f"{wide['hypothetical_pcs']} Alpha PCs at eight streams each")
+        tx(43,724,f"Qwen3 30B at 64 streams on one {names[gpu]} reached {wide['gpu_tps']:,.2f} tok/s, a projected {phrase}.",8.8,'S',BLUE,maxw=526)
+        if dual:
+            detail=f"At eight streams each, Alpha and Beta together delivered {dual['paired_tps']:.2f} tok/s, {dual['ratio']*100:.1f}% of their individual rates added together."
+        else:
+            detail='The 64-stream test used a larger scheduler and repeated the eight prompts with prefix reuse off. Peak capacity is unknown.'
+        tx(43,738,detail,8.65,'R',INK,maxw=526)
     line(36,754,576)
-    link(36,771,'Counts and ranges',URL+'/blob/main/derived/capacity.csv')
-    link(134,771,'Raw data',URL+'/tree/main/raw')
-    link(190,771,'Protocol',URL+'/blob/main/docs/PROTOCOL.md')
-    link(244,771,'Sources',URL+'/blob/main/docs/RESEARCH.md')
-    tx(576,771,f"{sum(x['requests'] for x in allpoints):,} timed requests   /   {sum(x['generated_tokens'] for x in allpoints):,} output tokens",8.5,'S',MUTED,'right')
+    if site_url:
+        link(36,771,'Calculator',site_url+'index.html')
+        link(102,771,'Counts',site_url+'capacity.csv')
+        link(152,771,'Rates',site_url+'measurements.csv')
+        link(193,771,'Method',site_url+'method.html')
+        link(247,771,'Sources',site_url+'method.html#sources')
+    else:
+        link(36,771,'Counts and ranges',URL+'/blob/main/derived/capacity.csv')
+        link(134,771,'Raw data',URL+'/tree/main/raw')
+        link(190,771,'Protocol',URL+'/blob/main/docs/PROTOCOL.md')
+        link(244,771,'Sources',URL+'/blob/main/docs/RESEARCH.md')
+    tx(576,771,f"{sum(x['requests'] for x in allpoints):,} primary requests   /   {sum(x['generated_tokens'] for x in allpoints):,} output tokens",8.5,'S',MUTED,'right')
     c.showPage();c.save()
 if __name__=='__main__': build(collect()[0])

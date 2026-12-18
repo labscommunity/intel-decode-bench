@@ -15,9 +15,10 @@ from analyze import ROOT, require
 import dashboard
 import intelinside
 import report
+import site_preview
 from score_reference import score
 from pair import scores as paired_scores
-from load_study import score_load
+from load_study import score_load, score_pc_load
 from prompt_study import study
 
 
@@ -35,7 +36,7 @@ def check_formats(curves, fileschema, openapi):
     print('Validated',len(curves),'curves, rig proposals and API batches against site schemas')
 
 
-def check_files(points, curves, refs, pairs, load, paired, normalized):
+def check_files(points, curves, refs, pairs, load, paired, normalized, wide, wide_counts):
     for file in ['summary','cohorts']:
         path=ROOT/f'derived/{file}.csv'
         with path.open(newline='') as f:
@@ -45,7 +46,7 @@ def check_files(points, curves, refs, pairs, load, paired, normalized):
     html=(ROOT/'report/capacity.html').read_text()
     data=html.split('const data=',1)[1].split(';\nconst $=',1)[0]
     packet=json.loads(data)
-    for name,rows in dict(rows=points,references=refs,loadStudy=load,paired=paired,chatControl=normalized).items():
+    for name,rows in dict(rows=points,references=refs,loadStudy=load,paired=paired,chatControl=normalized,widePc=wide,wideCounts=wide_counts).items():
         require(packet[name]==rows,'dashboard data mismatch for '+name)
     require('/*MEASUREMENTS*/' not in html and 'default-src' in html,'dashboard template issue')
     actual=sorted(intelinside.OUT.glob('results/t8/*.json'))
@@ -81,6 +82,7 @@ def check_files(points, curves, refs, pairs, load, paired, normalized):
 def evidence():
     files=[f for folder in ['raw','workloads','config','derived','intelinside/results','intelinside/rigs','report']
            for f in (ROOT/folder).rglob('*') if f.is_file() and not any(x.startswith('.') for x in f.relative_to(ROOT).parts)]
+    files+=[ROOT/'intelinside'/name for name in ('website.zip','website.json','catalog.patch')]
     lines=[hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.relative_to(ROOT).as_posix() for f in sorted(files)]
     (ROOT/'SHA256SUMS').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
 
@@ -97,12 +99,14 @@ def main():
     refs,ref_cohorts,pairs=score(points)
     paired=paired_scores(points)
     load,scenarios=score_load(points,refs)
+    wide,wide_counts=score_pc_load(points,load)
     chat,normalized=study(points,refs)
-    curves=intelinside.export(points+refs+load+chat)
-    dashboard.build(points,refs,load,paired,normalized)
-    report.build(points,refs,pairs)
-    check_files(points,curves,refs,pairs,load,paired,normalized)
+    curves=intelinside.export(points+refs+load+chat+wide)
+    dashboard.build(points,refs,load,paired,normalized,wide,wide_counts)
+    report.build(points,refs,pairs,paired,scenarios,wide_counts)
+    check_files(points,curves,refs,pairs,load,paired,normalized,wide,wide_counts)
     if a.file_schema: check_formats(curves,a.file_schema,a.openapi)
+    site_preview.package(points,refs,pairs,paired,load,scenarios,wide,wide_counts,chat,normalized)
     evidence()
     print('Local files ready. Nothing published.')
 

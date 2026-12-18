@@ -18,7 +18,7 @@ def check_output(path):
 
 def study(pcs,refs):
     profile=[]
-    for folder in ('','reference','chat-control','load-study','pairs'):
+    for folder in ('','reference','chat-control','load-study','pc-load','pairs'):
         for trace in sorted((ROOT/'raw'/folder).glob('*/trace.jsonl')):
             profile.append(dict(track=folder or 'intel',**check_output(trace)))
     csv_write(ROOT/'derived/output-checks.csv',profile)

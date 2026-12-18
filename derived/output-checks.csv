@@ -1,4 +1,5 @@
 track,run,requests,distinct_outputs,no_latin_words,median_distinct_latin_words,median_characters
+intel,alpha-gemma12-ov-dynamic,75,56,0,117,1265
 intel,alpha-oss20,75,58,0,90,1211
 intel,alpha-qwen14,75,4,73,0,256
 intel,alpha-qwen27-ov-dynamic,75,59,0,148,1376

@@ -1,0 +1,14 @@
+{
+  "status": "Local preview only. No deployment performed.",
+  "directory": "decode-2026-12-18-d562e12a4536",
+  "proposed_url": "https://www.intelinside.ai/docs/decode-2026-12-18-d562e12a4536/index.html",
+  "files": {
+    "capacity.csv": "6080ff7b7b760962577b59ab174e9a2ee37d5af659141070d4231b9e047fec56",
+    "higher-load.csv": "dd99bd46ad35b1de99598a022e8849c29906f8edb03ebac86815dce1d9249270",
+    "index.html": "63c260c2545f6305c306bf3924d0e11e2ed0d1ace2364a2b49068037e2e06c8c",
+    "measurements.csv": "350ac8ee335bf0495922cbaece92e44a21d3fa0e1cdc2811fc0f45d282169583",
+    "method.html": "e9821f76d47fc4703a2cd501a5b2673a62ab6ad86811f10a474c84cc4ef1e2f1",
+    "one-page.pdf": "a1ab532ce97eedefdb73d02878ce0101890b28376cf834c35f5d5a86c9cf1512",
+    "prompt-check.csv": "aa8f81a252b31dec1785e84cd56e237431474c72a76b0353c9562e26501b73ea"
+  }
+}

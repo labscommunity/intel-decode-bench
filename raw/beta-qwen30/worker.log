@@ -1,7 +1,7 @@
-2026-12-18T20:12:56.447538Z  INFO cascadia_cli: cascadia worker starting engine=OvGenai rank=0 total=1 device=GPU model=C:\models\Qwen3-30B-A3B-Instruct-2507-int4-ov
+2026-12-18T20:12:56.447538Z  INFO cascadia_cli: cascadia worker starting engine=OvGenai rank=0 total=1 device=GPU model=$MODEL_STORE/Qwen3-30B-A3B-Instruct-2507-int4-ov
 2026-12-18T20:12:56.459709Z  INFO cascadia_runner: runner connect upstream=None downstream=None
 2026-12-18T20:12:56.459764Z  INFO cascadia_runner: runner load
-2026-12-18T20:14:01.434760Z  INFO cascadia_runner: load progress locating IR at C:\models\Qwen3-30B-A3B-Instruct-2507-int4-ov
+2026-12-18T20:14:01.434760Z  INFO cascadia_runner: load progress locating IR at $MODEL_STORE/Qwen3-30B-A3B-Instruct-2507-int4-ov
 2026-12-18T20:14:01.434797Z  INFO cascadia_runner: load progress compiling ContinuousBatchingPipeline on GPU (cache 1 GB, max_num_seqs 16, max_batched_tokens 1024)
 2026-12-18T20:14:01.434804Z  INFO cascadia_runner: load progress ready
 2026-12-18T20:14:01.434807Z  INFO cascadia_runner: runner build engine
@@ -9,8 +9,8 @@
 2026-12-18T20:14:02.372044Z  INFO cascadia_engine_openvino::genai: ov-genai continuous-batching warmup ok
 2026-12-18T20:14:02.373375Z  INFO cascadia_runner: runner ready
 2026-12-18T20:14:02.379903Z  INFO cascadia_cli: probe listener bound addr=0.0.0.0:18836
-2026-12-18T20:14:02.576754Z  INFO cascadia_discovery: cascadia service registered node_id=BETA-r0 port=18836
-2026-12-18T20:14:02.578176Z  INFO cascadia_cli: loaded chat_template from tokenizer_config.json model=C:\models\Qwen3-30B-A3B-Instruct-2507-int4-ov bos=false eos=true
+2026-12-18T20:14:02.576754Z  INFO cascadia_discovery: cascadia service registered node_id=[redacted] port=18836
+2026-12-18T20:14:02.578176Z  INFO cascadia_cli: loaded chat_template from tokenizer_config.json model=$MODEL_STORE/Qwen3-30B-A3B-Instruct-2507-int4-ov bos=false eos=true
 2026-12-18T20:14:02.587910Z  INFO cascadia_cli: API + dashboard serving host=127.0.0.1 port=18835
 2026-12-18T20:14:25.705884Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-f6bddcdb48b84fdfb8d44b42750c0066 tokens=10 elapsed_s=0.6395464 tok_s=15.63608207316936 in_flight=0
 2026-12-18T20:15:25.616442Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-6f1ab91dfcd94afead0660570518ab5d tokens=1 elapsed_s=2.2007984 tok_s=0.4543805557110547 in_flight=0

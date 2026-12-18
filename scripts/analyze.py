@@ -5,7 +5,7 @@ from guard_log import check as check_guard
 from workloads import read as workload
 from collections import defaultdict
 from pathlib import Path
-from measure import metrics, text, PREFILL, OUTPUT
+from measure import metrics, text, PREFILL, OUTPUT, LOAD_GRID, LOAD_WARM, LOAD_CACHE
 from stage import ROOT, ENGINE, MODELS
 
 HW=json.loads((ROOT/'config/hardware.json').read_text())
@@ -42,7 +42,7 @@ def validate_cohort(row,model,grid=GRID,warm=32,assignment=None):
     require(m['ttft_ms']==row['ttft_ms'],'TTFT')
     return m
 
-def check_run(path,chat=False):
+def check_run(path,chat=False,pc_load=False):
     info=json.loads((path/'run.json').read_text())
     key=info['model_key']
     require(info.get('chat_control',False)==chat and (not chat or key=='qwen14'),'wrong prompt study')
@@ -50,6 +50,12 @@ def check_run(path,chat=False):
     dev=info['device']
     require(dev in HW,'unknown hardware')
     require(path.name.startswith(dev+'-'+key),'run identifier mismatch')
+    require(info.get('load_study',False)==pc_load,'wrong PC load track')
+    if pc_load:
+        require(dev=='alpha' and key in LOAD_CACHE and not chat and info['engine'].startswith('cascadia ')
+                and info['api_max_concurrent']==64,'unexpected PC load conditions')
+    grid=LOAD_GRID if pc_load else GRID
+    warm=LOAD_WARM if pc_load else 32
     window=None
     if dev=='lunar':
         window=check_guard((path/'guard.log').read_text(),path.name)
@@ -70,14 +76,16 @@ def check_run(path,chat=False):
         release=ENGINE['releases']['linux' if 'Ubuntu' in HW[dev]['os'] else 'windows']
         require(info['archive_sha256']==release['sha256'] and info['exe_sha256']==release['exe_sha256'],'release checksum')
         flags=info['flags']
-        for name,value in {'--engine':'ov-genai','--device':'GPU','--cb-max-num-seqs':'16','--cb-max-batched-tokens':'1024','--cb-prefix-caching':'false','--cb-cache-size':'1','--total':'1','--rank':'0'}.items():
+        for name,value in {'--engine':'ov-genai','--device':'GPU','--cb-max-num-seqs':'64' if pc_load else '16',
+                           '--cb-max-batched-tokens':'4096' if pc_load else '1024','--cb-prefix-caching':'false',
+                           '--cb-cache-size':str(LOAD_CACHE[key]) if pc_load else '1','--total':'1','--rank':'0'}.items():
             require(flags.count(name)==1 and flags[flags.index(name)+1]==value,name)
         require('--cb' in flags and '--prompt-lookup' not in flags and '--draft-model' not in flags,'engine flags')
         log=(path/'worker.log').read_text(errors='replace')
         require('ContinuousBatchingPipeline on GPU' in log and 'continuous-batching warmup ok' in log,'no GPU start record')
         complete=[int(x) for x in re.findall(r'cb task done [^\n]+?\btokens=(\d+)\b',log)]
-        require(complete.count(OUTPUT)==REPEATS*sum(GRID) and complete.count(32)==sum(GRID),'worker task count')
-    return summarize(path,info,runtime,model['repo'].split('/')[1],window,chat=chat)
+        require(complete.count(OUTPUT)==REPEATS*sum(grid) and complete.count(warm)==sum(grid),'worker task count')
+    return summarize(path,info,runtime,model['repo'].split('/')[1],window,grid=grid,warm=warm,chat=chat)
 
 
 def summarize(path,info,runtime,model_id,window=None,grid=GRID,warm=32,chat=False):

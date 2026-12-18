@@ -195,11 +195,8 @@ def acquire(a):
         subprocess.run(['scp','-q',*SSH,remote+'worker.log',remote+'run.json',str(target)+'/'],check=True)
         for file in target.iterdir():
             data=file.read_text(encoding='utf-8-sig')
-            data=re.sub(r'\x1b\[[0-9;]*m','',data)
-            data=re.sub(r'(?i)C:\\Users\\[^\\\r\n]+\\intel-decode-bench',r'$ROOT',data)
-            data=re.sub(r'/home/[^/\s]+/intel-decode-bench',r'$ROOT',data)
-            data=re.sub(r'node_id=\S+',r'node_id=[redacted]',data)
-            require(not re.search(r'(?i)(authorization:|Bearer |api[_-]?key=|credential=)',data),'check worker metadata')
+            from import_run import scrub_log
+            data=scrub_log(data)
             file.write_text(data)
     stats,_=verify(folder,points)
     dest.parent.mkdir(parents=True,exist_ok=True)

@@ -6,6 +6,9 @@ import statistics, sys, threading, time
 NS=time.perf_counter_ns
 PREFILL=512
 OUTPUT=256
+LOAD_GRID=(8,16,32,64)
+LOAD_CACHE={'qwen14':9,'qwen30':6}
+LOAD_WARM=64
 TOPICS=[
  'public gardens','bike lanes','outdoor markets','nature trails',
  'school libraries','street lighting','summer festivals','pet shelters',
@@ -104,19 +107,20 @@ def cohort(port,model,prompts,indices,count):
         fs=[pool.submit(stream_one,port,model,prompts[i],i,count,gate,origin) for i in indices]
         return [f.result() for f in fs]
 
-def run(port,folder,grid,repeats,expected_model=None,guard=lambda:None,variant=None):
+def run(port,folder,grid,repeats,expected_model=None,guard=lambda:None,variant=None,wide=False):
     folder.mkdir(parents=True,exist_ok=True)
     model=json.load(request(port,'/v1/models',timeout=5))['data'][0]['id']
     if expected_model and expected_model!=model: raise ValueError(f'unexpected server {model}')
     print(stamp(),model,'calibrating',flush=True)
-    prompts=[calibrate(port,model,i,variant) for i in range(max(grid))]
+    if wide and tuple(grid)!=LOAD_GRID: raise ValueError('wrong load grid')
+    prompts=[calibrate(port,model,i,variant) for i in range(8 if wide else max(grid))]
     (folder/'prompts.json').write_text(json.dumps(prompts,indent=2)+'\n',encoding='utf-8')
     with (folder/'trace.jsonl').open('x',encoding='utf-8') as out:
         for rep in range(-1,repeats):
             for c in (grid if rep%2==0 or rep<0 else grid[::-1]):
                 guard()
                 indices=[(i+max(0,rep))%len(prompts) for i in range(c)]
-                count=32 if rep<0 else OUTPUT
+                count=(LOAD_WARM if wide else 32) if rep<0 else OUTPUT
                 row=dict(utc=stamp(),model=model,c=c,rep=rep,cap=count)
                 try:
                     streams=cohort(port,model,prompts,indices,count)

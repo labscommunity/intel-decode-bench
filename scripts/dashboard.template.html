@@ -61,6 +61,11 @@
 <p class="sub">The PC always serves eight requests. The GPU load changes across columns. Each count assumes eight independent requests per PC and linear scaling. The two eight-stream results can differ because the scheduler changed.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>8 on GPU</th><th>16 on GPU</th><th>32 on GPU</th><th>64 on GPU</th><th>PC requests at 64</th></tr></thead><tbody id="sensitivity"></tbody></table></div>
 </section>
+<section class="table" id="wideBoth" hidden>
+<div class="between"><h2>Higher loads on both devices</h2><small>Equal streams per device</small></div>
+<p class="sub">Each PC and each GPU has the same number of concurrent requests in this comparison. The larger scheduler and repeated inputs are common to both. Projected totals assume a queue big enough to keep every PC active.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>Streams</th><th>GPU tok/s</th><th>Alpha tok/s</th><th>PC count</th><th>PC requests</th></tr></thead><tbody id="wideMatches"></tbody></table></div>
+</section>
 <section id="chatChecks" class="table" hidden>
 <div class="between"><h2>Does the prompt change the result?</h2><small>Qwen3 14B</small></div>
 <p class="sub">The original continuation often produced numbers alone. This separate test uses the model’s chat template with thinking off. Both prompts use 512 input tokens and generate 256. The change compares aggregate decode rates.</p>
@@ -198,6 +203,11 @@ function showHighLoads(){
  }
 }
 $('widePc').onchange=showHighLoads;showHighLoads();
+for(const p of data.wideCounts){
+ $('wideBoth').hidden=false;const tr=el('tr','');
+ for(const val of [p.model,p.gpu,p.streams,fmt(p.reference_tps),fmt(p.pc_tps),p.replicas,p.total_requests])tr.append(el('td',String(val)));
+ $('wideMatches').append(tr)
+}
 for(const p of data.chatControl){
  $('chatChecks').hidden=false;const tr=el('tr','');
  const device=data.hardware[p.device]?.label||new Map(boards).get(p.device);

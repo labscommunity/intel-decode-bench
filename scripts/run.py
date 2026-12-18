@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, platform, shutil, socket, subprocess, sys, time
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from stage import ROOT, WIN, ENGINE, MODELS, stage, verify
-from measure import run, request, stamp
+from measure import run, request, stamp, LOAD_GRID, LOAD_CACHE
 
 def memory_mb():
     if WIN:
@@ -45,6 +45,9 @@ def execute(a, client=run):
     dst.mkdir(parents=True,exist_ok=False)
     exe=next((ROOT/'rt').rglob('cascadia.exe' if WIN else 'cascadia'))
     env=os.environ.copy()
+    wide=getattr(a,'load_study',False)
+    if wide:
+        env['CASCADIA_API_MAX_CONCURRENT']='64'
     if not WIN: env['LD_LIBRARY_PATH']=str(ROOT/'rt/lib')
     release=ENGINE['releases']['windows' if WIN else 'linux']
     archive=ROOT/('cascadia.zip' if WIN else 'cascadia.tgz')
@@ -55,7 +58,7 @@ def execute(a, client=run):
     if ver!='cascadia '+ENGINE['tag'][1:]: raise ValueError(ver)
     flags=['worker','--rank','0','--total','1','--model',str(model),'--engine','ov-genai','--device','GPU',
         '--api',f'127.0.0.1:{a.port}','--listen',f'127.0.0.1:{a.port+1}','--ov-cache-dir',str(ROOT/'cache'),
-        '--cb','--cb-max-num-seqs','16','--cb-prefix-caching','false','--cb-max-batched-tokens','1024',
+        '--cb','--cb-max-num-seqs','64' if wide else '16','--cb-prefix-caching','false','--cb-max-batched-tokens','4096' if wide else '1024',
         '--cb-cache-size',str(a.cache)]
     for port in [a.port,a.port+1]:
         with socket.socket() as sock: sock.bind(('127.0.0.1',port))
@@ -67,6 +70,7 @@ def execute(a, client=run):
          files=files,engine=ver,archive_sha256=release['sha256'],exe_sha256=exe_hash,
          flags=[s.replace(str(ROOT),'$ROOT').replace(str(model),'$MODEL') for s in flags],
          memory_before_mib=mem)
+    if wide: info.update(load_study=True,api_max_concurrent=int(env['CASCADIA_API_MAX_CONCURRENT']))
     if getattr(a,'chat_control',False): info['chat_control']=True
     (dst/'run.json').write_text(json.dumps(info,indent=2)+'\n')
     with (dst/'worker.log').open('wb') as log:
@@ -85,6 +89,7 @@ def execute(a, client=run):
             else: raise TimeoutError('Cascadia startup timeout')
             print(stamp(),'ready',memory_mb(),'MiB free',flush=True)
             extra=dict(variant='qwen14-chat') if getattr(a,'chat_control',False) else {}
+            if wide: extra['wide']=True
             client(a.port,dst,list(map(int,a.grid.split(','))),a.repeats,model.name,guard,**extra)
         finally:
             if p.poll() is None:
@@ -104,7 +109,15 @@ if __name__=='__main__':
     pa.add_argument('--port',type=int,default=18835)
     pa.add_argument('--suffix',default='')
     pa.add_argument('--chat-control',action='store_true',help='Qwen3 14B prompt sensitivity check')
+    pa.add_argument('--load-study',action='store_true',help='8 to 64 requests on the dedicated Alpha unit')
     args=pa.parse_args()
+    if args.load_study:
+        if args.device!='alpha' or args.key not in LOAD_CACHE or args.chat_control:
+            pa.error('larger queues require an Alpha Qwen3 control')
+        args.suffix='-load'+args.suffix
+        args.grid=','.join(str(c) for c in LOAD_GRID)
+        args.cache=LOAD_CACHE[args.key]
+        args.repeats=5
     if args.chat_control:
         if args.key!='qwen14': pa.error('only qwen14 supports the separate chat control')
         args.suffix='-chat'+args.suffix

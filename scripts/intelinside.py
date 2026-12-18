@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 from analyze import collect, HW as INTEL, ROOT, MODELS, ENGINE, require
 from workloads import REFERENCE
 from score_reference import score
-from load_study import score_load
+from load_study import score_load, score_pc_load
 from prompt_study import study
 NVIDIA=json.loads((ROOT/'config/reference-hardware.json').read_text())
 HW=dict(INTEL,**NVIDIA)
@@ -77,10 +77,14 @@ def to_file(points):
         obj['notes']+=' Synthetic raw continuation. Some outputs contain repetitive numeric lists.'
     loads=sorted(q['concurrency'] for q in points)
     if loads==[8,16,32,64]:
-        require(device in NVIDIA and key in ('qwen14','qwen30') and
+        require((device in NVIDIA or device=='alpha') and key in ('qwen14','qwen30') and
                 all('vs_matched_eight' in q for q in points),'unverified scheduler')
         obj['runtimeFlags']=obj['runtimeFlags'].replace('max_num_seqs 16','max_num_seqs 64').replace(
                 'max_num_batched_tokens 1024','max_num_batched_tokens 4096')
+        if device=='alpha':
+            require(p['kv_cache_gb'] in (6,9),'unverified cache')
+            obj['runtimeFlags']=(f"GPU, --cb --cb-cache-size {p['kv_cache_gb']} --cb-max-num-seqs 64 --cb-max-batched-tokens 4096 "
+                                 "--cb-prefix-caching false, CASCADIA_API_MAX_CONCURRENT=64, greedy")
         obj['notes']=obj['notes'].replace('32-token warm-up','64-token warm-up')+(
             ' Separate load study at 8, 16, 32 and 64 requests. The bank of eight exact inputs repeats without prefix reuse.')
     else:
@@ -184,8 +188,9 @@ def main():
     points,_=collect()
     refs,_,_=score(points)
     load,_=score_load(points,refs)
+    wide,wide_counts=score_pc_load(points,load)
     chat,_=study(points,refs)
-    curves=export(points+refs+load+chat)
+    curves=export(points+refs+load+chat+wide)
     print(f'Prepared {len(curves)} curves in intelinside/results/t8')
     if a.register:
         require(not (a.run or a.rig or a.check or a.publish or a.catalog),'rig creation must be a separate step')
