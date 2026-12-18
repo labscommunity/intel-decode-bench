@@ -14,7 +14,7 @@ from score_reference import validate
 
 from intelinside import to_file
 from workloads import PAIR_KEYS, read
-from pair import indices
+from pair import indices, check_row
 from compare import compare
 from load_study import best_at_fixed_total
 
@@ -112,6 +112,32 @@ class LoadControls(unittest.TestCase):
             (sample / "run.json").write_text(json.dumps(data))
             with self.assertRaisesRegex(ValueError, "reference settings"):
                 validate(sample, load_study=True)
+
+    def test_pair_rejects_shared_or_misassigned_streams(self):
+        path = ROOT / "raw/alpha-qwen30/trace.jsonl"
+        trial = json.loads(path.read_text().splitlines()[5])
+        self.assertEqual(trial["c"], 2)
+        trial["per_pc"] = 1
+        for s in trial["streams"]:
+            s["device"] = "alpha"
+        with self.assertRaisesRegex(ValueError, "paired assignments"):
+            check_row(trial, trial["model"])
+        trial["streams"][1]["device"] = "beta"
+        check_row(trial, trial["model"])
+        trial["streams"][1]["i"] = trial["streams"][0]["i"]
+        with self.assertRaisesRegex(ValueError, "request assignment"):
+            check_row(trial, trial["model"])
+
+    def test_chat_outputs_include_text_and_retain_estimate(self):
+        chat_pc, _ = check_run(ROOT / "raw/chat-control/alpha-qwen14-chat", chat=True)
+        chat_gpu, trials = validate(ROOT / "raw/chat-control/h100-qwen14-chat", chat=True)
+        rates = [x["decode_tps"] for x in trials if x["concurrency"] == 8 and not x["warmup"]]
+        paired = compare(chat_pc[3], dict(chat_gpu[3], rates=rates))
+        self.assertEqual(paired["replicas"], 13)
+        for run in ("alpha-qwen14-chat", "h100-qwen14-chat"):
+            self.assertEqual(
+                check_output(ROOT / "raw/chat-control" / run / "trace.jsonl")["no_latin_words"], 0
+            )
 
     def test_chat_prompt_is_distinct_but_same_length(self):
         base = read("qwen14")

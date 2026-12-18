@@ -77,7 +77,7 @@
 <details><summary>Timing and assumptions</summary>
 <p>Each active request receives a 512-token text prompt and generates 256 tokens. Decode counts tokens arriving after the last stream starts decoding through the first stream to finish. Prefill and drain are excluded. The one-stream rate is 255 divided by the seconds between first and last token.</p>
 <p>Cascadia 0.2.7 uses OpenVINO GenAI 2026.4.1 on the integrated GPU. Direct OpenVINO measurements time the engine instead of the streamed local API. The median covers five timed runs after warm-up. For measured comparisons, the range divides the slowest GPU run by the fastest PC run and the fastest GPU run by the slowest PC run, rounding up each time. It shows sensitivity to the observed repeats. Manual targets stay constant.</p>
-<p>For a target at eight streams, five Intel PCs need forty independent requests to realize the projected throughput. Capacity does not accelerate a single response. The fixed request estimate splits the same total number of requests across identical PCs. It sums measured median rates at loads of 1, 2, 4 or 8 and picks the smallest feasible count. This estimates ideal capacity without network or scheduling overhead.</p></details>
+<p>For a target at eight streams, five Intel PCs need forty independent requests to realize the projected throughput. The required percentage divides the target by the sum of the projected PCs’ standalone rates. It is a threshold for the fleet. Extra replicas cannot accelerate a single response. The fixed request estimate splits the same total number of requests across identical PCs. It sums measured median rates at loads of 1, 2, 4 or 8 and picks the smallest feasible count. This estimates ideal capacity without network or scheduling overhead.</p></details>
 <footer><span id="volume"></span><span>Private • Offline • No data leaves this file</span></footer>
 </main>
 <script>
@@ -146,7 +146,7 @@ function refresh(reset=true){
  if(p.concurrency>1) $('fixed').textContent=pick?'Using '+pick.pcs+' PC'+(pick.pcs>1?'s':'')+' gives a projected '+fmt(pick.capacity)+' tok/s, with '+pick.streams.join(' + ')+' requests across the selected systems.':'Target out of reach with this request total. '+limit;
  const n=Math.ceil(target/p.decode_tps), lo=Math.ceil((ref?ref.min_tps:target)/p.max_tps), hi=Math.ceil((ref?ref.max_tps:target)/p.min_tps);
  $('estimate').textContent=n.toLocaleString()+' PC'+(n>1?'s':'');
- $('reason').textContent=fmt(target/p.decode_tps)+'× one PC’s measured rate. At '+(n*p.concurrency).toLocaleString()+' simultaneous request'+(n*p.concurrency>1?'s':'')+', projected capacity is '+fmt(n*p.decode_tps)+' tok/s. Across the observed repeats, the estimate is '+(lo===hi?lo:lo+'–'+hi)+' PC'+(hi>1?'s':'')+'.';
+ $('reason').textContent=fmt(target/p.decode_tps)+'× one PC’s measured rate. At '+(n*p.concurrency).toLocaleString()+' simultaneous request'+(n*p.concurrency>1?'s':'')+', projected capacity is '+fmt(n*p.decode_tps)+' tok/s. The fleet must deliver '+fmt(100*target/(n*p.decode_tps))+'% of that sum to match the target. The repeat range is '+(lo===hi?lo:lo+'–'+hi)+' PC'+(hi>1?'s':'')+'.';
  }else{$('estimate').textContent='—';$('reason').textContent='Enter a positive target to divide by the measured median and round up to whole PCs.'}
  for(const tr of document.querySelectorAll('#rows tr,#sizing tr'))tr.classList.toggle('pick',tr.dataset.k===k&&tr.dataset.d===d);
 }

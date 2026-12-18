@@ -185,6 +185,24 @@ def check_run(path, chat=False, pc_load=False, engine=False):
     )
 
 
+def validate_timeline(rows, info, window=None):
+    """UTC labels are for ordering. Only the same clock may define a decode duration."""
+    stamps = [datetime.fromisoformat(r["utc"]) for r in rows]
+    require(
+        stamps == sorted(stamps) and stamps[0] >= datetime.fromisoformat(info["utc"]), "cohort chronology"
+    )
+    # UTC stamps are stored with 1 s resolution. Token timing uses monotonic microseconds.
+    for i, row in enumerate(rows):
+        finish = stamps[i] + timedelta(microseconds=max(st["end_us"] for st in row["streams"]))
+        if i + 1 < len(rows):
+            require(
+                finish <= stamps[i + 1] + timedelta(seconds=1),
+                "cohort duration inconsistent with next start",
+            )
+        elif window is not None:
+            require(finish <= window[2] + timedelta(seconds=1), "cohort outside idle window")
+
+
 def summarize(path, info, runtime, model_id, window=None, grid=GRID, warm=32, chat=False):
     key = info["model_key"]
     dev = info["device"]
@@ -203,20 +221,7 @@ def summarize(path, info, runtime, model_id, window=None, grid=GRID, warm=32, ch
         (r, c) for r in range(-1, REPEATS) for c in (grid if r == -1 or r % 2 == 0 else grid[::-1])
     ]
     require([(r["rep"], r["c"]) for r in rows] == expected, "incomplete or duplicate cohort")
-    stamps = [datetime.fromisoformat(r["utc"]) for r in rows]
-    require(
-        stamps == sorted(stamps) and stamps[0] >= datetime.fromisoformat(info["utc"]), "cohort chronology"
-    )
-    # UTC stamps are stored with 1 s resolution. Token timing uses monotonic microseconds.
-    for i, row in enumerate(rows):
-        finish = stamps[i] + timedelta(microseconds=max(st["end_us"] for st in row["streams"]))
-        if i + 1 < len(rows):
-            require(
-                finish <= stamps[i + 1] + timedelta(seconds=1),
-                "cohort duration inconsistent with next start",
-            )
-        elif window is not None:
-            require(finish <= window[2] + timedelta(seconds=1), "cohort outside idle window")
+    validate_timeline(rows, info, window)
     series = defaultdict(list)
     cohorts = []
     base = dict(

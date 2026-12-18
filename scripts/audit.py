@@ -94,6 +94,9 @@ def audit():
             agree(gpu[2], row["reference_tps"])
             agree(pc[2], row["pc_tps"])
             agree(gpu[2] / pc[2], row["raw_ratio"])
+            ideal = int(row["replicas"]) * pc[2]
+            agree(ideal, row["ideal_fleet_tps"])
+            agree(gpu[2] / ideal, row["required_fraction"])
             for column, i in [("low", 0), ("replicas", 2), ("high", 4)]:
                 check(math.ceil(gpu[i] / pc[4 - i]) == int(row[column]), source + " " + column)
             check(int(row["total_requests"]) == n * int(row["replicas"]), source + " demand")

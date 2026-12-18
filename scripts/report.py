@@ -195,7 +195,8 @@ def build(study, site_url=None, destination=None):
     for j, d in enumerate(devices):
         x = first + width * j
         rect(x, 235, 0.5, 22, RULE)
-        tx(x + width / 2, 243, names[d], 9.1, "B", INK, "center", width - 4)
+        heading = {"alpha": "Alpha / Ubuntu", "beta": "Beta / Windows"}.get(d, names[d])
+        tx(x + width / 2, 243, heading, 9.1, "B", INK, "center", width - 4)
         pair_columns(x, width, 255)
     y = 262
     h = 19.5
@@ -230,9 +231,9 @@ def build(study, site_url=None, destination=None):
         ),
         None,
     )
-    note = "Eight-stream rates are totals. 14B often listed numbers."
+    note = "Eight-stream rates are totals. 14B often returned numbers only."
     if chat:
-        note += f" Its chat test gave {chat['replicas']} Alpha PCs."
+        note += f" Chat still gave {chat['replicas']} Alpha PCs."
     note += " A dash means no verified run."
     tx(
         36,

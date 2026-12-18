@@ -1,8 +1,8 @@
 # Intel decode throughput
 
-We estimate that **10 Panther Lake PCs** can match the aggregate decode throughput of one H100 SXM on Qwen3 30B-A3B Instruct 2507 at eight streams per device. The GPU decoded 929.80 tokens/s. One Ubuntu test PC, Alpha, delivered 102.61. The ratio of the unrounded medians is 9.06. Rounding up gives 10 fully busy replicas serving 80 independent requests. Across the five observed repeats the estimate ranges from 9 to 10.
+We estimate that **10 Panther Lake PCs** can match the aggregate decode throughput of one H100 SXM on Qwen3 30B-A3B Instruct 2507 at eight streams per device. The GPU decoded 929.80 tokens/s. One Ubuntu test PC, Alpha, delivered 102.61. The ratio of the unrounded medians is 9.06. Rounding up gives 10 fully busy replicas serving 80 independent requests. Across the five observed repeats the estimate ranges from 9 to 10. Ten deliver a projected 1,026.08 tokens/s. They must sustain at least 90.62% of that sum to reach the H100 rate.
 
-With **only eight requests total**, splitting them across eight Alpha PCs projects to at most 264.46 tokens/s at the tested loads. For **one answer**, the H100 generated 217.62 tokens/s and Alpha 33.06. Adding independent replicas does not shorten that answer.
+With **only eight requests total**, splitting them across eight Alpha PCs projects to at most 264.46 tokens/s at the tested loads. For **one answer**, the H100 generated 217.62 tokens/s and Alpha 33.06. Adding independent replicas does not shorten that answer. Across all six models, the tested ways of splitting only eight requests among Alpha PCs reached 8.3% to 28.4% of the corresponding eight-stream GPU rate.
 
 [One-page PDF](report/intel-decode.pdf) · [Offline calculator](report/capacity.html) · [All systems and ranges](derived/capacity.csv) · [Site upload guide](intelinside/README.md)
 

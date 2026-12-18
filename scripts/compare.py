@@ -86,6 +86,8 @@ def compare(pc, reference):
         raw_ratio=median / pc["decode_tps"],
         replicas=count,
         total_requests=count * pc["concurrency"],
+        ideal_fleet_tps=count * pc["decode_tps"],
+        required_fraction=median / (count * pc["decode_tps"]),
         low=replicas(min(rates), pc["max_tps"]),
         high=replicas(max(rates), pc["min_tps"]),
         reference_format=reference["weights"],

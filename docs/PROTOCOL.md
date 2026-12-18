@@ -44,6 +44,8 @@ The [gap table](../derived/token-gaps.csv) includes the 255 adjacent timestamp d
 
 For an identified pair of samples with the same source model, prompt file, generated length, load and timing definition, divide the NVIDIA median by the Intel median, then round up once. Use unrounded values. Show a sensitivity range from the minimum GPU rate divided by the maximum PC rate through the maximum GPU rate divided by the minimum PC rate, rounding each up. These are empirical envelopes, not confidence intervals. Different weight formats must be identified as deployment comparisons. Never pool operating systems, boards, parameter counts or quantizations to hide a gap.
 
+In the comparison tables, `ideal_fleet_tps` is the whole-PC count times that PC’s median rate. The `required_fraction` is the GPU target divided by this sum. For Qwen3 30B at eight streams, ten Alphas have to retain 90.62% of their summed standalone rates. A hypothetical fleet at 90% would deliver 923.48 tokens/s and fall just short. A threshold describes the minimum efficiency needed, without claiming to have measured a fleet that large.
+
 This benchmark does not measure quality, cost, energy, distributed latency, peak capacity or routing efficiency. Some raw greedy continuations, especially Qwen3 14B, produce repetitive numeric lists. All timed streams still decode the full 256 tokens. Treat the inputs as a controlled synthetic workload. A single node cannot establish fleet scaling efficiency.
 
 ## Fixed request total

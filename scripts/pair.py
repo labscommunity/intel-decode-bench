@@ -23,6 +23,7 @@ from analyze import (
     csv_write,
     require,
     validate_cohort,
+    validate_timeline,
 )
 from measure import NS, metrics, request, stamp, stream_one, text
 
@@ -137,6 +138,7 @@ def verify_worker(folder, dev, key):
     log = (folder / dev / "worker.log").read_text()
     release = ENGINE["releases"]["linux" if dev == "alpha" else "windows"]
     cfg = MODELS[key]
+    require(("Linux" if dev == "alpha" else "Windows") in info["os"], "paired worker platform")
     require(
         info["model_key"] == key and info["device"] == dev and info["revision"] == cfg["revision"],
         "worker identity",
@@ -157,6 +159,8 @@ def verify_worker(folder, dev, key):
     )
     flags = info["flags"]
     for name, value in {
+        "--api": "127.0.0.1:18835",
+        "--listen": "127.0.0.1:18836",
         "--engine": "ov-genai",
         "--device": "GPU",
         "--cb-cache-size": "1",
@@ -185,6 +189,7 @@ def verify(folder, points):
     require(
         setup["key"] == key
         and setup["devices"] == HOSTS
+        and setup["transport"] == "SSH local forwards to Cascadia loopback"
         and setup["clock"] == "controller_perf_counter_ns"
         and setup["warmup"] == WARM
         and setup["repeats"] == REPEATS
@@ -204,6 +209,7 @@ def verify(folder, points):
     rows = [json.loads(line) for line in (folder / "trace.jsonl").read_text().splitlines()]
     expected = [(r, c) for r in range(-1, REPEATS) for c in (GRID if r < 0 or r % 2 == 0 else GRID[::-1])]
     require([(r["rep"], r["per_pc"]) for r in rows] == expected, "incomplete paired run")
+    validate_timeline(rows, setup)
     trials = []
     for row in rows:
         m = check_row(row, MODELS[key]["repo"].split("/")[1])
@@ -221,6 +227,10 @@ def verify(folder, points):
                 total_tps=m["decode_tps"],
                 wall_tps=m["wall_tps"],
                 common_seconds=seconds,
+                shared_tokens=sum(m["counts"]),
+                first_token_skew_ms=(m["start_us"] - min(s["token_us"][0] for s in row["streams"]))
+                / 1000,
+                min_overlap=min(m["counts"]) / (row["cap"] - 1),
             )
         )
     summary = []
@@ -232,6 +242,7 @@ def verify(folder, points):
         }
         require(set(base) == set(HOSTS), "no isolated comparison")
         rates = [r["total_tps"] for r in trials if r["per_pc"] == n and r["repeat"] >= 0]
+        require(len(rates) == REPEATS, "wrong paired repeat count")
         median = statistics.median(rates)
         summary.append(
             dict(
@@ -263,6 +274,11 @@ def scores(points):
     if summaries:
         csv_write(ROOT / "derived/paired.csv", summaries)
         csv_write(ROOT / "derived/paired-cohorts.csv", trials)
+    else:
+        require(
+            not any((ROOT / "derived" / f).exists() for f in ("paired.csv", "paired-cohorts.csv")),
+            "stale paired data",
+        )
     return summaries
 
 
