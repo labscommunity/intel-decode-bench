@@ -51,6 +51,52 @@ def audit_fixed(row, scores, target):
     agree(expected, row["fixed_demand_tps"])
 
 
+def audit_wide(scores):
+    """Recompute GPU queues vs eight-stream PCs and all possible fixed-demand splits."""
+    if not (DERIVED / "load-scenarios.csv").exists():
+        return 0
+    physical = {(p["device"], p["key"]): p["run"] for p in rows("summary")}
+    accelerator = {(r["gpu"], r["key"]): r["run"] for r in rows("load-study")}
+    seen = set()
+    for row in rows("load-scenarios"):
+        n = int(row["gpu_streams"])
+        check(n in (8, 16, 32, 64) and row["streams_per_pc"] == "8", "higher-load request levels")
+        model = row["key"]
+        host = physical[row["pc"], model]
+        ref = accelerator[row["gpu"], model]
+        key = host, ref, n
+        check(key not in seen, "duplicated higher-load projection")
+        seen.add(key)
+        pc = scores[host, 8]
+        gpu = scores[ref, n]
+        agree(pc[2], row["pc_tps"])
+        agree(gpu[2], row["gpu_tps"])
+        for col, i in (("low", 0), ("hypothetical_pcs", 2), ("high", 4)):
+            check(math.ceil(gpu[i] / pc[4 - i]) == int(row[col]), "higher-load estimate")
+        check(int(row["total_pc_requests"]) == 8 * int(row["hypothetical_pcs"]), "higher-load demand")
+        # Each new replica may carry any one of the measured loads.
+        best = [Fraction(0)]
+        for requests in range(1, n + 1):
+            best.append(
+                max(best[requests - c] + scores[host, c][2] for c in (1, 2, 4, 8) if c <= requests)
+            )
+        agree(best[n], row["fixed_best_tps"])
+        check(str(best[n] >= gpu[2]) == row["fixed_can_match"], "fixed reachability")
+        replicas = int(row["fixed_best_pcs"])
+        per_pc = int(row["fixed_best_streams_per_pc"])
+        check(replicas * per_pc == n == int(row["fixed_total_requests"]), "fixed demand")
+        check(scores[host, per_pc][2] * replicas == best[n], "fixed split")
+    expected = {
+        (pc, ref, n)
+        for (_, p), pc in physical.items()
+        for (_, g), ref in accelerator.items()
+        if p == g
+        for n in (8, 16, 32, 64)
+    }
+    check(seen == expected, "missing higher-load projections")
+    return len(seen)
+
+
 def audit():
     scores = defaultdict(list)
     captured = {}
@@ -137,6 +183,8 @@ def audit():
             if "fixed_demand_pcs" in row:
                 audit_fixed(row, scores, gpu[2])
             comparisons += 1
+    wide = audit_wide(scores)
+    print(f"Checked {wide} larger GPU queue scenarios against every measured load split.")
     print(
         f"Exact arithmetic verified {len(seen)} medians, {comparisons} comparisons and {sum(captured.values()):,} timed requests."
     )

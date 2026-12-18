@@ -40,6 +40,22 @@ class LoadControls(unittest.TestCase):
         self.assertIn("64-token warm-up", curve["notes"])
         self.assertTrue(all(q["decodeScope"] == "total" for q in curve["points"]))
 
+    def test_hopper_comparisons_at_64_streams(self):
+        for key, h, g in [("qwen14", 18, 21), ("qwen30", 18, 20)]:
+            points, _ = check_run(ROOT / ("raw/pc-load/alpha-" + key + "-load"), pc_load=True)
+            for gpu, n in [("h100", h), ("gh200", g)]:
+                with self.subTest(key=key, gpu=gpu):
+                    ref, cohorts = validate(
+                        ROOT / ("raw/load-study/" + gpu + "-" + key + "-load"), load_study=True
+                    )
+                    rates = [
+                        r["decode_tps"] for r in cohorts if r["concurrency"] == 64 and not r["warmup"]
+                    ]
+                    match = compare(points[-1], dict(ref[-1], rates=rates))
+                    self.assertEqual((match["replicas"], match["total_requests"]), (n, n * 64))
+                    self.assertEqual(points[-1]["input_ids_sha256"], ref[-1]["input_ids_sha256"])
+                    self.assertEqual(ref[-1]["requests"], 320)
+
     def test_high_pc_load(self):
         path = ROOT / "raw/pc-load/alpha-qwen30-load"
         with self.assertRaisesRegex(ValueError, "wrong PC load"):

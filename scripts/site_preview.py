@@ -40,6 +40,20 @@ def csv_bytes(rows):
     return buffer.getvalue().encode()
 
 
+def check_pdf_layout(page):
+    """Check both versions of the brief for text outside the page and collisions."""
+    spans = []
+    for block in page.get_text("dict")["blocks"]:
+        for line in block.get("lines", []):
+            for span in line["spans"]:
+                box = pymupdf.Rect(span["bbox"])
+                require(page.rect.contains(box), "PDF content outside the page")
+                for previous in spans:
+                    overlap = previous & box
+                    require(overlap.width <= 0.25 or overlap.height <= 1.7, "PDF text collision")
+                spans.append(box)
+
+
 def public_html(study):
     points, refs, load = study.pcs, study.references, study.large_gpu
     wide_counts, paired, chat = study.large_counts, study.paired, study.chat_changes
@@ -209,6 +223,7 @@ def package(study):
         files[target.name] = target.read_bytes()
         with pymupdf.open(target) as doc:
             require(len(doc) == 1, "site page count")
+            check_pdf_layout(doc[0])
             assert_private_details_absent(doc[0].get_text() + str(doc.metadata))
             links = doc[0].get_links()
             require(

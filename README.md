@@ -33,15 +33,25 @@ The older **Quadro RTX 6000 24 GB** was tested only on Qwen3 14B, using the offi
 
 The PCs run compressed OpenVINO INT4 releases. Cascadia uses the local streaming API. Split exports use direct OpenVINO GenAI. H100 and GH200 run the corresponding source releases through vLLM on CUDA with BF16 weights or, for gpt-oss-20b, MXFP4 expert weights. We checked tokenizer equivalence for all 48 primary prompts and replayed the exact token ID arrays on NVIDIA. Precision and timing boundaries can affect the comparison. No quality, cost or power equivalence is implied. B200 was unavailable. Lambda’s single-GPU list did not include GB300. The study makes no estimate for either. See [model and hardware selection](docs/RESEARCH.md).
 
+## What changes at 64 streams?
+
+With 64 active requests per device on the larger scheduler, the GPU and PC curves separate further. The last two columns use the same ceiling rule as the primary test.
+
+| Model | Alpha tok/s | H100 tok/s | GH200 tok/s | PCs per H100 | PCs per GH200 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen3 14B | 263.84 | 4,533.38 | 5,289.09 | 18 | 21 |
+| Qwen3 30B-A3B Instruct 2507 | 259.47 | 4,483.23 | 5,166.82 | 18 | 20 |
+
+For Qwen3 30B, these counts require 1,152 and 1,280 simultaneous PC requests respectively. With only 64 requests across the entire fleet and the primary one-to-eight-stream PC settings, the best ideal split projects to 2,115.71 tokens/s. We saw higher throughput at 64 streams than at 8. We did not establish a peak. See the [matched results](derived/load-matched.csv) and the [separate fixed-demand projections](derived/load-scenarios.csv).
+
 ## Evidence and tools
 
 - Download [the calculator](report/capacity.html) as a raw file and open it locally. It works offline. Choose a measured GPU or a custom target. Adjust the fraction of throughput retained to allow for routing overhead. For example, Qwen3 30B at 90% of the summed Alpha rates requires 11 PCs to match the eight-stream H100 measurement. This scenario is separate from the measured two-PC result.
 - [Intel medians](derived/summary.csv), [NVIDIA medians](derived/reference.csv) and [capacity estimates](derived/capacity.csv) cover 1, 2, 4 and 8 streams. The capacity table includes unrounded ratios, observed sensitivity, simultaneous requests needed and the fixed-demand calculation.
 - [Run inventory](derived/volume.csv) counts timed cohorts, requests and tokens separately for the primary results, follow-up tests and paired runs. Calibration, warm-ups and failed attempts are excluded.
 - [Intel cohorts](derived/cohorts.csv) and [NVIDIA cohorts](derived/reference-cohorts.csv) include warm-ups. [Raw evidence](raw) contains engine settings, original timings and outputs. [Workload packets](workloads) hold the prompts and checked input IDs.
-- [Wider queues on both devices](derived/load-matched.csv) show why eight streams cannot establish peak capacity. At 64 streams per device, Qwen3 30B reached **4,483.23 tokens/s on the H100** and **259.47 on Alpha**. That projects to 18 PCs with 1,152 concurrent requests. [Holding each PC at eight streams](derived/load-scenarios.csv) while leaving the H100 at 64 gives 44 Alpha replicas and 352 requests. With exactly 64 requests total, the best split at the original PC loads is one request on each of 64 Alphas. That projects to 2,115.71 tokens/s, under half the H100 result.
 - [Direct engine control](derived/engine-control.csv) times the same Qwen3 30B export on Alpha through OpenVINO GenAI. At eight streams it delivered 103.39 tokens/s, up 0.76% from the Cascadia API result. This puts the ratio at 8.993 and the rounded estimate at [nine PCs](derived/engine-capacity.csv). Nine such replicas would have less than 0.1% nominal headroom. Use ten for the streamed comparison.
-- [Prompt controls](derived/chat-control.csv) and [output checks](derived/output-checks.csv) track Qwen3 14B's tendency to continue the numbered list with numbers alone. With the official one-turn chat template, every response contained words. At eight streams Alpha delivered 54.69 tokens/s and the H100 delivered 689.35. Both prompt formats project to [13 Alpha PCs](derived/chat-capacity.csv) for H100. On the Quadro, chat reached 282.91 tokens/s across eight and still projects to six PCs.
+- [Prompt controls](derived/chat-control.csv) and [output checks](derived/output-checks.csv) track Qwen3 14B's tendency to continue the numbered list with numbers alone. With the official one-turn chat template, every response contained words. At eight streams Alpha delivered 54.69 tokens/s and the H100 delivered 689.35. Both prompt formats project to [13 Alpha PCs](derived/chat-capacity.csv) for H100. Under chat, GH200 reached 815.04 tokens/s across eight and the estimate moved from 16 to 15 Alphas. Quadro reached 282.91 and still projects to six PCs.
 - [Model selection](docs/RESEARCH.md), [protocol](docs/PROTOCOL.md), [CUDA replay](docs/REFERENCE.md), [host checks](docs/HOSTS.md) and [excluded attempts](docs/EXCLUSIONS.md) explain conditions and limits.
 - [Sharing results](intelinside/README.md) covers private previews, individual measurements, the four missing catalog entries and the optional website package. The build does not publish.
 

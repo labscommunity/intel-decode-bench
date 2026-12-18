@@ -233,10 +233,10 @@ def build(study, site_url=None, destination=None):
         ),
         None,
     )
-    note = "Blue sums eight streams. Qwen3 14B often listed numbers."
+    note = "Blue shows eight-stream totals. 14B often listed numbers."
     if chat:
-        note += f" Chat also gave {chat['replicas']} Alphas per H100."
-    note += " A dash means no verified run."
+        note += f" Chat still gave {chat['replicas']} PCs per H100 on Alpha."
+    note += " Dash = no verified run."
     tx(
         36,
         y + 13,
@@ -296,8 +296,8 @@ def build(study, site_url=None, destination=None):
         y += 18
     line(36, y, 576)
     counts = (
-        "Counts round up GPU ÷ PC rates and assume linear scaling. "
-        f"H100 on Qwen3 30B at eight streams spans {eight['low']}–{eight['high']} Alpha PCs across repeats."
+        "Counts assume linear scaling and round up GPU ÷ PC medians. "
+        f"Qwen3 30B at eight streams needs {eight['low']}–{eight['high']} Alpha PCs per H100 across repeats."
     )
     control = next(
         (
@@ -314,7 +314,7 @@ def build(study, site_url=None, destination=None):
             f" Direct OpenVINO on Alpha gave {control['pc_tps']:.2f} tok/s, or {control['replicas']} PCs."
         )
     if ("beta", "qwen35", 8) in groups:
-        counts += " Beta’s low 35B rate applies to this setup."
+        counts += " Beta’s low 35B rate is unexplained."
     t = para(36, y + 14, 540, counts, 9.15, 11.6, INK)
     y = max(583, t + 20)
     tx(36, y, "How to read the comparison", 11.8, "B")
@@ -372,24 +372,28 @@ def build(study, site_url=None, destination=None):
     )
     if wide:
         rect(36, 711, 540, 35, TINT)
-        phrase = (
-            f"{equal['replicas']} Alpha PCs at {equal['pc_tps']:.2f} tok/s each ({equal['total_requests']:,} requests)"
-            if equal
-            else f"{wide['hypothetical_pcs']} Alpha PCs at eight streams each"
-        )
-        tx(
-            43,
-            724,
-            f"Qwen3 30B, 64 streams each · {names[gpu]} {wide['gpu_tps']:,.2f} tok/s · Projects to {phrase}."
-            if equal
-            else f"Qwen3 30B at 64 streams  /  {names[gpu]} {wide['gpu_tps']:,.2f} tok/s. That projects to {phrase}.",
-            8.8,
-            "S",
-            BLUE,
-            maxw=526,
-        )
+        # Include both measured Hopper targets when the high-load control is available.
+        if equal:
+            headline = f"Qwen3 30B, 64 streams each · Alpha {equal['pc_tps']:.2f} tok/s"
+            for d in ("h100", "gh200"):
+                other = next(
+                    (
+                        r
+                        for r in wide_counts
+                        if r["key"] == focus
+                        and r["device"] == "alpha"
+                        and r["streams"] == 64
+                        and r["gpu"].startswith(d.upper())
+                    ),
+                    None,
+                )
+                if other:
+                    headline += f" · {d.upper()} {other['reference_tps']:,.2f} ({other['replicas']} PCs)"
+        else:
+            headline = f"Qwen3 30B, 64 GPU streams · {names[gpu]} {wide['gpu_tps']:,.2f} tok/s. That projects to {wide['hypothetical_pcs']} Alpha PCs at eight streams each."
+        tx(43, 724, headline, 8.85, "S", BLUE, maxw=526)
         if dual:
-            detail = f"Qwen3 30B, eight streams each · Alpha + Beta measured {dual['paired_tps']:.2f} tok/s together, {dual['ratio'] * 100:.1f}% of their standalone sum."
+            detail = f"Qwen3 30B, eight streams each · Alpha and Beta delivered {dual['paired_tps']:.2f} tok/s together, {dual['ratio'] * 100:.1f}% of their standalone sum."
         else:
             detail = "The 64-stream test used a larger scheduler and repeated the eight prompts with prefix reuse off. Peak capacity is unknown."
         tx(43, 738, detail, 8.65, "R", INK, maxw=526)

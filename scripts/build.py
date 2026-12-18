@@ -79,6 +79,7 @@ def check_files(study, curves):
     with pymupdf.open(ROOT / "report/intel-decode.pdf") as pdf:
         require(len(pdf) == 1, "expected a single PDF page")
         page = pdf[0]
+        site_preview.check_pdf_layout(page)
         tokens = Counter(page.get_text().split())
         require(len(page.get_links()) >= 4, "missing source links")
         for word in page.get_text("words"):

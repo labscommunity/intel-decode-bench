@@ -1,8 +1,11 @@
 track,run,key,device,timed_cohorts,timed_requests,input_tokens,generated_tokens
 chat_control,alpha-qwen14-chat,qwen14,alpha,20,75,38400,19200
+chat_control,gh200-qwen14-chat,qwen14,gh200,20,75,38400,19200
 chat_control,h100-qwen14-chat,qwen14,h100,20,75,38400,19200
 chat_control,rtx6000-qwen14-chat,qwen14,rtx6000,20,75,38400,19200
 direct_control,alpha-qwen30-ov-engine,qwen30,alpha,20,75,38400,19200
+higher_load_gpu,gh200-qwen14-load,qwen14,gh200,20,600,307200,153600
+higher_load_gpu,gh200-qwen30-load,qwen30,gh200,20,600,307200,153600
 higher_load_gpu,h100-qwen14-load,qwen14,h100,20,600,307200,153600
 higher_load_gpu,h100-qwen30-load,qwen30,h100,20,600,307200,153600
 higher_load_pc,alpha-qwen14-load,qwen14,alpha,20,600,307200,153600
