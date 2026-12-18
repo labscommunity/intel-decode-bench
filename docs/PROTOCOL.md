@@ -62,6 +62,8 @@ The additional load study asks how much a reference rate at eight streams unders
 
 The separate load scenarios divide the larger-queue GPU median by the original eight-stream PC median. Different per-device loads answer a different question from the main study. The controller never inserts these rates into the equal-load summary.
 
+The [scenario table](../derived/load-scenarios.csv) also fixes the total number of active requests on the fleet to the reference load. For this check the PCs use their primary scheduler at 1, 2, 4 or 8 streams. Every candidate stream count divides each GPU request total of 8, 16, 32 or 64. The highest per-stream rate therefore gives an attainable ideal sum by placing that many requests on every PC. No mixture of these tested loads can beat that sum, since its per-request average is a weighted average of their per-stream rates. The best split and its throughput are distinct from the columns holding every PC at eight streams.
+
 ### Matching the larger queues on Alpha
 
 A further control uses Cascadia on the dedicated Linux Alpha PC. The worker and HTTP listener both admit 64 streams via `--cb-max-num-seqs 64` and `CASCADIA_API_MAX_CONCURRENT=64`. The worker schedules up to 4,096 tokens per step. We budget 6 GB of cache for Qwen3 30B and 9 GB for Qwen3 14B. With up to 64 copies of 512 prompt and 256 output tokens, an uncompressed two-byte KV estimate is 4.5 GiB and 7.5 GiB respectively. The estimate multiplies key and value tensors by layer count, KV head count, head dimension, token positions and element size. Actual runtime allocations can differ. Available host memory is checked before loading.

@@ -10,7 +10,7 @@ The Python [vLLM engine](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/
 
 1. Reserve an idle **single** GPU. Check the device name and memory, confirm MIG is disabled and look for current workloads. Verify that staging space exceeds the checkpoint size plus setup headroom. Keep the machine dedicated for the run. The runner repeats the GPU preflight before inference.
 2. Copy the `config`, `workloads` and `scripts` directories to a new private scratch directory. Only public model files and synthetic inputs are needed. Keep the existing evidence and keys off the GPU host. Install in an isolated Python 3.12 environment. The actual Linux packages are recorded in [the CUDA lock file](../config/cuda-requirements.txt).
-3. Run one model at a time with a time limit appropriate for the allocation. On-demand instance billing continues while the machine is provisioned. A stopped client or closed SSH session does not release the instance. Track paid time using [Lambda's billing rules](https://docs.lambda.com/on-demand-cloud/billing/). Termination is a separate operation by the instance owner.
+3. Run one model at a time with a time limit appropriate for the allocation. On-demand instance billing continues while the machine is provisioned. A stopped client or closed SSH session does not release the instance. Track paid time using [Lambda's billing rules](https://docs.lambda.com/public-cloud/billing/). Termination is a separate operation by the instance owner.
 
 ~~~sh
 python3.12 -m venv .venv

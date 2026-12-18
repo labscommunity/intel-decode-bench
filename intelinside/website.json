@@ -1,14 +1,14 @@
 {
   "status": "Local preview only. No deployment performed.",
-  "directory": "decode-2026-12-18-081a29a581f7",
-  "proposed_url": "https://www.intelinside.ai/docs/decode-2026-12-18-081a29a581f7/index.html",
+  "directory": "decode-2026-12-18-7a0c1e40c8d4",
+  "proposed_url": "https://www.intelinside.ai/docs/decode-2026-12-18-7a0c1e40c8d4/index.html",
   "files": {
-    "capacity.csv": "215a185fc9a6a5d325f67cbb78410c1d501e92a1504593ea5e46d9b87a458f73",
-    "higher-load.csv": "dd99bd46ad35b1de99598a022e8849c29906f8edb03ebac86815dce1d9249270",
-    "index.html": "1384ac7a581aac738f66b19e7ec901883d2b4ca1a17f3ef70687b52a649a1380",
-    "measurements.csv": "e2ddf94746c0ed241e38c66123dbecb76559f5cbc8377bea7ad3a9ae84472257",
+    "capacity.csv": "a3448c58010906ef9798b07128c35a5587a91e1e627f8812babdfc2175e01418",
+    "higher-load.csv": "2407dc0aa1232c1722633bbcd5cced25640c0a87ff4baa23c69a2cb541204d28",
+    "index.html": "74ec289903e6ab13c4f058e4d77dc445e2a34cc1bae9066433c9f4235c73dc11",
+    "measurements.csv": "19fc9aa80d109ec9a72ea0cb6e2b2e63c47e4086c77f0925101709f201b7df13",
     "method.html": "46ebc350522b99443e955fbb80bbb0474071eb546ce064a03a80c2c3145a7b2e",
-    "one-page.pdf": "7a20d07c760fc5fb12aa9d7b2ab332e3781e4f62b6a0ed0685a164ad79e4c112",
+    "one-page.pdf": "407c38b5c35ba8a933bd92c1ee762d59a34d653e910dbcbf1da2650c82defa32",
     "prompt-check.csv": "aa8f81a252b31dec1785e84cd56e237431474c72a76b0353c9562e26501b73ea"
   }
 }

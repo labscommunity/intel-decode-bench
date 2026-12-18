@@ -60,6 +60,9 @@
 <div class="stack"><h3>PCs serving eight streams each</h3><select id="widePc" class="mini" aria-label="PC for higher load estimates"></select></div>
 <p class="sub">Each PC uses the original eight-stream setup. The GPU load varies across columns. The eight-stream results can differ because the GPU scheduler changed.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>8 on GPU</th><th>16 on GPU</th><th>32 on GPU</th><th>64 on GPU</th><th>PC requests at 64</th></tr></thead><tbody id="sensitivity"></tbody></table></div>
+<h3>What if only 64 requests are active?</h3>
+<p class="sub">Here the GPU and the entire PC fleet each have 64 requests. The best split uses the highest rate per request observed at 1, 2, 4 or 8 streams per PC. These are ideal sums with no routing cost.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>Best split</th><th>PC fleet tok/s</th><th>GPU tok/s</th><th>Share of GPU</th></tr></thead><tbody id="sameTotal"></tbody></table></div>
 </section>
 <section class="table" id="wideBoth" hidden>
 <div class="between"><h2>Higher loads on both devices</h2><small>Equal streams per device</small></div>
@@ -197,7 +200,7 @@ for(const id of Object.keys(data.hardware)){
  if(rows.some(p=>p.device===id&&data.loadStudy.some(r=>r.key===p.key)))$('widePc').add(new Option(label(id),id))
 }
 function showHighLoads(){
- const dev=$('widePc').value;$('sensitivity').replaceChildren();
+ const dev=$('widePc').value;$('sensitivity').replaceChildren();$('sameTotal').replaceChildren();
  for(const k of Object.keys(data.models)){
   const pc=rows.find(x=>x.device===dev&&x.key===k&&x.concurrency===8);
   if(!pc)continue;
@@ -211,7 +214,13 @@ function showHighLoads(){
      tr.append(td)
    }
    tr.append(el('td',String(8*Math.ceil(g.at(-1).decode_tps/pc.decode_tps))));
-   $('sensitivity').append(tr)
+   $('sensitivity').append(tr);
+   const curve=rows.filter(p=>p.device===dev&&p.key===k);
+   const best=curve.reduce((a,b)=>a.per_stream_share>b.per_stream_share?a:b);
+   const rate=64*best.per_stream_share,gpu=g.find(r=>r.concurrency===64);
+   const option=el('tr','');
+   for(const v of [data.models[k],name,64/best.concurrency+' PCs × '+best.concurrency,fmt(rate),fmt(gpu.decode_tps),fmt(100*rate/gpu.decode_tps)+'%'])option.append(el('td',v));
+   $('sameTotal').append(option)
   }
  }
 }

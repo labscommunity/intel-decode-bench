@@ -182,7 +182,7 @@ def package(study):
                 dict(
                     subset(
                         r,
-                        "model key gpu gpu_streams gpu_tps streams_per_pc pc_tps hypothetical_pcs total_pc_requests low high",
+                        "model key gpu gpu_streams gpu_tps streams_per_pc pc_tps hypothetical_pcs total_pc_requests low high fixed_total_requests fixed_best_streams_per_pc fixed_best_pcs fixed_best_tps fixed_can_match",
                     ),
                     pc=UNITS[r["pc"]],
                 )

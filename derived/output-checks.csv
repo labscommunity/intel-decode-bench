@@ -12,6 +12,7 @@ intel,beta-qwen35-ov,75,63,0,146,1337
 intel,lunar-gemma12-ov-fixed3,75,56,0,117,1265
 intel,lunar-oss20,75,57,1,91,1235
 intel,lunar-qwen14,75,8,62,0,256
+intel,lunar-qwen27-ov-dynamic,75,59,0,146,1375
 intel,lunar-qwen30,75,59,0,132,1290
 reference,h100-gemma12,75,56,0,122,1213
 reference,h100-oss20,75,54,0,103,1281

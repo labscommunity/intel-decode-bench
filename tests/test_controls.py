@@ -16,6 +16,7 @@ from intelinside import to_file
 from workloads import PAIR_KEYS, read
 from pair import indices
 from compare import compare
+from load_study import best_at_fixed_total
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,6 +57,18 @@ class LoadControls(unittest.TestCase):
         self.assertIn("cb-cache-size 6", ready["runtimeFlags"])
         self.assertIn("CASCADIA_API_MAX_CONCURRENT=64", ready["runtimeFlags"])
         self.assertTrue(all(x["decodeScope"] == "total" for x in ready["points"]))
+
+    def test_64_requests_total_is_a_different_workload(self):
+        points, _ = check_run(ROOT / "raw/alpha-qwen30")
+        best = best_at_fixed_total(points, 64)
+        self.assertEqual(best["fixed_best_pcs"], 64)
+        self.assertEqual(round(best["fixed_best_tps"], 2), 2115.71)
+        alternative = [
+            dict(x, decode_tps=1000.0 if x["concurrency"] == 4 else x["decode_tps"]) for x in points
+        ]
+        self.assertEqual(best_at_fixed_total(alternative, 64)["fixed_best_pcs"], 16)
+        with self.assertRaises(ValueError):
+            best_at_fixed_total(points, 31)
 
     def test_engine_comparison_is_secondary(self):
         path = ROOT / "raw/engine-control/alpha-qwen30-ov-engine"

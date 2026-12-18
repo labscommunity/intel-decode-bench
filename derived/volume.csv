@@ -23,4 +23,5 @@ primary_pc,beta-qwen35-ov,qwen35,beta,20,75,38400,19200
 primary_pc,lunar-gemma12-ov-fixed3,gemma12,lunar,20,75,38400,19200
 primary_pc,lunar-oss20,oss20,lunar,20,75,38400,19200
 primary_pc,lunar-qwen14,qwen14,lunar,20,75,38400,19200
+primary_pc,lunar-qwen27-ov-dynamic,qwen27,lunar,20,75,38400,19200
 primary_pc,lunar-qwen30,qwen30,lunar,20,75,38400,19200

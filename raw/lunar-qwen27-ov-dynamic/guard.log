@@ -1,0 +1,4 @@
+2026-12-18T21:39:55.402026+00:00 guard monitoring idle NPU server (21925937, 8470)
+2026-12-18T21:40:55.411845+00:00 60 s idle check passed
+2026-12-18T22:09:26+00:00 complete lunar-qwen27-ov-dynamic
+2026-12-18T22:09:28.605187+00:00 guard finished (21925937, 8470)

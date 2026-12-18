@@ -21,7 +21,7 @@ The [Core Ultra X7 358H](https://www.intel.com/content/www/us/en/products/sku/24
 
 ## Selecting a Lambda reference
 
-One NVIDIA GPU per instance keeps the accelerator count unambiguous. The [Lambda instance table](https://lambda.com/instances) is the source for the shapes below. Availability in a particular region, taxes and account pricing are separate checks. The catalog is not a reservation.
+One NVIDIA GPU per instance keeps the accelerator count unambiguous. The [Lambda instance table](https://lambda.com/instances) is the source for the shapes below. Availability in a particular region, taxes and account pricing are separate checks. The listing checked on 18 December 2026 showed single H100 SXM and B200 SXM6 instances with 26 vCPUs and 2.75 TiB storage. It listed 225 GiB host RAM and $4.89 per GPU-hour for the H100, and 360 GiB and $7.99 for the B200 before tax. These are public planning figures. Account pricing and actual billed time determine the bill. A listing does not guarantee stock.
 
 | Candidate | Decision |
 | --- | --- |
@@ -32,7 +32,7 @@ One NVIDIA GPU per instance keeps the accelerator count unambiguous. The [Lambda
 | H200, 141 GB | An alternative Hopper GPU with more [HBM capacity and bandwidth](https://www.nvidia.com/en-us/data-center/h200/). It was absent from the individual-instance table checked for this study. |
 | GB300 NVL72 | A [72-GPU system with 36 Grace CPUs](https://www.nvidia.com/en-us/data-center/gb300-nvl72/). Neither this rack nor a single GB300 appeared in Lambda’s one-GPU table. A result for one Blackwell Ultra GPU would have to come from that GPU. |
 
-The study used an existing dedicated instance. The controller verified the GPU name, memory, MIG state, driver, idle counters and absence of GPU clients before loading each model. Every completed capture was copied off the instance and checked independently. [Lambda billing](https://docs.lambda.com/public-cloud/billing/) continues until instance termination. A completed SSH job is not a billing event. Account lifecycle management stays with the instance owner.
+The study used an existing dedicated instance. The controller verified the GPU name, memory, MIG state, driver, idle counters and absence of GPU clients before loading each model. Every completed capture was copied off the instance and checked independently. [Lambda billing](https://docs.lambda.com/public-cloud/billing/) continues until instance termination. Closing SSH leaves billing active while the allocation remains provisioned. Account lifecycle management stays with the instance owner.
 
 ## How the checkpoints fit
 

@@ -5,6 +5,25 @@ from compare import replicas
 from score_reference import validate
 
 
+def best_at_fixed_total(points, total):
+    """Each tested group size divides the total, so the best rate per request is attainable by tiling."""
+    require(isinstance(total, int) and total in (8, 16, 32, 64), "unexpected request total")
+    require(
+        len({p["run"] for p in points}) == 1
+        and len(points) == 4
+        and {p["concurrency"] for p in points} == {1, 2, 4, 8},
+        "need the primary curve",
+    )
+    fastest = max(points, key=lambda p: (p["decode_tps"] / p["concurrency"], p["concurrency"]))
+    c = fastest["concurrency"]
+    return dict(
+        fixed_total_requests=total,
+        fixed_best_streams_per_pc=c,
+        fixed_best_pcs=total // c,
+        fixed_best_tps=(total // c) * fastest["decode_tps"],
+    )
+
+
 def score_load(pcs, refs):
     higher = []
     cohorts = []
@@ -31,6 +50,8 @@ def score_load(pcs, refs):
                     continue
                 require(pc["input_ids_sha256"] == row["input_ids_sha256"], "inconsistent prompt bank")
                 count = replicas(row["decode_tps"], pc["decode_tps"])
+                curve = [p for p in pcs if p["run"] == pc["run"]]
+                fixed = best_at_fixed_total(curve, row["concurrency"])
                 capacity.append(
                     dict(
                         model=row["model"],
@@ -43,6 +64,8 @@ def score_load(pcs, refs):
                         pc_tps=pc["decode_tps"],
                         hypothetical_pcs=count,
                         total_pc_requests=8 * count,
+                        **fixed,
+                        fixed_can_match=fixed["fixed_best_tps"] >= row["decode_tps"],
                         low=replicas(row["min_tps"], pc["max_tps"]),
                         high=replicas(row["max_tps"], pc["min_tps"]),
                     )
