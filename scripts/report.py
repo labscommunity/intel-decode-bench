@@ -225,7 +225,7 @@ def build(study, site_url=None, destination=None):
     tx(
         36,
         y + 13,
-        "The eight-stream figure sums all active requests in a shared decode interval. A dash means no verified run.",
+        "Eight streams show the total across requests. Most 14B outputs were numeric lists. A dash means no verified run.",
         8.8,
         "R",
         MUTED,
@@ -279,11 +279,25 @@ def build(study, site_url=None, destination=None):
         y += 18
     line(36, y, 576)
     counts = (
-        "Divide the GPU median by the PC median and round up. This assumes linear scaling with enough work for every PC. "
-        f"The Qwen3 30B eight-stream estimate spans {eight['low']}–{eight['high']} Alpha PCs across repeats."
+        "Round each GPU-to-PC median ratio up, assuming linear scaling. "
+        f"Qwen3 30B at eight streams spans {eight['low']}–{eight['high']} Alpha PCs across repeats."
     )
+    control = next(
+        (
+            p
+            for p in study.direct_counts
+            if p["device"] == "alpha"
+            and p["reference_run"] == eight["reference_run"]
+            and p["streams"] == 8
+        ),
+        None,
+    )
+    if control:
+        counts += (
+            f" Direct OpenVINO on Alpha gave {control['pc_tps']:.2f} tok/s, or {control['replicas']} PCs."
+        )
     if ("beta", "qwen35", 8) in groups:
-        counts += " Beta’s 35B slowdown is specific to this setup."
+        counts += " Beta’s low 35B rate applies to this setup."
     t = para(36, y + 14, 540, counts, 9.15, 11.6, INK)
     y = max(583, t + 20)
     tx(36, y, "How to read the comparison", 11.8, "B")

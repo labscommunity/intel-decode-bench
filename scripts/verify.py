@@ -59,6 +59,7 @@ def main():
                 ]
             )
         subprocess.run(cmd, cwd=folder, check=True)
+        subprocess.run([sys.executable, "-B", "scripts/audit.py"], cwd=folder, check=True)
         subprocess.run(
             [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-q"],
             cwd=folder,

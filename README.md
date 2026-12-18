@@ -27,8 +27,10 @@ The PCs run compressed OpenVINO INT4 releases. Cascadia uses the local streaming
 
 - Download [the calculator](report/capacity.html) as a raw file and open it locally. It works offline and can also evaluate a custom target.
 - [Intel medians](derived/summary.csv), [NVIDIA medians](derived/reference.csv) and [capacity estimates](derived/capacity.csv) cover 1, 2, 4 and 8 streams. The capacity table includes unrounded ratios, observed sensitivity, simultaneous requests needed and the fixed-demand calculation.
+- [Run inventory](derived/volume.csv) counts timed cohorts, requests and tokens separately for the primary results, follow-up tests and paired runs. Calibration, warm-ups and failed attempts are excluded.
 - [Intel cohorts](derived/cohorts.csv) and [NVIDIA cohorts](derived/reference-cohorts.csv) include warm-ups. [Raw evidence](raw) contains engine settings, original timings and outputs. [Workload packets](workloads) hold the prompts and checked input IDs.
 - [Wider queues on both devices](derived/load-matched.csv) show why eight streams cannot establish peak capacity. At 64 streams per device, Qwen3 30B reached **4,483.23 tokens/s on the H100** and **259.47 on Alpha**. That projects to 18 PCs with 1,152 concurrent requests. [Holding each PC at eight streams](derived/load-scenarios.csv) while leaving the H100 at 64 gives 44 Alpha replicas and 352 requests. These are different load scenarios.
+- [Direct engine control](derived/engine-control.csv) times the same Qwen3 30B export on Alpha through OpenVINO GenAI. At eight streams it delivered 103.39 tokens/s, up 0.76% from the Cascadia API result. This puts the ratio at 8.993 and the rounded estimate at [nine PCs](derived/engine-capacity.csv). Nine such replicas would have less than 0.1% nominal headroom. Use ten for the streamed comparison.
 - [Prompt controls](derived/chat-control.csv) and [output checks](derived/output-checks.csv) show what happened when Qwen3 14B continued numeric lists and how the official chat template affected throughput.
 - [Model selection](docs/RESEARCH.md), [protocol](docs/PROTOCOL.md), [CUDA replay](docs/REFERENCE.md), [host checks](docs/HOSTS.md) and [excluded attempts](docs/EXCLUSIONS.md) explain conditions and limits.
 - [Sharing results](intelinside/README.md) covers private previews, individual measurements, the two missing catalog entries and the optional website package. The build does not publish.
@@ -49,7 +51,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/verify.py
 ~~~
 
-The verifier checks the committed SHA-256 digests, rebuilds in a temporary directory and reruns the test suite without modifying the checkout. Use `.venv/bin/python scripts/build.py` to regenerate files after a new import.
+The verifier checks the committed SHA-256 digests, rebuilds in a temporary directory and reruns the test suite without modifying the checkout. A separate [audit](scripts/audit.py) uses binary search on raw event times and exact rational arithmetic to check the medians, rounded counts and ranges. It can also run alone with `python3 scripts/audit.py` using only the standard library. Use `.venv/bin/python scripts/build.py` to regenerate files after a new import.
 
 To check both upload formats, pass local copies of the [site file schema](https://github.com/labscommunity/intelinside/blob/main/results/schema.json) and [OpenAPI document](https://www.intelinside.ai/api/openapi.json) as `--file-schema` and `--openapi`. The command validates the actual curves and example request structures offline. The placeholder numeric rig ID stays in memory. For a read-only live catalog check use `python3 scripts/intelinside.py --catalog`.
 

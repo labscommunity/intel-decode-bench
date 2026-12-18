@@ -111,6 +111,13 @@ function refresh(reset=true){
    if(refs.some(r=>r.device===pref))$('reference').value=pref;
  }
  const ref=refs.find(r=>r.device===$('reference').value);
+ const templateCheck=data.chatControl.find(x=>x.device===d&&x.concurrency===p.concurrency);
+ if(k==='qwen14'){
+   $('detail').textContent+=' The plain prompt often produced numeric lists.'+(templateCheck?' The separate chat template yielded '+fmt(templateCheck.chat_decode_tps)+' tok/s.':'');
+ }
+ if(k==='qwen35'&&h.platform==='Panther Lake'&&h.os.startsWith('Windows')){
+   $('detail').textContent+=' This machine was unusually slow on this model. Its result only applies to this configuration.';
+ }
  const alt=data.directChanges.find(x=>x.device===d&&x.key===k&&x.concurrency===p.concurrency);
  $('engine').hidden=!alt;
  if(alt){

@@ -22,3 +22,4 @@ chat-control,h100-qwen14-chat,75,47,0,125,1317
 load-study,h100-qwen14-load,600,1,600,0.0,256.0
 load-study,h100-qwen30-load,600,100,0,135.0,1271.0
 pc-load,alpha-qwen30-load,600,451,0,134.0,1294.0
+engine-control,alpha-qwen30-ov-engine,75,63,0,132,1287

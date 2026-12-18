@@ -1,6 +1,7 @@
 """Assemble the primary matrix and the separate follow-up experiments from evidence."""
 
 from dataclasses import dataclass
+from collections import defaultdict
 
 import analyze
 import engine_control
@@ -36,6 +37,41 @@ class Results:
         return self.primary + self.large_gpu + self.large_pc + self.chat + self.direct
 
 
+def volume(study):
+    runs = defaultdict(list)
+    for track, collection in [
+        ("primary_pc", study.pcs),
+        ("primary_gpu", study.references),
+        ("higher_load_gpu", study.large_gpu),
+        ("higher_load_pc", study.large_pc),
+        ("chat_control", study.chat),
+        ("direct_control", study.direct),
+        ("two_pcs", study.paired),
+    ]:
+        for point in collection:
+            run = point.get("run", "pairs/" + point["key"])
+            runs[(track, run)].append(point)
+    table = []
+    for (track, run), rows in sorted(runs.items()):
+        requests = sum(p["requests"] for p in rows)
+        generated = sum(p["generated_tokens"] for p in rows)
+        analyze.require(generated == requests * analyze.OUTPUT, "wrong output count")
+        analyze.require(len(rows) == 4 and all(p["repeats"] == 5 for p in rows), "wrong sweep size")
+        table.append(
+            dict(
+                track=track,
+                run=run,
+                key=rows[0]["key"],
+                device=rows[0].get("device", "alpha+beta"),
+                timed_cohorts=sum(p["repeats"] for p in rows),
+                timed_requests=requests,
+                input_tokens=analyze.PREFILL * requests,
+                generated_tokens=generated,
+            )
+        )
+    analyze.csv_write(analyze.ROOT / "derived/volume.csv", table)
+
+
 def collect_study():
     pcs, trials = analyze.collect()
     analyze.save(pcs, trials)
@@ -45,7 +81,7 @@ def collect_study():
     large_pc, large_counts = load_study.score_pc_load(pcs, large_gpu)
     direct, direct_changes, direct_counts = engine_control.engine_study(pcs, refs, ref_trials)
     chat, chat_changes, chat_counts = prompt_study.study(pcs, refs)
-    return Results(
+    study = Results(
         pcs=pcs,
         references=refs,
         estimates=estimates,
@@ -61,3 +97,5 @@ def collect_study():
         direct_changes=direct_changes,
         direct_counts=direct_counts,
     )
+    volume(study)
+    return study

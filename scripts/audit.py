@@ -1,0 +1,107 @@
+"""Audit every reported rate and count with exact arithmetic, without importing benchmark code."""
+
+import csv
+import json
+import math
+from bisect import bisect_right
+from collections import defaultdict
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DERIVED = ROOT / "derived"
+
+
+def check(ok, label):
+    if not ok:
+        raise ValueError(label)
+
+
+def rows(name):
+    with (DERIVED / (name + ".csv")).open(newline="", encoding="utf-8") as src:
+        yield from csv.DictReader(src)
+
+
+def agree(score, value):
+    check(math.isclose(float(score), float(value), rel_tol=1e-12), f"{score} disagrees with {value}")
+
+
+def audit():
+    scores = defaultdict(list)
+    captured = {}
+    for trace in (ROOT / "raw").rglob("trace.jsonl"):
+        if {"excluded", "pilots"} & set(trace.relative_to(ROOT / "raw").parts):
+            continue
+        paired = trace.parent.parent.name == "pairs"
+        name = ("pairs/" if paired else "") + trace.parent.name
+        check(name not in captured, "duplicate run " + name)
+        requests = 0
+        for line in trace.read_text(encoding="utf-8").splitlines():
+            trial = json.loads(line)
+            times = [s["token_us"] for s in trial["streams"]]
+            left = max(t[0] for t in times)
+            right = min(t[-1] for t in times)
+            check(left < right, name + " empty overlap")
+            counts = [bisect_right(t, right) - bisect_right(t, left) for t in times]
+            check(counts == trial["counts"], name + " token intersection")
+            rate = Fraction(1_000_000 * sum(counts), right - left)
+            agree(rate, trial["decode_tps"])
+            if trial["rep"] < 0:
+                continue
+            check(all(len(t) == 256 for t in times) and min(counts) >= 179, name + " invalid stream")
+            scores[name, len(times)].append(rate)
+            requests += len(times)
+        captured[name] = requests
+    inventory = {r["run"]: int(r["timed_requests"]) for r in rows("volume")}
+    check(captured == inventory, "timed inventory mismatch")
+    for values in scores.values():
+        check(len(values) == 5, "incomplete sweep")
+        values.sort()
+    seen = set()
+    for source in [
+        "summary",
+        "reference",
+        "load-study",
+        "load-pcs",
+        "paired",
+        "engine-control",
+        "chat-control",
+    ]:
+        if not (DERIVED / (source + ".csv")).exists():
+            continue
+        for row in rows(source):
+            if source == "paired":
+                k = ("pairs/" + row["key"], int(row["total_concurrency"]))
+                val = row["paired_tps"]
+            else:
+                k = (row.get("run") or row["direct_run"], int(row["concurrency"]))
+                val = row.get("decode_tps") or row.get("direct_tps") or row["chat_decode_tps"]
+            check(k not in seen, "duplicate exported median")
+            seen.add(k)
+            agree(scores[k][2], val)
+            if "max_tps" in row:
+                agree(scores[k][0], row["min_tps"])
+                agree(scores[k][4], row["max_tps"])
+    check(set(scores) == seen, "missing rate in exported tables")
+    comparisons = 0
+    for source in ["capacity", "load-matched", "engine-capacity", "chat-capacity"]:
+        if not (DERIVED / (source + ".csv")).exists():
+            continue
+        for row in rows(source):
+            n = int(row["streams"])
+            gpu = scores[row["reference_run"], n]
+            pc = scores[row["pc_run"], n]
+            agree(gpu[2], row["reference_tps"])
+            agree(pc[2], row["pc_tps"])
+            agree(gpu[2] / pc[2], row["raw_ratio"])
+            for column, i in [("low", 0), ("replicas", 2), ("high", 4)]:
+                check(math.ceil(gpu[i] / pc[4 - i]) == int(row[column]), source + " " + column)
+            check(int(row["total_requests"]) == n * int(row["replicas"]), source + " demand")
+            comparisons += 1
+    print(
+        f"Exact arithmetic verified {len(seen)} medians, {comparisons} comparisons and {sum(captured.values()):,} timed requests."
+    )
+
+
+if __name__ == "__main__":
+    audit()

@@ -57,6 +57,23 @@ class LoadControls(unittest.TestCase):
         self.assertIn("CASCADIA_API_MAX_CONCURRENT=64", ready["runtimeFlags"])
         self.assertTrue(all(x["decodeScope"] == "total" for x in ready["points"]))
 
+    def test_engine_comparison_is_secondary(self):
+        path = ROOT / "raw/engine-control/alpha-qwen30-ov-engine"
+        with self.assertRaisesRegex(ValueError, "unexpected direct"):
+            check_run(path)
+        pc, _ = check_run(path, engine=True)
+        primary, _ = check_run(ROOT / "raw/alpha-qwen30")
+        gpu, refs = validate(ROOT / "raw/reference/h100-qwen30")
+        rates = [r["decode_tps"] for r in refs if r["concurrency"] == 8 and not r["warmup"]]
+        a = compare(pc[-1], dict(gpu[-1], rates=rates))
+        b = compare(primary[-1], dict(gpu[-1], rates=rates))
+        self.assertEqual((a["replicas"], b["replicas"]), (9, 10))
+        self.assertEqual((a["low"], a["high"]), (9, 10))
+        self.assertEqual(round(100 * (a["pc_tps"] / b["pc_tps"] - 1), 2), 0.76)
+        curve = to_file([dict(row, engine_control=True) for row in pc])
+        self.assertEqual(curve["decodeMethod"], "engine")
+        self.assertIn("same IR", curve["notes"])
+
     def test_paired_prompt_set_and_rotation(self):
         for key in PAIR_KEYS:
             packet = read(key, paired=True)
