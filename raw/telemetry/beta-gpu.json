@@ -1,0 +1,21 @@
+{
+  "device": "beta",
+  "utc": "2026-12-18T22:01:26+00:00",
+  "openvino": "2026.4.1-22982-e213a147257-releases/2026/4",
+  "properties": {
+    "FULL_DEVICE_NAME": "Intel(R) Graphics (iGPU)",
+    "DEVICE_ARCHITECTURE": "GPU: vendor=0x8086 arch=v30.0.4",
+    "DEVICE_TYPE": "Type.INTEGRATED",
+    "GPU_DEVICE_TOTAL_MEM_SIZE": 17676419072,
+    "GPU_EXECUTION_UNITS_COUNT": 96,
+    "OPTIMIZATION_CAPABILITIES": [
+      "FP32",
+      "BIN",
+      "FP16",
+      "INT8",
+      "GPU_HW_MATMUL",
+      "GPU_USM_MEMORY",
+      "EXPORT_IMPORT"
+    ]
+  }
+}

@@ -1,6 +1,9 @@
 """Assemble the primary matrix and the separate follow-up experiments from evidence."""
 
 from dataclasses import dataclass
+import json
+import statistics
+from itertools import pairwise
 from collections import defaultdict
 
 import analyze
@@ -72,6 +75,47 @@ def volume(study):
     analyze.csv_write(analyze.ROOT / "derived/volume.csv", table)
 
 
+def token_gaps(points):
+    """Describe every consecutive pair in a primary response, including staggered edges."""
+    rows = []
+    for anchor in points:
+        if anchor["concurrency"] != 1:
+            continue
+        base = analyze.ROOT / "raw"
+        if anchor["runtime"] == "vllm":
+            base = base / "reference"
+        trace = base / anchor["run"] / "trace.jsonl"
+        groups = defaultdict(list)
+        for row in map(json.loads, trace.read_text(encoding="utf-8").splitlines()):
+            if row["rep"] < 0:
+                continue
+            for stream in row["streams"]:
+                groups[row["c"]].extend((b - a) / 1000 for a, b in pairwise(stream["token_us"]))
+        for count in analyze.GRID:
+            gaps = groups[count]
+            analyze.require(
+                len(gaps) == count * (analyze.OUTPUT - 1) * analyze.REPEATS and min(gaps) > 0, "gap count"
+            )
+            p = statistics.quantiles(gaps, n=100, method="inclusive")
+            rows.append(
+                dict(
+                    device=anchor["device"],
+                    key=anchor["key"],
+                    run=anchor["run"],
+                    runtime=anchor["runtime"],
+                    concurrency=count,
+                    intervals=len(gaps),
+                    min_ms=min(gaps),
+                    p05_ms=p[4],
+                    median_ms=statistics.median(gaps),
+                    p95_ms=p[94],
+                    p99_ms=p[98],
+                    max_ms=max(gaps),
+                )
+            )
+    analyze.csv_write(analyze.ROOT / "derived/token-gaps.csv", rows)
+
+
 def collect_study():
     pcs, trials = analyze.collect()
     analyze.save(pcs, trials)
@@ -98,4 +142,5 @@ def collect_study():
         direct_counts=direct_counts,
     )
     volume(study)
+    token_gaps(study.primary)
     return study

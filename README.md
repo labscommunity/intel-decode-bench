@@ -21,6 +21,8 @@ Each table entry uses medians of five measured cohorts. The last column gives a 
 
 Rates are decode tokens/s. Concurrent values are totals. The headline model was available on both Panther Lake hosts before testing. The estimates vary substantially with architecture, batch size, OS, runtime and weights. See the [one-pager](report/intel-decode.pdf) for Beta and Lunar Lake. Each device has its own result. We do not average the machines or generalize a single host to its entire generation.
 
+**The two Panther Lake PCs diverged on Qwen3.6 35B.** At eight streams, Beta on Windows delivered 10.89 tokens/s, or a projected 104 PCs, versus Alpha’s 110.68 tokens/s and 11 PCs. All five repeats showed the gap. [Memory observations and token timing](docs/HOSTS.md#why-the-two-35b-results-stay-separate) document this result. The cause remains unresolved.
+
 The PCs run compressed OpenVINO INT4 releases. Cascadia uses the local streaming API. Split exports use direct OpenVINO GenAI. The H100 runs the corresponding source releases through vLLM on CUDA with BF16 weights or, for gpt-oss-20b, MXFP4 expert weights. We checked tokenizer equivalence for all 48 primary prompts and replayed the exact token ID arrays on NVIDIA. Precision and timing boundaries can affect the comparison. No quality, cost or power equivalence is implied. A missing GPU has no measured entry. The study makes no GB300 estimate.
 
 ## Evidence and tools

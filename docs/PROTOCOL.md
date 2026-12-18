@@ -36,6 +36,10 @@ For a cohort let L be the latest first-token timestamp and R the earliest last-t
 
 A second metric, wall throughput, divides all generated tokens by the elapsed interval from earliest request start to last completion, including prefill. The per-stream share of the measured capacity is the aggregate divided by active streams. Time to first token is measured independently for each request. These different quantities have separate columns. See [NVIDIA's metric definitions](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/perf_analyzer/genai-perf/README.html) and [OpenVINO scheduling options](https://docs.openvino.ai/2025/api/genai_api/_autosummary/openvino_genai.SchedulerConfig.html). The shared-window metric here is specific to this study.
 
+### Per-token diagnostics
+
+The [gap table](../derived/token-gaps.csv) includes the 255 adjacent timestamp differences from each timed completion. It pools these intervals by primary device, model and concurrency and reports milliseconds. Percentiles use linear interpolation between ordered samples at rank `(N−1)p`, starting at rank zero. The table includes each response’s full decode span so that stalls before or after the common overlap are visible. At multiple streams a single scheduler step can contribute to several responses. Treat gaps as descriptive observations. Compute throughput from cohort windows, never from a median gap.
+
 ## Comparison rule
 
 For an identified pair of samples with the same source model, prompt file, generated length, load and timing definition, divide the NVIDIA median by the Intel median, then round up once. Use unrounded values. Show a sensitivity range from the minimum GPU rate divided by the maximum PC rate through the maximum GPU rate divided by the minimum PC rate, rounding each up. These are empirical envelopes, not confidence intervals. Different weight formats must be identified as deployment comparisons. Never pool operating systems, boards, parameter counts or quantizations to hide a gap.
