@@ -35,6 +35,21 @@ One NVIDIA GPU per instance keeps the accelerator count unambiguous. The [Lambda
 
 The study used existing dedicated instances. The controller verified the GPU name, memory, MIG state, driver, idle counters and absence of GPU clients before loading each model. Every completed capture was copied off the instance and checked independently. [Lambda billing](https://docs.lambda.com/public-cloud/billing/) continues until instance termination. Closing SSH leaves billing active while the allocation remains provisioned. Account lifecycle management stays with the instance owner.
 
+### Which instance to use for a repeat
+
+Use **H100 SXM 80 GB** to answer a question that names H100. Use **GH200 96 GB** as a second baseline when the Arm software environment supports the workload. In this panel the GH200 delivered higher median decode rates in all 24 matched cells across six checkpoints and four primary loads. The smallest GH200 repeat exceeded the largest H100 repeat in each of those cells. These are two individual guests. The CPU, host architecture, memory system and runtime builds all contribute to the comparison.
+
+| Release | GH200 gain vs H100 at one stream | At eight streams |
+| --- | ---: | ---: |
+| Gemma 4 12B IT | 12.1% | 12.9% |
+| Qwen3 14B | 18.0% | 18.1% |
+| gpt-oss-20b | 3.2% | 3.8% |
+| Qwen3.6 27B | 19.5% | 18.5% |
+| Qwen3 30B-A3B Instruct 2507 | 7.4% | 13.2% |
+| Qwen3.6 35B-A3B | 9.6% | 11.1% |
+
+The percentages divide each [GH200 median](../derived/reference.csv) by the H100 median for that release and load, subtract one and multiply by 100. For the next distinct generation, prioritize a dedicated **B200 SXM6** when available. Use the same inputs and separately label the accelerator. A B200 result would still leave a GB300-specific question open. For a short validation window, start with the 30B routed workload and the 14B dense control. Then add the larger dense 27B and the 35B routed stress test, followed by the other two model families.
+
 ## How the checkpoints fit
 
 The [reference manifest](../config/reference-models.json) pins the source revisions. The two columns sum the byte counts for the source `.safetensors` files and the exported OpenVINO `.bin` files in this exact study. Values use decimal GB. Disk files omit the extra memory for activations, compiled kernels and KV state. Some split exports also contain non-text modules the language-only runner never invokes.

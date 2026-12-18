@@ -27,7 +27,7 @@ The headline model was available on both Panther Lake hosts before testing. The 
 
 ## Other NVIDIA deployments
 
-At eight streams each, the **GH200 96 GB** produced 1,052.17 tokens/s on Qwen3 30B. Alpha would need 11 fully loaded replicas with 88 simultaneous requests. The GH200 delivered 233.72 tokens/s to a single response. This Grace Hopper measurement is separate from the H100 and from Blackwell hardware.
+At eight streams each, the **GH200 96 GB** produced 1,052.17 tokens/s on Qwen3 30B. Alpha would need 11 fully loaded replicas with 88 simultaneous requests. The GH200 delivered 233.72 tokens/s to a single response. Across the six releases this GH200 guest was 3.8% to 18.5% faster than the H100 at eight streams. [The selection notes](docs/RESEARCH.md#which-instance-to-use-for-a-repeat) cover the host differences and the next Blackwell comparison.
 
 The older **Quadro RTX 6000 24 GB** was tested only on Qwen3 14B, using the official AWQ INT4 release and FP16 activations. It reached 50.19 tokens/s at one stream and 284.02 at eight. Matching the latter projects to six Alphas serving 48 requests. The H100 and GH200 each ran the larger BF16 weights for this model. Their measured eight-stream rates of 689.97 and 814.76 tokens/s project to 13 and 16 Alphas respectively.
 

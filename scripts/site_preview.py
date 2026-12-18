@@ -107,8 +107,15 @@ def public_html(study):
     ).encode()
 
 
-def method(points, refs, files):
+def method(points, refs, files, pairs):
     method_text = (ROOT / "scripts/method.template.html").read_text()
+    shortfall = sum(r["fixed_demand_pcs"] is None for r in pairs)
+    text = (
+        f" Of {len(pairs)} primary comparisons, {shortfall} fell short with the same total number of active requests."
+        if pairs
+        else ""
+    )
+    method_text = method_text.replace("<!--FIXED-->", text)
     links = []
     for key, m in MODELS.items():
         if not any(p["key"] == key for p in points):
@@ -208,7 +215,7 @@ def package(study):
                 for r in scenarios
             ]
         )
-    files["method.html"] = method(points, refs, files)
+    files["method.html"] = method(points, refs, files, pairs)
     digest = sha256()
     for name, blob in sorted(files.items()):
         assert_private_details_absent(blob.decode())

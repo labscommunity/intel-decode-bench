@@ -231,18 +231,17 @@ def build(study, site_url=None, destination=None):
                 )
         y += h
     line(36, y, 576)
-    chat = next(
-        (
-            p
-            for p in study.chat_counts
-            if p["device"] == "alpha" and p["streams"] == 8 and p["gpu"].startswith(gpu.upper())
-        ),
-        None,
-    )
-    note = "Blue shows eight-stream totals. 14B often listed numbers."
-    if chat:
-        note += f" Chat still gave {chat['replicas']} PCs per H100 on Alpha."
-    note += " Dash = no verified run."
+    note = "Blue totals eight streams. A dash means no verified run."
+    for chat in study.chat_counts:
+        if chat["device"] != "alpha" or chat["streams"] != 8:
+            continue
+        ref = chat["reference_run"].split("-", 1)[0]
+        base = ratios[ref, "alpha", "qwen14", 8]
+        if base["replicas"] != chat["replicas"]:
+            note += f" 14B often listed numbers. Chat moved Alpha’s {names[ref]} count from {base['replicas']} to {chat['replicas']}."
+            break
+    else:
+        note += " Qwen3 14B often produced numeric lists. See the separate chat check."
     tx(
         36,
         y + 13,

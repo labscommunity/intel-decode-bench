@@ -80,6 +80,8 @@ For a physical scale check the controller opens one private SSH forward to a loo
 
 Compare the median paired rate against the sum of Alpha's and Beta's separately measured medians for that per-device load. Near agreement on two machines cannot validate linear scaling on ten or more. The paired rates stay separate from all single-device and leaderboard rows.
 
+The first 192-token gpt-oss setup passed every warm-up. Later, a timed single-stream pair missed the common-window minimum by one token. We retained that full [attempt](../raw/excluded/pair-oss20-3). We specified one confirmation run with the unchanged 192-token setup after the dense control. The acceptance rule stays the same for both runs. The paired check is supplementary and never changes a standalone median.
+
 For a fresh test, stage the matching models, scripts and configuration on the two idle workers in the `intel-decode-bench` directory under each account’s home folder. Both workers must already pass their single-device checks. Use a controller with the corresponding individual results and no existing pair directory for the selected model.
 
 ~~~sh
