@@ -1,5 +1,7 @@
 """Recompute every cohort and publication point from original events, fail closed on mismatches."""
-import csv, hashlib, json, math, statistics as stats
+import csv, hashlib, json, math, re, statistics as stats
+from datetime import datetime
+from guard_log import check as check_guard
 from collections import defaultdict
 from pathlib import Path
 from measure import metrics, text, PREFILL, OUTPUT
@@ -22,13 +24,14 @@ def validate_cohort(row,model):
     require(c in GRID and -1<=rep<REPEATS and row['cap']==n,'unexpected cohort')
     require(not row.get('error') and row['model']==model,'error or unexpected server')
     streams=row['streams']
-    require(len(streams)==c and [s['i'] for s in streams]==[(j+max(0,rep))%max(GRID) for j in range(c)],'request assignment')
+    require(type(c) is int and type(rep) is int and len(streams)==c and [s['i'] for s in streams]==[(j+max(0,rep))%max(GRID) for j in range(c)],'request assignment')
     for s in streams:
         times=s['token_us']
         u=s['usage']
         require(len(times)==u['completion_tokens']==n and u['prompt_tokens']==PREFILL and u['total_tokens']==PREFILL+n,'token count or input length')
         require(s['finish']=='length' and s['output'].strip(),'completion termination')
         require(digest(s['output'].encode())==s['output_sha256'],'completion hash')
+        require(all(type(t) is int for t in times),'integer token timestamps')
         require(0<=s['start_us']<times[0]<times[-1]<=s['end_us'] and all(a<b for a,b in zip(times,times[1:])),'nonmonotonic time')
     m=metrics(streams)
     require(m['counts']==row['counts'] and min(m['counts'])>=.7*(n-1),'insufficient overlap')
@@ -43,6 +46,10 @@ def check_run(path):
     model=MODELS[key]
     dev=info['device']
     require(dev in HW,'unknown hardware')
+    require(path.name.startswith(dev+'-'+key),'run identifier mismatch')
+    if dev=='lunar':
+        window=check_guard((path/'guard.log').read_text(),path.name)
+        require(window[1]<=datetime.fromisoformat(info['utc'])<=window[2],'worker outside idle window')
     require(info['revision']==model['revision'] and info['files']=={k:s.get('sha256',s.get('git')) for k,s in model['files'].items()},'IR identity')
     if info['engine']=='OpenVINO GenAI':
         runtime='openvino-genai'
@@ -54,20 +61,26 @@ def check_run(path):
     else:
         runtime='cascadia'
         require(info['engine']=='cascadia '+ENGINE['tag'][1:],'engine version')
-        require(info['archive_sha256']==ENGINE['releases']['linux' if 'Ubuntu' in HW[dev]['os'] else 'windows']['sha256'],'archive')
+        release=ENGINE['releases']['linux' if 'Ubuntu' in HW[dev]['os'] else 'windows']
+        require(info['archive_sha256']==release['sha256'] and info['exe_sha256']==release['exe_sha256'],'release checksum')
         flags=info['flags']
         for name,value in {'--engine':'ov-genai','--device':'GPU','--cb-max-num-seqs':'16','--cb-max-batched-tokens':'1024','--cb-prefix-caching':'false','--cb-cache-size':'1','--total':'1','--rank':'0'}.items():
             require(flags.count(name)==1 and flags[flags.index(name)+1]==value,name)
         require('--cb' in flags and '--prompt-lookup' not in flags and '--draft-model' not in flags,'engine flags')
         log=(path/'worker.log').read_text(errors='replace')
         require('ContinuousBatchingPipeline on GPU' in log and 'continuous-batching warmup ok' in log,'no GPU start record')
-    prompts=json.loads((path/'prompts.json').read_text())
+        complete=[int(x) for x in re.findall(r'cb task done [^\n]+?\btokens=(\d+)\b',log)]
+        require(complete.count(OUTPUT)==REPEATS*sum(GRID) and complete.count(32)==sum(GRID),'worker task count')
+    prompts=json.loads((path/'prompts.json').read_text(encoding='utf-8'))
     require(len(set(prompts))==len(prompts)==max(GRID),'prompts')
     for j,prompt in enumerate(prompts):
         require(any(text(j,n)==prompt for n in range(361)),'unexpected prompt')
     rows=[json.loads(l) for l in (path/'trace.jsonl').read_text().splitlines()]
     expected=[(r,c) for r in range(-1,REPEATS) for c in (GRID if r==-1 or r%2==0 else GRID[::-1])]
     require([(r['rep'],r['c']) for r in rows]==expected,'incomplete or duplicate cohort')
+    stamps=[datetime.fromisoformat(r['utc']) for r in rows]
+    require(stamps==sorted(stamps) and stamps[0]>=datetime.fromisoformat(info['utc']),'cohort chronology')
+    if dev=='lunar': require(stamps[-1]<=window[2],'cohort outside idle window')
     series=defaultdict(list)
     cohorts=[]
     base=dict(device=dev,key=key,runtime=runtime,model=model['name'],source=model['source'],revision=model['revision'],prompt_sha256=digest(json.dumps(prompts,ensure_ascii=False).encode()),run=path.name)

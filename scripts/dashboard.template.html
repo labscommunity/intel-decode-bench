@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Decode capacity • Cascadia</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;color:#112d40;background:#f6f8fa;margin:0;border-top:5px solid #164fc4;font-variant-numeric:tabular-nums}main{max-width:1110px;margin:0 auto;padding:2rem 4% 4rem}header,footer,.between{display:flex;justify-content:space-between;gap:15px;align-items:baseline;flex-wrap:wrap}header{border-bottom:1px solid #cbd6de;padding-bottom:1.2rem}.eyebrow{font-size:.74rem;letter-spacing:.11em;font-weight:750;color:#164fc4;text-transform:uppercase}h1,h2,p{margin:0}h1{font-size:clamp(2rem,4vw,3.1rem);letter-spacing:-.045em;line-height:1.12;margin:1.25rem 0 .5rem}h2{font-size:1.18rem;letter-spacing:-.015em;margin:0}p{color:#48606f}.lead{max-width:78ch;margin-bottom:1.5rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}section{border:1px solid #ccd7e0;border-radius:12px;padding:1.35rem;background:white}label,legend{font-weight:650;font-size:.88rem}select,input{display:block;background:white;color:inherit;font:inherit;border-radius:6px;padding:10px 12px;width:100%;border:1px solid #90a6b5;min-width:0;margin:.3rem 0 .85rem}fieldset{padding:0;border:0;margin:0 0 1rem;display:flex;gap:5px}legend{margin-bottom:.3rem;padding:0}fieldset label{flex:1;position:relative;cursor:pointer}fieldset input{position:absolute;opacity:0;height:1px;width:1px}fieldset span{display:block;padding:.5rem 0;text-align:center;border:1px solid #b9cbd9;border-radius:6px}fieldset input:checked+span{background:#154cc1;color:white;border-color:#154cc1}fieldset input:focus-visible+span{outline:3px solid #009ba3;outline-offset:2px}small,.sub{font-size:.845rem;color:#4b6675}.number{font-size:2.15rem;line-height:1.1;letter-spacing:-.03em;font-weight:720}em{font-size:.9rem;letter-spacing:0;font-weight:500;font-style:normal}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:1rem 0 1.3rem}.metrics small{display:block;margin-top:4px}.bar{height:15px;border-radius:2px;background:#dfe8f1;overflow:hidden}.bar b{height:100%;display:block;background:#6c91c5}.active .bar b{background:#064dc0}.row{display:grid;grid-template-columns:78px 1fr 67px;gap:8px;font-size:.9rem;margin:.75rem 0;align-items:center}.row span:last-child{text-align:right}.active{font-weight:700;color:#1248bf}.card{background:#0e3045;color:#fff;border-radius:8px;padding:1.2rem;margin-top:1.3rem}.card p{color:#d8e8ef;font-size:.91rem}.card .number{color:#8bf6dc;margin:.35rem 0 .55rem}.card small{color:#c0d5e2}#detail{border-top:1px solid #dbe1e7;margin-top:1.5rem;padding-top:1rem}.table{margin-top:1.2rem}.scroll{overflow:auto;margin:.5rem -2px}table{width:100%;border-collapse:collapse;font-size:.9rem;text-align:right}th,td{padding:.65rem .6rem;border-bottom:1px solid #d9e1e7;white-space:nowrap}th{text-align:right;background:#eff4fa;font-size:.8rem;color:#37536b}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:nth-child(3),th:nth-child(3){text-align:left}.pick{background:#e8f7f2;color:#005b4a;font-weight:600}.pick td{border-color:#b5e2d7}footer{font-size:.83rem;margin-top:1rem;color:#48606f}details{margin-top:1.25rem;padding:.8rem 0;border-bottom:1px solid #c5d0d9}summary{cursor:pointer;font-weight:650}details p{margin:.8rem auto .4rem 0;max-width:95ch}button{font:inherit;color:#164fc4;background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}button:hover{text-decoration-thickness:2px}@media(max-width:740px){.grid{grid-template-columns:1fr}main{padding-top:1.1rem}section{padding:1.05rem}.metrics .number{font-size:1.85rem}header{gap:.3rem}}@media print{body{background:white}section{break-inside:avoid}}
+</style>
+<main>
+<header><div class="eyebrow">Cascadia &nbsp; / &nbsp; Decode benchmark</div><div class="sub" id="date"></div></header>
+<h1>How many Intel PCs?</h1>
+<p class="lead">Choose a measured workload, then enter a target rate for the same model and concurrency. The calculation assumes independent requests and one replica per PC.</p>
+<div class="grid">
+<section aria-label="Capacity calculation">
+<label for="model">Model</label><select id="model"></select>
+<label for="pc">Test system</label><select id="pc"></select>
+<fieldset><legend>Streams per device</legend><label><input type="radio" name="load" value="1"><span>1</span></label><label><input type="radio" name="load" value="2"><span>2</span></label><label><input type="radio" name="load" value="4"><span>4</span></label><label><input type="radio" name="load" value="8" checked><span>8</span></label></fieldset>
+<label for="target">Target decode throughput in tok/s</label><input id="target" type="number" min="0.001" max="100000000" step="any" placeholder="Enter a target" aria-describedby="tip">
+<p class="sub" id="tip">A value you enter is a scenario. This file does not supply an NVIDIA measurement.</p>
+<div class="card" aria-live="polite"><small>Estimated independent replicas</small><div class="number" id="estimate">—</div><p id="reason"></p></div>
+</section>
+<section>
+<h2 id="machine"></h2><p class="sub" id="os"></p>
+<div class="metrics"><div><div class="number" id="rate"></div><small>Aggregate tok/s</small></div><div><div class="number" id="share"></div><small>Tok/s per stream</small></div></div>
+<div class="eyebrow">Measured decode throughput</div>
+<div id="chart"></div>
+<p id="range" class="sub"></p>
+<p id="detail" class="sub"></p>
+<div class="eyebrow" id="fixed-title"></div><p class="sub" id="fixed"></p>
+</section></div>
+<section class="table">
+<div class="between"><h2>All measured runs</h2><small>Median aggregate tok/s</small></div>
+<p class="sub">Select a model name to inspect the corresponding system.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>System</th><th>Runtime</th><th>1 stream</th><th>2 streams</th><th>4 streams</th><th>8 streams</th><th>8 vs 1</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="sub">All rows use INT4 weights. Differences across models include tokenizers, architecture and active parameter counts.</p>
+</section>
+<details><summary>Timing and assumptions</summary>
+<p>Each active request receives a 512-token text prompt and generates 256 tokens. Decode counts tokens arriving after the last stream starts decoding through the first stream to finish. Prefill and drain are excluded. The one-stream rate is 255 divided by the seconds between first and last token.</p>
+<p>Cascadia 0.2.7 uses OpenVINO GenAI 2026.4.1 on the integrated GPU. Direct OpenVINO measurements time the engine instead of the streamed local API. The median covers five timed runs after warm-up. The planning range divides the target by the fastest and slowest repeats and rounds each result up. It is a sensitivity check.</p>
+<p>For a target at eight streams, five Intel PCs need forty independent requests to realize the projected throughput. Capacity does not accelerate a single response. The fixed request estimate splits the same total number of requests across identical PCs. It sums measured median rates at loads of 1, 2, 4 or 8 and picks the smallest feasible count. This estimates ideal capacity without network or scheduling overhead.</p></details>
+<footer><span id="volume"></span><span>Private • Offline • No data leaves this file</span></footer>
+</main>
+<script>
+const data=/*MEASUREMENTS*/;
+const $=id=>document.getElementById(id), fmt=n=>n.toFixed(2), rows=data.rows;
+const el=(tag,txt)=>{const node=document.createElement(tag);node.textContent=txt;return node};
+const label=d=>data.hardware[d].label;
+const chosen=()=>Number(document.querySelector('[name=load]:checked').value);
+for(const [k,v] of Object.entries(data.models))$('model').add(new Option(v,k));
+if(data.models.qwen30)$('model').value='qwen30';
+$('date').textContent='Private study  /  '+rows.map(x=>x.date).sort().at(-1);
+function systems(preferred) {
+ const keys=[...new Set(rows.filter(x=>x.key===$('model').value).map(x=>x.device))];
+ $('pc').replaceChildren();
+ for(const d of keys){const h=data.hardware[d];$('pc').add(new Option(h.label+' · '+h.processor+' · '+h.os.split(' ')[0],d))}
+ if(keys.includes(preferred))$('pc').value=preferred;
+}
+function refresh(reset=true){
+ if(reset)$('target').value='';
+ const k=$('model').value, d=$('pc').value, g=rows.filter(x=>x.device===d&&x.key===k), p=g.find(x=>x.concurrency===chosen()), h=data.hardware[d];
+ $('machine').textContent=h.platform+' · '+h.gpu;
+ $('os').textContent=h.processor+' / '+h.ram+' / '+h.os;
+ $('rate').textContent=fmt(p.decode_tps); $('share').textContent=fmt(p.per_stream_share);
+ $('range').textContent='Five runs at this load ranged from '+fmt(p.min_tps)+' to '+fmt(p.max_tps)+' tok/s.';
+ $('detail').textContent='Median time to first token was '+(p.median_ttft_ms/1000).toFixed(2)+' s. Including prefill and drain, the rate was '+fmt(p.wall_tps)+' tok/s. '+(p.runtime==='cascadia'?'Timed via Cascadia’s local streaming API.':'Timed directly in OpenVINO GenAI.');
+ $('chart').replaceChildren();const peak=Math.max(...g.map(x=>x.decode_tps));
+ for(const x of g){const div=el('div','');div.className='row'+(x===p?' active':'');const b=el('div','');b.className='bar';const inner=el('b','');inner.style.width=(100*x.decode_tps/peak)+'%';b.append(inner);div.append(el('span',x.concurrency+' stream'+(x.concurrency>1?'s':'')),b,el('span',fmt(x.decode_tps)));$('chart').append(div)}
+ const target=$('target').valueAsNumber;
+ const frontier=data.fixed[p.run][p.concurrency], best=frontier.at(-1);
+ $('fixed-title').textContent='With only '+p.concurrency+' active request'+(p.concurrency>1?'s':'');
+ const limit='The highest projected rate at the tested loads is '+fmt(best.capacity)+' tok/s on '+best.pcs+' PC'+(best.pcs>1?'s':'')+'.';
+ $('fixed').textContent=p.concurrency===1?'Extra replicas cannot speed up one response.':limit;
+ if(Number.isFinite(target)&&target>0&&target<=100000000){
+ const pick=frontier.find(x=>x.capacity>=target);
+ if(p.concurrency>1) $('fixed').textContent=pick?'Using '+pick.pcs+' PC'+(pick.pcs>1?'s':'')+' gives a projected '+fmt(pick.capacity)+' tok/s, with '+pick.streams.join(' + ')+' requests across the selected systems.':'Target out of reach with this request total. '+limit;
+ const n=Math.ceil(target/p.decode_tps), lo=Math.ceil(target/p.max_tps), hi=Math.ceil(target/p.min_tps);
+ $('estimate').textContent=n.toLocaleString()+' PC'+(n>1?'s':'');
+ $('reason').textContent='At '+(n*p.concurrency).toLocaleString()+' simultaneous request'+(n*p.concurrency>1?'s':'')+', projected capacity is '+fmt(n*p.decode_tps)+' tok/s. Across the observed repeats, the estimate is '+(lo===hi?lo:lo+'–'+hi)+' PC'+(hi>1?'s':'')+'.';
+ }else{$('estimate').textContent='—';$('reason').textContent='Enter a positive target to divide by the measured median and round up to whole PCs.'}
+ for(const tr of $('rows').children)tr.classList.toggle('pick',tr.dataset.k===k&&tr.dataset.d===d);
+}
+for(const k of Object.keys(data.models)){
+ for(const d of Object.keys(data.hardware)){
+ const g=rows.filter(p=>p.device===d&&p.key===k);if(!g.length)continue;
+ const tr=el('tr','');tr.dataset.k=k;tr.dataset.d=d;
+ const a=el('button',data.models[k]);a.onclick=()=>{$('model').value=k;systems(d);refresh();$('model').focus()};const td=el('td','');td.append(a);tr.append(td,el('td',label(d)),el('td',g[0].runtime==='cascadia'?'Cascadia':'OpenVINO direct'));
+ for(const x of g)tr.append(el('td',fmt(x.decode_tps)));
+ tr.append(el('td',fmt(g[3].decode_tps/g[0].decode_tps)+'×'));$('rows').append(tr)
+ }}
+$('volume').textContent=rows.reduce((a,b)=>a+b.requests,0).toLocaleString()+' timed requests / '+rows.reduce((a,b)=>a+b.generated_tokens,0).toLocaleString()+' output tokens';
+$('model').onchange=()=>{systems($('pc').value);refresh()};$('pc').onchange=()=>refresh();$('target').oninput=()=>refresh(false);
+document.querySelectorAll('[name=load]').forEach(x=>x.onchange=()=>refresh());systems('beta');refresh();
+</script></html>

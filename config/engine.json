@@ -5,11 +5,13 @@
   "releases": {
     "linux": {
       "url": "https://github.com/labscommunity/cascadia/releases/download/v0.2.7/cascadia-0.2.7-linux-x86_64.tar.gz",
-      "sha256": "b488d2c30fa935eecdbed1d822412bd60df3b3810963a8730c87ba59bffe615c"
+      "sha256": "b488d2c30fa935eecdbed1d822412bd60df3b3810963a8730c87ba59bffe615c",
+      "exe_sha256": "c46cf661dd230755d59fd746adb8dafd64fd929b3dbeb0b5d2dcd71749c33e42"
     },
     "windows": {
       "url": "https://github.com/labscommunity/cascadia/releases/download/v0.2.7/cascadia-0.2.7-windows-x86_64.zip",
-      "sha256": "2c10c4573d115d11f346107d0e50e99b29f6125409b787fe01590082201c6ca2"
+      "sha256": "2c10c4573d115d11f346107d0e50e99b29f6125409b787fe01590082201c6ca2",
+      "exe_sha256": "815c7e7fdf4e2a343f68f6b559120839fb26001440bf43ab41d98f6d13646ee2"
     }
   }
 }

@@ -3,7 +3,7 @@ import argparse, re, shutil, tempfile
 from pathlib import Path
 from analyze import check_run,ROOT
 
-def ingest(source):
+def ingest(source, guard_log=None):
     dest=ROOT/'raw'/source.name
     if dest.exists(): raise FileExistsError(dest)
     with tempfile.TemporaryDirectory(dir=ROOT/'raw') as tmp:
@@ -19,10 +19,15 @@ def ingest(source):
                 if re.search(r'(?i)(authorization:|Bearer |api[_-]?key=|credential=)',data):
                     raise ValueError('review sensitive worker metadata')
             (stage/name).write_text(data,encoding='utf-8')
+        if guard_log:
+            from guard_log import extract
+            (stage/'guard.log').write_text(extract(guard_log,source.name))
         pts,_=check_run(stage)
         print(source.name,[round(p['decode_tps'],3) for p in pts])
         stage.rename(dest)
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('sources',type=Path,nargs='+')
-    for source in parser.parse_args().sources: ingest(source)
+    parser.add_argument('--guard-log',type=Path,help='required Lunar Lake controller output')
+    args=parser.parse_args()
+    for source in args.sources: ingest(source,args.guard_log)
