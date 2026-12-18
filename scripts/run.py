@@ -32,7 +32,7 @@ def check_idle():
     if busy: raise RuntimeError('workload present: '+str(busy))
     guard()
 
-def execute(a):
+def execute(a, client=run):
     os.chdir(ROOT)
     check_idle()
     model,files=stage(a.key,download=a.download)
@@ -79,7 +79,7 @@ def execute(a):
                 time.sleep(2)
             else: raise TimeoutError('Cascadia startup timeout')
             print(stamp(),'ready',memory_mb(),'MiB free',flush=True)
-            run(a.port,dst,list(map(int,a.grid.split(','))),a.repeats,model.name,guard)
+            client(a.port,dst,list(map(int,a.grid.split(','))),a.repeats,model.name,guard)
         finally:
             if p.poll() is None:
                 p.terminate()

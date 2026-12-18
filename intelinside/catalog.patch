@@ -7,11 +7,11 @@
 +  },
 +  {
 +    id: 'qwen3-14b', name: 'Qwen3-14B', family: 'Qwen3', brand: 'Qwen', params: '14B', architecture: 'dense',
-+    sourceUrl: 'https://huggingface.co/Qwen/Qwen3-14B', logoUrl: '/logos/models/qwen.svg', brandColor: '#b699eb', quants: ['int4'],
++    sourceUrl: 'https://huggingface.co/Qwen/Qwen3-14B', logoUrl: '/logos/models/qwen.svg', brandColor: '#b699eb', quants: ['int4', 'bf16'],
 +  },
 +  {
 +    id: 'qwen3-30b-a3b-instruct-2507', name: 'Qwen3-30B-A3B-Instruct-2507', family: 'Qwen3', brand: 'Qwen', params: '30B', architecture: 'moe', activeParams: '3.3B',
-+    sourceUrl: 'https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507', logoUrl: '/logos/models/qwen.svg', brandColor: '#b699eb', quants: ['int4'],
++    sourceUrl: 'https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507', logoUrl: '/logos/models/qwen.svg', brandColor: '#b699eb', quants: ['int4', 'bf16'],
    },
    {
      id: 'qwen3-30b-a3b', name: 'Qwen3-30B-A3B', family: 'Qwen3', brand: 'Qwen', params: '30B', architecture: 'moe', activeParams: '3B',

@@ -1,0 +1,12 @@
+{
+  "h100": {
+    "platform": "Lambda",
+    "processor": "Xeon Platinum 8480+ vCPU",
+    "gpu": "H100 SXM 80GB",
+    "gpuId": "nvidia-h100-sxm-80gb",
+    "ram": "221 GiB visible to guest",
+    "os": "Ubuntu 24.04.5 LTS",
+    "driver": "580.105.08",
+    "notes": "One dedicated GPU, 81,559 MiB visible. 26 vCPUs. MIG disabled."
+  }
+}

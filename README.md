@@ -6,7 +6,7 @@ This private study asks how many independently serving Intel PCs can match one N
 - [Offline calculator](report/capacity.html) uses the measured rates for all four loads. Download the raw file and open it locally. An entered target is a planning scenario.
 - [Per-device medians](derived/summary.csv) include the observed range, coefficient of variation, time to first token and end-to-end throughput. [All cohorts](derived/cohorts.csv) include warm-ups.
 - [H100 rates](derived/reference.csv) and [capacity estimates](derived/capacity.csv) include unrounded ratios, observed sensitivity bounds, the traffic needed to sustain that capacity, and the separate fixed-demand calculation.\n- [Raw evidence](raw) includes prompts, outputs, token timestamps, engine flags and worker logs. [Workload packets](workloads) provide replayable input IDs checked against both tokenizers.
-- [Model selection and hardware](docs/RESEARCH.md), [test protocol](docs/PROTOCOL.md), [host checks](docs/HOSTS.md) and [exclusions](docs/EXCLUSIONS.md) explain scope, tradeoffs and known limits.
+- [Model selection and hardware](docs/RESEARCH.md), [test protocol](docs/PROTOCOL.md), [CUDA replay](docs/REFERENCE.md), [host checks](docs/HOSTS.md) and [exclusions](docs/EXCLUSIONS.md) explain scope, tradeoffs and known limits.
 - [Intelinside export](intelinside/README.md) documents private previews, the two missing catalog entries and the explicit publishing commands. Nothing is posted by the build.
 
 ## Reading the study

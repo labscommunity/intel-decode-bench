@@ -3,16 +3,24 @@ import argparse, hashlib, http.client, json, os, re, sys
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urlencode
-from analyze import collect, HW, ROOT, MODELS, ENGINE, require
+from analyze import collect, HW as INTEL, ROOT, MODELS, ENGINE, require
+from workloads import REFERENCE
+from score_reference import score
+NVIDIA=json.loads((ROOT/'config/reference-hardware.json').read_text())
+HW=dict(INTEL,**NVIDIA)
 
 OUT=ROOT/'intelinside'
 HOST='www.intelinside.ai'
-ALLOWED={'alpha','beta','lunar'}
+ALLOWED={'alpha','beta','lunar','h100','b200'} & set(HW)
 SCHEMA='https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json'
 
 def proposal(dev):
     require(dev in ALLOWED,'device cannot be shared')
     hw=HW[dev]
+    if dev in NVIDIA:
+        return dict(name=f"{hw['platform']} / NVIDIA {hw['gpu']} / {hw['os']}",os=hw['os'],
+                    notes=f"{hw['notes']} {hw['processor']}. {hw['ram']}. GPU driver {hw['driver']}.",
+                    components=[dict(hardwareId=hw['gpuId'],quantity=1)])
     name=f"{hw['platform']} {hw['processor']} / {hw['os'].split()[0]} / {hw['ram']}"
     return dict(name=name,os=hw['os'],notes=f"{hw['ram']}. Graphics driver {hw['driver']}.",
                 components=[dict(hardwareId=hw[k],quantity=1) for k in ['cpuId','gpuId']])
@@ -40,6 +48,22 @@ def to_file(points):
                    runtimeFlags='ContinuousBatchingPipeline on GPU, 1 GB KV cache, max_num_seqs 16, max_num_batched_tokens 1024, prefix caching off, greedy, text only',
                    decodeMethod='engine')
         obj['notes']+=' Timed per scheduler step with the OpenVINO GenAI API. No HTTP transport.'
+        if key in ('gemma12','qwen27'):
+            obj['runtimeFlags']=obj['runtimeFlags'].replace('1 GB KV cache','on-demand cache')
+    if key=='gemma12':
+        obj['notes']+=' Gemma one-turn template with thinking disabled.'
+    if device in NVIDIA:
+        src=REFERENCE[key]
+        primary=max((f for f in src['files'] if f.endswith('.safetensors')),key=lambda f:src['files'][f]['bytes'])
+        require(HW[device]['gpu']==p['gpu'] and HW[device]['driver']==p['driver'],'GPU rig identity')
+        obj.update(runtime='vllm',runtimeVersion=p['version'],revision='v'+p['version'],decodeMethod='engine',
+                   quant='mxfp4' if key=='oss20' else 'bf16',modelRepo=src['repo'],
+                   modelFile=primary,modelSha256=src['files'][primary]['sha256'],
+                   runtimeFlags=f"CUDA {p['cuda']}, TP=1, max_model_len 1024, max_num_seqs 16, max_num_batched_tokens 1024, gpu_memory_utilization 0.94, no prefix caching, greedy",
+                   notes=obj['notes'].replace('One '+HW[device]['processor']+' system','One NVIDIA '+p['gpu']+' GPU').replace(
+                    'OpenVINO IR revision','Source checkpoint revision').replace(m['revision'],src['revision']).replace(
+                    'the primary weights.', 'one verified weight shard.')+
+                    ' Every input ID was replayed. Per-token timings use local engine steps. Weights use '+p['weights']+'.')
     for q in sorted(points,key=lambda x:x['concurrency']):
         v=dict(inputTokens=q['input_tokens'],concurrency=q['concurrency'],decodeTps=q['decode_tps'],
                decodeTpsMin=q['min_tps'],decodeTpsMax=q['max_tps'],ttftMs=q['median_ttft_ms'])
@@ -99,11 +123,11 @@ def verify_rig(rig,device):
 
 def catalog_gaps(catalog,dev,curve):
     hw=HW[dev]
-    wanted={'hardware':[hw['cpuId'],hw['gpuId']],'models':[curve['model']],
+    wanted={'hardware':[part['hardwareId'] for part in proposal(dev)['components']],'models':[curve['model']],
             'quants':[curve['quant']],'runtimes':[curve['runtime']]}
     missing=[entry for category,ids in wanted.items() for entry in ids
              if entry not in {x['id'] for x in catalog[category]}]
-    cpu=next((x for x in catalog['hardware'] if x['id']==hw['cpuId']),None)
+    cpu=next((x for x in catalog['hardware'] if x['id']==hw.get('cpuId')),None)
     if cpu and hw['gpuId'] not in cpu.get('integrated',[]): missing.append('CPU/GPU association')
     return missing
 
@@ -137,7 +161,8 @@ def main():
     require(not (a.catalog and (a.check or a.publish)),'catalog preview must be a separate step')
     require(not ((a.run or a.rig) and not (a.check or a.publish)),'use --run and --rig with --check or --publish')
     points,_=collect()
-    curves=export(points)
+    refs,_,_=score(points)
+    curves=export(points+refs)
     print(f'Prepared {len(curves)} curves in intelinside/results/t8')
     if a.register:
         require(not (a.run or a.rig or a.check or a.publish or a.catalog),'rig creation must be a separate step')

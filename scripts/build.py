@@ -16,6 +16,7 @@ import dashboard
 import intelinside
 import report
 from score_reference import score
+from pair import scores as paired_scores
 
 
 def check_formats(curves, fileschema, openapi):
@@ -81,7 +82,8 @@ def main():
     points,cohorts=analyze.collect()
     analyze.save(points,cohorts)
     refs,ref_cohorts,pairs=score(points)
-    curves=intelinside.export(points)
+    paired=paired_scores(points)
+    curves=intelinside.export(points+refs)
     dashboard.build(points,refs)
     report.build(points,refs,pairs)
     check_files(points,curves,refs)

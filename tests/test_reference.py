@@ -1,0 +1,73 @@
+"""Reference-side validation. All fixtures come from the committed evidence."""
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'scripts'))
+import reference
+import score_reference
+from analyze import check_run
+import intelinside
+
+
+class Reference(unittest.TestCase):
+    def setUp(self):
+        t=tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.path=Path(t.name)/'h100-qwen14'
+        shutil.copytree(ROOT/'raw/reference'/self.path.name,self.path)
+
+    def test_deployment(self):
+        ref,cohorts=score_reference.validate(self.path)
+        self.assertEqual([x['concurrency'] for x in ref],[1,2,4,8])
+        self.assertEqual([round(x['decode_tps'],2) for x in ref],[89.21,178.81,350.59,689.97])
+        pcs,_=check_run(ROOT/'raw/alpha-qwen14')
+        pairs=score_reference.matched(pcs,ref,cohorts)
+        self.assertEqual(len(pairs),4)
+        self.assertEqual(pairs[-1]['replicas'],13)
+        self.assertEqual(pairs[-1]['total_requests'],104)
+        self.assertIsNone(pairs[-1]['fixed_demand_pcs'])
+        self.assertEqual(pairs[-1]['reference_format'],'BF16')
+        self.assertEqual(pairs[-1]['pc_format'],'OpenVINO INT4')
+        curve=intelinside.to_file(ref)
+        self.assertEqual((curve['component'],curve['quant'],curve['runtime']),
+                         ('nvidia-h100-sxm-80gb','bf16','vllm'))
+        self.assertNotIn('OpenVINO IR',curve['notes'])
+
+    def test_reject_different_token_id(self):
+        trace=self.path/'trace.jsonl'
+        data=trace.read_text().splitlines()
+        item=json.loads(data[5])
+        item['streams'][0]['prompt_token_ids'][100]+=1
+        data[5]=json.dumps(item)
+        trace.write_text('\n'.join(data)+'\n')
+        with self.assertRaisesRegex(ValueError,'token replay'): score_reference.validate(self.path)
+
+    def test_reject_hardware_or_checkpoint_changes(self):
+        f=self.path/'run.json'
+        setup=json.loads(f.read_text())
+        for k,v in dict(mig='Enabled',gpu_count=8,name='H100 PCIe',weights='int8',
+                        temperature=1,revision='not the same revision',baseline_busy_pct=80).items():
+            f.write_text(json.dumps(dict(setup,**{k:v})))
+            with self.subTest(k=k),self.assertRaises(ValueError):
+                score_reference.validate(self.path)
+
+    def test_capacity_never_mixes_models(self):
+        ref,cohorts=score_reference.validate(self.path)
+        pcs,_=check_run(ROOT/'raw/beta-qwen30')
+        self.assertFalse(score_reference.matched(pcs,ref,cohorts))
+
+    def test_no_existing_clients(self):
+        gpu=['NVIDIA H100 80GB HBM3, 81559, 580.105.08, Disabled, 0, 0']
+        with patch.object(reference,'smi',side_effect=[gpu,['13']]), self.assertRaisesRegex(RuntimeError,'in use'):
+            reference.device_check('h100')
+        with patch.object(reference,'smi',side_effect=[gpu*2]), self.assertRaisesRegex(RuntimeError,'one visible'):
+            reference.device_check('h100')
+
+
+if __name__=='__main__':
+    unittest.main()

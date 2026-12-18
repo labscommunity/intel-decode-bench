@@ -1,7 +1,5 @@
 """Validate CUDA measurements and compare only matched rows to the Intel PC corpus."""
 import json
-import re
-from pathlib import Path
 
 from analyze import require, summarize, csv_write, collect, GRID, ROOT
 from compare import compare, fixed_demand
@@ -39,7 +37,8 @@ def validate(path):
         require(resolved[k]==SETTINGS[k],k)
     require(resolved['world_size']==1 and not resolved['max_prefix'],'multi-rank or prefix reuse')
     require('bfloat16' in resolved['dtype'],'unexpected activation dtype')
-    if key!='oss20': require(resolved['quantization'] is None,'unexpected quantization')
+    if key=='oss20': require('mxfp4' in str(resolved['quantization']).lower(),'missing MXFP4 expert weights')
+    else: require(resolved['quantization'] is None,'unexpected quantization')
     text=(path/'worker.log').read_text()
     require('engine ready' in text and 'complete '+path.name in text,'incomplete reference')
     rows,cohorts=summarize(path,info,'vllm',meta['repo'])

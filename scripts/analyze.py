@@ -18,14 +18,15 @@ def require(test,what):
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
-def validate_cohort(row,model):
+def validate_cohort(row,model,grid=GRID,warm=32,assignment=None):
     c=row['c']
     rep=row['rep']
-    n=32 if rep==-1 else OUTPUT
-    require(c in GRID and -1<=rep<REPEATS and row['cap']==n,'unexpected cohort')
+    n=warm if rep==-1 else OUTPUT
+    require(c in grid and -1<=rep<REPEATS and row['cap']==n,'unexpected cohort')
     require(not row.get('error') and row['model']==model,'error or unexpected server')
     streams=row['streams']
-    require(type(c) is int and type(rep) is int and len(streams)==c and [s['i'] for s in streams]==[(j+max(0,rep))%max(GRID) for j in range(c)],'request assignment')
+    if assignment is None: assignment=[(j+max(0,rep))%max(grid) for j in range(c)]
+    require(type(c) is int and type(rep) is int and len(streams)==c and [s['i'] for s in streams]==assignment,'request assignment')
     for s in streams:
         times=s['token_us']
         u=s['usage']

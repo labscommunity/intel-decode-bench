@@ -13,7 +13,9 @@ python3 scripts/intelinside.py --catalog
 
 The second command regenerates one result file per verified rig and model under `intelinside/results/t8`. Its only network action is to read the public catalog. Each curve has a single-stream observation and aggregate points for 2, 4 and 8 streams. The public metadata includes system details, the model weight digest, prompts and output **lengths**, run date, runtime flags, median rates, fastest and slowest repeats, and median TTFT. The source texts, outputs, network addresses and local file paths stay private.
 
-The live catalog at the start of the study lacked Qwen3 14B and Qwen3 30B-A3B Instruct 2507. The latter is a separate checkpoint from the existing base board. The accompanying `catalog.patch` adds both IDs. Apply it to a clean copy of [labscommunity/intelinside](https://github.com/labscommunity/intelinside) with `git apply /path/to/intel-decode-bench/intelinside/catalog.patch` and run `npm --prefix frontend run catalog:validate`. Have the catalog change reviewed, merged and deployed before posting those points. The other boards are independent.
+NVIDIA reference captures are exported on separate GPU rigs, with vLLM, the source model revision and the actual BF16 or MXFP4 format. A GPU-only rig describes the one visible accelerator. The host CPU and available RAM are recorded in its notes. An Intel rig includes its host CPU and integrated GPU. Paired runs and projected counts are not represented as individual device results.
+
+The live catalog at the start of the study lacked Qwen3 14B and Qwen3 30B-A3B Instruct 2507. The latter is a separate checkpoint from the existing base board. The accompanying `catalog.patch` adds both IDs with INT4 and BF16. Apply it to a clean copy of [labscommunity/intelinside](https://github.com/labscommunity/intelinside) with `git apply /path/to/intel-decode-bench/intelinside/catalog.patch` and run `npm --prefix frontend run catalog:validate`. Have the catalog change reviewed, merged and deployed before posting those points. The other boards are independent.
 
 ## API
 
