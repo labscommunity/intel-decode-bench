@@ -1,0 +1,4 @@
+2026-12-18T20:24:01.793026Z  INFO cascadia_cli: cascadia worker starting engine=OvGenai rank=0 total=1 device=GPU model=$ROOT\models\Qwen3.6-35B-A3B-int4-ov
+2026-12-18T20:24:01.793435Z  INFO cascadia_runner: runner connect upstream=None downstream=None
+2026-12-18T20:24:01.793463Z  INFO cascadia_runner: runner load
+Error: invalid configuration: --cb is not supported on VLM-layout exports; ContinuousBatchingPipeline needs a plain LM export

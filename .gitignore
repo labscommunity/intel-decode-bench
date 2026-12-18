@@ -14,3 +14,7 @@ cascadia.zip
 cascadia.tgz
 py/
 *.part
+ov/
+winov/
+watch/
+*.zip

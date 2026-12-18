@@ -1,0 +1,4 @@
+Loaded Qwen3.6-35B-A3B-int4-ov
+padded 512
+{'prompt_tokens': 512, 'completion_tokens': 8, 'total_tokens': 520}  The team can install a simple bench near [6311521, 7302289, 8020968, 8739315, 9459287, 10186516, 10911045, 11609767]
+{'prompt_tokens': 512, 'completion_tokens': 8, 'total_tokens': 520}  Place removable bollards at the school entrance [6311521, 7302289, 8020968, 8739315, 9459287, 10186516, 10911045, 11609767]

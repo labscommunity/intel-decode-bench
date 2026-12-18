@@ -1,0 +1,15 @@
+{
+  "name": "Panther Lake Core Ultra X7 358H Alpha / Ubuntu",
+  "os": "Ubuntu 26.04.1 LTS",
+  "notes": "32 GB. Graphics driver Intel OpenCL 26.05.37020.3.",
+  "components": [
+    {
+      "hardwareId": "intel-core-ultra-x7-358h",
+      "quantity": 1
+    },
+    {
+      "hardwareId": "intel-arc-b390",
+      "quantity": 1
+    }
+  ]
+}

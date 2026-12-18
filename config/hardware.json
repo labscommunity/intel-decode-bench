@@ -22,5 +22,17 @@
     "os": "Windows 11 Pro for Workstations",
     "driver": "32.0.101.9033",
     "notes": "NUC BOX-358H. OS build 26300.10251. GPU PCI device 0xb08f. Two 16 GiB modules configured for 4800 MT/s. No changes to power or GPU memory settings."
+  },
+  "lunar": {
+    "label": "Lunar Lake",
+    "platform": "Lunar Lake",
+    "processor": "Core Ultra 7 258V",
+    "gpu": "Arc 140V",
+    "gpuId": "intel-arc-140v",
+    "cpuId": "intel-core-ultra-7-258v",
+    "ram": "32 GB LPDDR5X-8533",
+    "os": "Windows 11 Pro",
+    "driver": "32.0.101.8626",
+    "notes": "One Intel Tiber AI Cloud unit, OS build 26200. Existing NPU model server left running. Continuous idle guard monitored service activity and interactive logins."
   }
 }

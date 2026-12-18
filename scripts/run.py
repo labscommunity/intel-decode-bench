@@ -18,6 +18,8 @@ def guard():
     if (ROOT/'PAUSE').exists(): raise RuntimeError('PAUSE flag')
     if memory_mb()<1800: raise RuntimeError('available system memory below 1800 MiB')
 
+_watch=None
+
 def check_idle():
     if WIN:
         data=subprocess.check_output(['tasklist.exe','/fo','csv','/nh'],text=True,errors='replace')
@@ -25,6 +27,8 @@ def check_idle():
     else:
         procs=set(subprocess.check_output(['ps','-e','-o','comm='],text=True).splitlines())
     busy=procs & {'cascadia','ovms','llama-server','ollama','vllm','runner.worker','rustc','cascadia-node','cascadia-node-acrow'}
+    if _watch is not None and _watch.thread.is_alive():
+        busy-={'cascadia-node','ovms'}
     if busy: raise RuntimeError('workload present: '+str(busy))
     guard()
 
@@ -91,4 +95,10 @@ if __name__=='__main__':
     pa.add_argument('--repeats',type=int,default=5)
     pa.add_argument('--port',type=int,default=18835)
     pa.add_argument('--suffix',default='')
-    execute(pa.parse_args())
+    args=pa.parse_args()
+    if args.device=='lunar':
+        from idle import IdleOnly
+        _watch=IdleOnly().start()
+    try: execute(args)
+    finally:
+        if _watch is not None: _watch.finish()

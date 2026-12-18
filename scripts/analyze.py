@@ -44,14 +44,23 @@ def check_run(path):
     dev=info['device']
     require(dev in HW,'unknown hardware')
     require(info['revision']==model['revision'] and info['files']=={k:s.get('sha256',s.get('git')) for k,s in model['files'].items()},'IR identity')
-    require(info['engine']=='cascadia '+ENGINE['tag'][1:],'engine version')
-    require(info['archive_sha256']==ENGINE['releases']['linux' if 'Ubuntu' in HW[dev]['os'] else 'windows']['sha256'],'archive')
-    flags=info['flags']
-    for name,value in {'--engine':'ov-genai','--device':'GPU','--cb-max-num-seqs':'16','--cb-max-batched-tokens':'1024','--cb-prefix-caching':'false','--cb-cache-size':'1','--total':'1','--rank':'0'}.items():
-        require(flags.count(name)==1 and flags[flags.index(name)+1]==value,name)
-    require('--cb' in flags and '--prompt-lookup' not in flags and '--draft-model' not in flags,'engine flags')
-    log=(path/'worker.log').read_text(errors='replace')
-    require('ContinuousBatchingPipeline on GPU' in log and 'continuous-batching warmup ok' in log,'no GPU start record')
+    if info['engine']=='OpenVINO GenAI':
+        runtime='openvino-genai'
+        require(info['device_type']=='GPU' and info['version'].startswith('2026.4.1.0-') and info['core'].startswith('2026.4.1-'),'native runtime version')
+        require(info['settings']==dict(cache_size=1,max_num_batched_tokens=1024,max_num_seqs=16,enable_prefix_caching=False,
+                                    do_sample=False,apply_chat_template=False),'native settings')
+        log=(path/'worker.log').read_text(errors='replace')
+        require('ContinuousBatchingPipeline on GPU' in log and 'complete '+path.name in log,'native run incomplete')
+    else:
+        runtime='cascadia'
+        require(info['engine']=='cascadia '+ENGINE['tag'][1:],'engine version')
+        require(info['archive_sha256']==ENGINE['releases']['linux' if 'Ubuntu' in HW[dev]['os'] else 'windows']['sha256'],'archive')
+        flags=info['flags']
+        for name,value in {'--engine':'ov-genai','--device':'GPU','--cb-max-num-seqs':'16','--cb-max-batched-tokens':'1024','--cb-prefix-caching':'false','--cb-cache-size':'1','--total':'1','--rank':'0'}.items():
+            require(flags.count(name)==1 and flags[flags.index(name)+1]==value,name)
+        require('--cb' in flags and '--prompt-lookup' not in flags and '--draft-model' not in flags,'engine flags')
+        log=(path/'worker.log').read_text(errors='replace')
+        require('ContinuousBatchingPipeline on GPU' in log and 'continuous-batching warmup ok' in log,'no GPU start record')
     prompts=json.loads((path/'prompts.json').read_text())
     require(len(set(prompts))==len(prompts)==max(GRID),'prompts')
     for j,prompt in enumerate(prompts):
@@ -61,9 +70,12 @@ def check_run(path):
     require([(r['rep'],r['c']) for r in rows]==expected,'incomplete or duplicate cohort')
     series=defaultdict(list)
     cohorts=[]
-    base=dict(device=dev,key=key,model=model['name'],source=model['source'],revision=model['revision'],prompt_sha256=digest(json.dumps(prompts,ensure_ascii=False).encode()),run=path.name)
+    base=dict(device=dev,key=key,runtime=runtime,model=model['name'],source=model['source'],revision=model['revision'],prompt_sha256=digest(json.dumps(prompts,ensure_ascii=False).encode()),run=path.name)
     for row in rows:
         m=validate_cohort(row,model['repo'].split('/')[1])
+        if runtime=='openvino-genai':
+            for st in row['streams']:
+                require(len(st['token_ids'])==row['cap'] and all(isinstance(i,int) and i>=0 for i in st['token_ids']),'native IDs')
         cohorts.append(dict(**base,utc=row['utc'],concurrency=row['c'],repeat=row['rep'],warmup=row['rep']==-1,
                      decode_tps=m['decode_tps'],wall_tps=m['wall_tps'],ttft_median_ms=stats.median(m['ttft_ms']),
                      shared_tokens=sum(m['counts']),shared_seconds=(m['end_us']-m['start_us'])/1e6))

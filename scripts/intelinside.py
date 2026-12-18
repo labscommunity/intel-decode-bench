@@ -35,6 +35,11 @@ def to_file(points):
              "All concurrent rates are totals across active requests. TTFT is the median across requests. "
              f"OpenVINO IR revision {m['revision']}. The file digest identifies the primary weights.",
          'points':[]}
+    if p['runtime']=='openvino-genai':
+        obj.update(runtime='openvino-genai',runtimeVersion='2026.4.1.0',revision='2026.4.1.0-3408-ab01d1771e4',
+                   runtimeFlags='ContinuousBatchingPipeline on GPU, 1 GB KV cache, max_num_seqs 16, max_num_batched_tokens 1024, prefix caching off, greedy, text only',
+                   decodeMethod='engine')
+        obj['notes']+=' Timed per scheduler step with the OpenVINO GenAI API. No HTTP transport.'
     for q in sorted(points,key=lambda x:x['concurrency']):
         v=dict(inputTokens=q['input_tokens'],concurrency=q['concurrency'],decodeTps=q['decode_tps'],
                decodeTpsMin=q['min_tps'],decodeTpsMax=q['max_tps'],ttftMs=q['median_ttft_ms'])
