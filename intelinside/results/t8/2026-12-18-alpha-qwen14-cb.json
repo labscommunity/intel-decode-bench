@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
-  "rig": "Panther Lake Core Ultra X7 358H Alpha / Ubuntu",
+  "rig": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB",
   "component": "intel-arc-b390",
   "componentQuantity": 1,
   "model": "qwen3-14b",

@@ -45,6 +45,8 @@ def execute(a):
     release=ENGINE['releases']['windows' if WIN else 'linux']
     archive=ROOT/('cascadia.zip' if WIN else 'cascadia.tgz')
     verify(archive,release)
+    exe_hash=hashlib.sha256(exe.read_bytes()).hexdigest()
+    if exe_hash!=release['exe_sha256']: raise ValueError('unexpected worker executable')
     ver=subprocess.check_output([str(exe),'--version'],text=True,env=env).strip()
     if ver!='cascadia '+ENGINE['tag'][1:]: raise ValueError(ver)
     flags=['worker','--rank','0','--total','1','--model',str(model),'--engine','ov-genai','--device','GPU',
@@ -58,7 +60,7 @@ def execute(a):
     if sum(v['bytes'] for k,v in cfg['files'].items() if k.endswith('.bin'))/2**20+1800+1024*a.cache>mem:
         raise RuntimeError(f'not enough free memory ({mem} MiB)')
     info=dict(utc=stamp(),device=a.device,os=platform.platform(),model_key=a.key,revision=cfg['revision'],
-         files=files,engine=ver,archive_sha256=release['sha256'],exe_sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),
+         files=files,engine=ver,archive_sha256=release['sha256'],exe_sha256=exe_hash,
          flags=[s.replace(str(ROOT),'$ROOT').replace(str(model),'$MODEL') for s in flags],
          memory_before_mib=mem)
     (dst/'run.json').write_text(json.dumps(info,indent=2)+'\n')

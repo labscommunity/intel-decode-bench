@@ -2,6 +2,7 @@
 import csv, hashlib, json, math, re, statistics as stats
 from datetime import datetime
 from guard_log import check as check_guard
+from workloads import read as workload
 from collections import defaultdict
 from pathlib import Path
 from measure import metrics, text, PREFILL, OUTPUT
@@ -53,7 +54,7 @@ def check_run(path):
     require(info['revision']==model['revision'] and info['files']=={k:s.get('sha256',s.get('git')) for k,s in model['files'].items()},'IR identity')
     if info['engine']=='OpenVINO GenAI':
         runtime='openvino-genai'
-        require(info['device_type']=='GPU' and info['version'].startswith('2026.4.1.0-') and info['core'].startswith('2026.4.1-'),'native runtime version')
+        require(info['device_type']=='GPU' and info['version']=='2026.4.1.0-3408-ab01d1771e4' and info['core'].startswith('2026.4.1-'),'native runtime version')
         require(info['settings']==dict(cache_size=1,max_num_batched_tokens=1024,max_num_seqs=16,enable_prefix_caching=False,
                                     do_sample=False,apply_chat_template=False),'native settings')
         log=(path/'worker.log').read_text(errors='replace')
@@ -75,6 +76,8 @@ def check_run(path):
     require(len(set(prompts))==len(prompts)==max(GRID),'prompts')
     for j,prompt in enumerate(prompts):
         require(any(text(j,n)==prompt for n in range(361)),'unexpected prompt')
+    packet=workload(key)
+    require(prompts==packet['prompts'],'prompt replay mismatch')
     rows=[json.loads(l) for l in (path/'trace.jsonl').read_text().splitlines()]
     expected=[(r,c) for r in range(-1,REPEATS) for c in (GRID if r==-1 or r%2==0 else GRID[::-1])]
     require([(r['rep'],r['c']) for r in rows]==expected,'incomplete or duplicate cohort')
@@ -83,7 +86,7 @@ def check_run(path):
     if dev=='lunar': require(stamps[-1]<=window[2],'cohort outside idle window')
     series=defaultdict(list)
     cohorts=[]
-    base=dict(device=dev,key=key,runtime=runtime,model=model['name'],source=model['source'],revision=model['revision'],prompt_sha256=digest(json.dumps(prompts,ensure_ascii=False).encode()),run=path.name)
+    base=dict(device=dev,key=key,runtime=runtime,model=model['name'],source=model['source'],revision=model['revision'],prompt_sha256=packet['prompt_sha256'],input_ids_sha256=packet['input_ids_sha256'],run=path.name)
     for row in rows:
         m=validate_cohort(row,model['repo'].split('/')[1])
         if runtime=='openvino-genai':
@@ -125,12 +128,11 @@ def collect():
     require(points,'no complete runs')
     return points,cohorts
 
-def main():
-    points,cohorts=collect()
+def save(points,cohorts):
     directory=ROOT/'derived'
     directory.mkdir(exist_ok=True)
     csv_write(directory/'cohorts.csv',cohorts)
     csv_write(directory/'summary.csv',points)
     (directory/'summary.json').write_text(json.dumps(points,indent=2)+'\n')
     print(sum(x['requests'] for x in points),'timed requests,',sum(x['generated_tokens'] for x in points),'generated tokens')
-if __name__=='__main__': main()
+if __name__=='__main__': save(*collect())

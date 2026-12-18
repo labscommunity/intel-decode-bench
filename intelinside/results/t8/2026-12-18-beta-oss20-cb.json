@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
-  "rig": "Panther Lake Core Ultra X7 358H Beta / Windows",
+  "rig": "Panther Lake Core Ultra X7 358H / Windows / 32 GB DDR5-4800",
   "component": "intel-arc-b390",
   "componentQuantity": 1,
   "model": "gpt-oss-20b",

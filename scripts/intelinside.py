@@ -7,13 +7,13 @@ from analyze import collect, HW, ROOT, MODELS, ENGINE, require
 
 OUT=ROOT/'intelinside'
 HOST='www.intelinside.ai'
-ALLOWED={'alpha','beta','charlie','lunar'}
+ALLOWED={'alpha','beta','lunar'}
 SCHEMA='https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json'
 
 def proposal(dev):
     require(dev in ALLOWED,'device cannot be shared')
     hw=HW[dev]
-    name=f"{hw['platform']} {hw['processor']} {hw['label']} / {hw['os'].split()[0]}"
+    name=f"{hw['platform']} {hw['processor']} / {hw['os'].split()[0]} / {hw['ram']}"
     return dict(name=name,os=hw['os'],notes=f"{hw['ram']}. Graphics driver {hw['driver']}.",
                 components=[dict(hardwareId=hw[k],quantity=1) for k in ['cpuId','gpuId']])
 
@@ -73,7 +73,7 @@ def api(path,body=None,public=False):
         conn.request('GET' if body is None else 'POST','/api/v1'+path,
                      body=None if body is None else json.dumps(body,sort_keys=True,separators=(',',':')).encode(),headers=headers)
         r=conn.getresponse()
-        if r.status!=(200 if body is None else 201):
+        if r.status not in ((200,) if body is None else (200,201)):
             raise RuntimeError(f'HTTP {r.status} from {path}. Check account, scopes, rig and catalog before retrying.')
         return json.loads(r.read())
     finally: conn.close()
@@ -94,6 +94,19 @@ def verify_rig(rig,device):
     parts={x['hardwareId']:x['quantity'] for x in rig['components']}
     require(all(parts.get(x['hardwareId'])==1 for x in desired['components']),'wrong CPU/GPU or more than one device')
     require(desired['os'].split()[0].lower() in rig['os'].lower(),'OS mismatch')
+    require(rig['name']==desired['name'] or HW[device]['ram'].lower() in
+            (str(rig.get('notes',''))+' '+rig['name']).lower(),'verify the recorded memory configuration')
+
+def catalog_gaps(catalog,dev,curve):
+    hw=HW[dev]
+    wanted={'hardware':[hw['cpuId'],hw['gpuId']],'models':[curve['model']],
+            'quants':[curve['quant']],'runtimes':[curve['runtime']]}
+    missing=[entry for category,ids in wanted.items() for entry in ids
+             if entry not in {x['id'] for x in catalog[category]}]
+    cpu=next((x for x in catalog['hardware'] if x['id']==hw['cpuId']),None)
+    if cpu and hw['gpuId'] not in cpu.get('integrated',[]): missing.append('CPU/GPU association')
+    return missing
+
 
 def write_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -121,11 +134,13 @@ def main():
     parser.add_argument('--publish',action='store_true',help='publish this one curve to the public site')
     parser.add_argument('--register',choices=sorted(ALLOWED),help='explicitly register a missing rig on the public site')
     a=parser.parse_args()
+    require(not (a.catalog and (a.check or a.publish)),'catalog preview must be a separate step')
+    require(not ((a.run or a.rig) and not (a.check or a.publish)),'use --run and --rig with --check or --publish')
     points,_=collect()
     curves=export(points)
     print(f'Prepared {len(curves)} curves in intelinside/results/t8')
     if a.register:
-        require(not (a.run or a.rig or a.check or a.publish),'rig creation must be a separate step')
+        require(not (a.run or a.rig or a.check or a.publish or a.catalog),'rig creation must be a separate step')
         require(any(d==a.register for d,c in curves.values()),'no measurements on that rig')
         rig=proposal(a.register)
         require(not any(x['name']==rig['name'] for x in owned()),'rig already registered')
@@ -133,14 +148,14 @@ def main():
         return
     if a.catalog or a.publish or a.check:
         cat=api('/catalog',public=True)
-        models={x['id'] for x in cat['models']}
-        for run,(_,curve) in curves.items():
-            print(run,'ready' if curve['model'] in models else 'catalog change needed',curve['model'])
+        for run,(dev,curve) in curves.items():
+            gaps=catalog_gaps(cat,dev,curve)
+            print(run,'catalog OK' if not gaps else 'catalog change needed for '+', '.join(gaps))
     if a.publish or a.check:
         require(not (a.publish and a.check),'choose check or publish')
         require(a.run in curves and a.rig,'select a single run and registered rig')
         device,curve=curves[a.run]
-        require(curve['model'] in models,'missing catalog model, see catalog.patch')
+        require(not catalog_gaps(cat,device,curve),'missing catalog item, see catalog.patch')
         matched=[r for r in owned() if str(r['id'])==a.rig]
         require(len(matched)==1,'rig not found among owned rigs')
         rig=api('/rigs/'+a.rig)

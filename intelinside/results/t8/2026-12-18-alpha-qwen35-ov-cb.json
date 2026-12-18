@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
+  "rig": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB",
+  "component": "intel-arc-b390",
+  "componentQuantity": 1,
+  "model": "qwen3-6-35b-a3b",
+  "quant": "int4",
+  "runtime": "openvino-genai",
+  "runtimeVersion": "2026.4.1.0",
+  "runtimeFlags": "ContinuousBatchingPipeline on GPU, 1 GB KV cache, max_num_seqs 16, max_num_batched_tokens 1024, prefix caching off, greedy, text only",
+  "revision": "2026.4.1.0-3408-ab01d1771e4",
+  "outputTokens": 256,
+  "decodeMethod": "engine",
+  "repeats": 5,
+  "promptCache": false,
+  "speculative": "none",
+  "runDate": "2026-12-18",
+  "modelRepo": "OpenVINO/Qwen3.6-35B-A3B-int4-ov",
+  "modelFile": "openvino_language_model.bin",
+  "modelSha256": "e6c2a0540a60e73709699d5ff7de61b9587b6f51ff71bee1164389fd7dbaabb8",
+  "notes": "One Core Ultra X7 358H system, 32 GB, Ubuntu 26.04.1 LTS, GPU driver Intel OpenCL 26.05.37020.3. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision 0403b0e96d49e6a32494dd766c601493e9e0ef87. The file digest identifies the primary weights. Timed per scheduler step with the OpenVINO GenAI API. No HTTP transport.",
+  "points": [
+    {
+      "inputTokens": 512,
+      "concurrency": 1,
+      "decodeTps": 30.776461148700637,
+      "decodeTpsMin": 30.69581637690418,
+      "decodeTpsMax": 30.808047980333107,
+      "ttftMs": 530.539
+    },
+    {
+      "inputTokens": 512,
+      "concurrency": 2,
+      "decodeTps": 49.33445880388895,
+      "decodeTpsMin": 49.168934141876285,
+      "decodeTpsMax": 49.44762638304284,
+      "ttftMs": 729.506,
+      "decodeScope": "total"
+    },
+    {
+      "inputTokens": 512,
+      "concurrency": 4,
+      "decodeTps": 75.42943535328442,
+      "decodeTpsMin": 75.36933768300804,
+      "decodeTpsMax": 76.00023671219972,
+      "ttftMs": 1094.2565,
+      "decodeScope": "total"
+    },
+    {
+      "inputTokens": 512,
+      "concurrency": 8,
+      "decodeTps": 110.68352312048161,
+      "decodeTpsMin": 110.0260106310989,
+      "decodeTpsMax": 111.16666984074821,
+      "ttftMs": 2168.093,
+      "decodeScope": "total"
+    }
+  ]
+}

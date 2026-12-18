@@ -1,0 +1,15 @@
+{
+  "name": "Lunar Lake Core Ultra 7 258V / Windows / 32 GB LPDDR5X-8533",
+  "os": "Windows 11 Pro",
+  "notes": "32 GB LPDDR5X-8533. Graphics driver 32.0.101.8626.",
+  "components": [
+    {
+      "hardwareId": "intel-core-ultra-7-258v",
+      "quantity": 1
+    },
+    {
+      "hardwareId": "intel-arc-140v",
+      "quantity": 1
+    }
+  ]
+}

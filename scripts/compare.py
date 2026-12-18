@@ -51,7 +51,7 @@ def fixed_demand(points, requests, target):
 
 
 def compare(pc, reference):
-    for k in ('source','prompt_sha256','input_tokens','output_tokens','concurrency'):
+    for k in ('source','prompt_sha256','input_ids_sha256','input_tokens','output_tokens','concurrency'):
         require(pc[k] == reference[k], f'unmatched {k}')
     require(reference.get('gpu_count') == 1 and reference.get('gpu'), 'need a single identified GPU')
     require(reference.get('method') == 'shared_decode', 'incompatible timing')

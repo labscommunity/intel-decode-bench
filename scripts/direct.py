@@ -80,6 +80,9 @@ def main(a):
     check_idle()
     folder,files=stage(a.key,a.download)
     cfg=MODELS[a.key]
+    check_idle()
+    if sum(v['bytes'] for k,v in cfg['files'].items() if k.endswith('.bin'))/2**20+2824>memory_mb():
+        raise RuntimeError('insufficient available memory for model, cache and headroom')
     dst=ROOT/'raw'/(a.device+'-'+a.key+'-ov'+a.suffix)
     dst.mkdir(parents=True,exist_ok=False)
     gpu=ov.Core().get_property('GPU','FULL_DEVICE_NAME')
@@ -118,7 +121,7 @@ def main(a):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('device',choices=['alpha','beta','charlie','lunar'])
+    p.add_argument('device',choices=['alpha','beta'])
     p.add_argument('key',choices=MODELS)
     p.add_argument('--suffix',default='')
     p.add_argument('--download',action='store_true')
