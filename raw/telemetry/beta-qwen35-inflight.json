@@ -1,0 +1,44 @@
+{
+  "device": "beta",
+  "key": "qwen35",
+  "track": "OpenVINO GenAI",
+  "scope": "Four samples three seconds apart during the fourth eight-request cohort. Windows GPU Process Memory and the busiest single GPU Engine counter are filtered to the benchmark process. Available memory, pages input and total disk read rate are system counters. These values describe a short interval only.",
+  "samples": [
+    {
+      "utc": "2026-12-18T21:38:39.6012141Z",
+      "shared_bytes": 19240443904,
+      "committed_bytes": 20275515392,
+      "peak_gpu_engine_pct": 50.31132380425871,
+      "available_mib": 8560,
+      "pages_input_per_s": 0,
+      "disk_read_bytes_per_s": 0
+    },
+    {
+      "utc": "2026-12-18T21:38:42.8142260Z",
+      "shared_bytes": 19218378752,
+      "committed_bytes": 20275470336,
+      "peak_gpu_engine_pct": 68.75115215103934,
+      "available_mib": 8560,
+      "pages_input_per_s": 56.64299031168334,
+      "disk_read_bytes_per_s": 232009.68831665497
+    },
+    {
+      "utc": "2026-12-18T21:38:45.8242531Z",
+      "shared_bytes": 19103068160,
+      "committed_bytes": 20275503104,
+      "peak_gpu_engine_pct": 98.34375577548788,
+      "available_mib": 8561,
+      "pages_input_per_s": 2.325548250491712,
+      "disk_read_bytes_per_s": 9525.445634014053
+    },
+    {
+      "utc": "2026-12-18T21:38:48.8489457Z",
+      "shared_bytes": 19169529856,
+      "committed_bytes": 20275380224,
+      "peak_gpu_engine_pct": 67.56484278766047,
+      "available_mib": 8568,
+      "pages_input_per_s": 5.620470334843488,
+      "disk_read_bytes_per_s": 21667.243756723696
+    }
+  ]
+}

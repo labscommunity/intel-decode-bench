@@ -6,10 +6,12 @@
     "gpu": "Arc B390",
     "gpuId": "intel-arc-b390",
     "cpuId": "intel-core-ultra-x7-358h",
-    "ram": "32 GB",
+    "ram": "32 GB DDR5-4800",
     "os": "Ubuntu 26.04.1 LTS",
     "driver": "Intel OpenCL 26.05.37020.3",
-    "notes": "NUC BOX-358H. Linux kernel 7.0.0-48-generic. GPU PCI device 0xb08f. CPU energy policy balance_performance."
+    "notes": "NUC BOX-358H. Linux kernel 7.0.0-48-generic. GPU PCI device 0xb08f. CPU energy policy balance_performance. Two 16 GiB SO-DIMMs. Linux udev reported configured speed 4800 MT/s for both modules.",
+    "openvino_device_name": "Intel(R) Graphics [0xb08f] (iGPU)",
+    "pci_device": "8086:b08f"
   },
   "beta": {
     "label": "Beta",
@@ -21,7 +23,9 @@
     "ram": "32 GB DDR5-4800",
     "os": "Windows 11 Pro for Workstations",
     "driver": "32.0.101.9033",
-    "notes": "NUC BOX-358H. OS build 26300.10251. GPU PCI device 0xb08f. Two 16 GiB modules configured for 4800 MT/s. No changes to power or GPU memory settings."
+    "notes": "NUC BOX-358H. OS build 26300.10251. GPU PCI device 0xb08f. Two 16 GiB modules configured for 4800 MT/s. No changes to power or GPU memory settings.",
+    "openvino_device_name": "Intel(R) Graphics (iGPU)",
+    "pci_device": "8086:b08f"
   },
   "lunar": {
     "label": "Lunar Lake",
@@ -33,6 +37,7 @@
     "ram": "32 GB LPDDR5X-8533",
     "os": "Windows 11 Pro",
     "driver": "32.0.101.8626",
-    "notes": "One Intel Tiber AI Cloud unit, OS build 26200. Existing NPU model server left running. Continuous idle guard monitored service activity and interactive logins."
+    "notes": "One Intel Tiber AI Cloud unit, OS build 26200. Existing NPU model server left running. Continuous idle guard monitored service activity and interactive logins.",
+    "openvino_device_name": "Intel(R) Arc(TM) 140V GPU (16GB) (iGPU)"
   }
 }

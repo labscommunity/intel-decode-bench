@@ -8,6 +8,7 @@ intel,alpha-qwen35-ov,75,64,0,146,1337
 intel,beta-oss20,75,66,0,99,1240
 intel,beta-qwen14,75,10,67,0,256
 intel,beta-qwen30,75,65,0,132,1280
+intel,lunar-gemma12-ov-fixed3,75,56,0,117,1265
 intel,lunar-oss20,75,57,1,91,1235
 intel,lunar-qwen14,75,8,62,0,256
 intel,lunar-qwen30,75,59,0,132,1290

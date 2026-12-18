@@ -80,9 +80,10 @@ def check_files(points, curves, refs, pairs, load, paired, normalized, wide, wid
 
 
 def evidence():
-    files=[f for folder in ['raw','workloads','config','derived','intelinside/results','intelinside/rigs','report']
-           for f in (ROOT/folder).rglob('*') if f.is_file() and not any(x.startswith('.') for x in f.relative_to(ROOT).parts)]
+    files=[f for folder in ['raw','workloads','config','scripts','tests','docs','derived','intelinside/results','intelinside/rigs','report']
+           for f in (ROOT/folder).rglob('*') if f.is_file() and not any(x.startswith('.') or x=='__pycache__' for x in f.relative_to(ROOT).parts)]
     files+=[ROOT/'intelinside'/name for name in ('website.zip','website.json','catalog.patch')]
+    files+=[ROOT/'README.md',ROOT/'intelinside/README.md']
     lines=[hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.relative_to(ROOT).as_posix() for f in sorted(files)]
     (ROOT/'SHA256SUMS').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
 

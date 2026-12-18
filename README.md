@@ -1,14 +1,38 @@
 # Intel decode throughput
 
-This private study asks how many independently serving Intel PCs can match one NVIDIA accelerator for a specified model and load. It separates single-request speed from aggregate output across concurrent requests. Testing is in progress. The H100 SXM measurements use the original source release with identical input IDs. GPU and PC deployments use different precision and runtimes. The device counts are projections.
+We estimate that **10 Panther Lake PCs** can match the aggregate decode throughput of one H100 SXM on Qwen3 30B-A3B Instruct 2507 at eight streams per device. The GPU decoded 929.80 tokens/s. One Ubuntu test PC, Alpha, delivered 102.61. The ratio of the unrounded medians is 9.06. Rounding up gives 10 fully busy replicas serving 80 independent requests. Across the five observed repeats the estimate ranges from 9 to 10.
 
-- [One-page PDF](report/intel-decode.pdf) summarizes the one-stream and eight-stream results.
-- [Offline calculator](report/capacity.html) uses the measured rates for all four loads. Download the raw file and open it locally. An entered target is a planning scenario.
-- [Per-device medians](derived/summary.csv) include the observed range, coefficient of variation, time to first token and end-to-end throughput. [All cohorts](derived/cohorts.csv) include warm-ups.
-- [H100 rates](derived/reference.csv) and [capacity estimates](derived/capacity.csv) include unrounded ratios, observed sensitivity bounds, the traffic needed to sustain that capacity, and the separate fixed-demand calculation.
-- [Raw evidence](raw) includes prompts, outputs, token timestamps, engine flags and worker logs. [Workload packets](workloads) provide replayable input IDs checked against both tokenizers.
-- [Model selection and hardware](docs/RESEARCH.md), [test protocol](docs/PROTOCOL.md), [CUDA replay](docs/REFERENCE.md), [host checks](docs/HOSTS.md) and [exclusions](docs/EXCLUSIONS.md) explain scope, tradeoffs and known limits.
-- [Intelinside export](intelinside/README.md) documents private previews, the two missing catalog entries and the explicit publishing commands. Nothing is posted by the build.
+With **only eight requests total**, splitting them across eight Alpha PCs projects to at most 264.46 tokens/s at the tested loads. For **one answer**, the H100 generated 217.62 tokens/s and Alpha 33.06. Adding independent replicas does not shorten that answer.
+
+[One-page PDF](report/intel-decode.pdf) · [Offline calculator](report/capacity.html) · [All systems and ranges](derived/capacity.csv) · [Site upload guide](intelinside/README.md)
+
+## Results for Alpha
+
+Each table entry uses medians of five measured cohorts. The last column gives a **projected count of whole PCs** at eight streams on each device. These are independent capacity estimates. The Alpha host uses a Core Ultra X7 358H with Arc B390 graphics and 32 GB DDR5-4800.
+
+| Model | One stream on Alpha | One stream on H100 | Eight on Alpha | Eight on H100 | PCs at eight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gemma 4 12B IT | 8.62 | 95.87 | 60.16 | 724.00 | 13 |
+| Qwen3 14B | 7.15 | 89.21 | 53.69 | 689.97 | 13 |
+| gpt-oss-20b | 24.16 | 303.73 | 72.25 | 1,674.97 | 24 |
+| Qwen3.6 27B | 4.60 | 51.45 | 33.28 | 386.57 | 12 |
+| Qwen3 30B-A3B Instruct 2507 | 33.06 | 217.62 | 102.61 | 929.80 | 10 |
+| Qwen3.6 35B-A3B | 30.78 | 259.11 | 110.68 | 1,123.10 | 11 |
+
+Rates are decode tokens/s. Concurrent values are totals. The headline model was available on both Panther Lake hosts before testing. The estimates vary substantially with architecture, batch size, OS, runtime and weights. See the [one-pager](report/intel-decode.pdf) for Beta and Lunar Lake. Each device has its own result. We do not average the machines or generalize a single host to its entire generation.
+
+The PCs run compressed OpenVINO INT4 releases. Cascadia uses the local streaming API. Split exports use direct OpenVINO GenAI. The H100 runs the corresponding source releases through vLLM on CUDA with BF16 weights or, for gpt-oss-20b, MXFP4 expert weights. We checked tokenizer equivalence for all 48 primary prompts and replayed the exact token ID arrays on NVIDIA. Precision and timing boundaries can affect the comparison. No quality, cost or power equivalence is implied. A missing GPU has no measured entry. The study makes no GB300 estimate.
+
+## Evidence and tools
+
+- Download [the calculator](report/capacity.html) as a raw file and open it locally. It works offline and can also evaluate a custom target.
+- [Intel medians](derived/summary.csv), [NVIDIA medians](derived/reference.csv) and [capacity estimates](derived/capacity.csv) cover 1, 2, 4 and 8 streams. The capacity table includes unrounded ratios, observed sensitivity, simultaneous requests needed and the fixed-demand calculation.
+- [Intel cohorts](derived/cohorts.csv) and [NVIDIA cohorts](derived/reference-cohorts.csv) include warm-ups. [Raw evidence](raw) contains engine settings, original timings and outputs. [Workload packets](workloads) hold the prompts and checked input IDs.
+- [Wider GPU queues](derived/load-study.csv) show why eight streams cannot establish peak capacity. With 64 streams on the H100, Qwen3 30B reached 4,483.23 tokens/s. [Holding each PC at eight streams](derived/load-scenarios.csv) gives 44 Alpha replicas and requires 352 active requests. This is a different load from the headline comparison.
+- [Prompt controls](derived/chat-control.csv) and [output checks](derived/output-checks.csv) show what happened when Qwen3 14B continued numeric lists and how the official chat template affected throughput.
+- [Model selection](docs/RESEARCH.md), [protocol](docs/PROTOCOL.md), [CUDA replay](docs/REFERENCE.md), [host checks](docs/HOSTS.md) and [excluded attempts](docs/EXCLUSIONS.md) explain conditions and limits.
+- [Sharing results](intelinside/README.md) covers private previews, individual measurements, the two missing catalog entries and the optional website package. The build does not publish.
+
 
 ## Reading the study
 
@@ -23,10 +47,10 @@ Use Python 3.12 from the repository root. Once the rendering dependencies are in
 ~~~sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r config/report-requirements.txt
-.venv/bin/python -m unittest discover -s tests
-.venv/bin/python scripts/build.py
-shasum -a 256 -c SHA256SUMS
+.venv/bin/python scripts/verify.py
 ~~~
+
+The verifier checks the committed SHA-256 digests, rebuilds in a temporary directory and reruns the test suite without modifying the checkout. Use `.venv/bin/python scripts/build.py` to regenerate files after a new import.
 
 To check both upload formats, pass local copies of the [site file schema](https://github.com/labscommunity/intelinside/blob/main/results/schema.json) and [OpenAPI document](https://www.intelinside.ai/api/openapi.json) as `--file-schema` and `--openapi`. The command validates the actual curves and example request structures offline. The placeholder numeric rig ID stays in memory. For a read-only live catalog check use `python3 scripts/intelinside.py --catalog`.
 

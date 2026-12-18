@@ -83,9 +83,11 @@ def build(points,refs=None,pairs=None,paired=None,scenarios=None,wide_counts=Non
         tx(x,137,val,27.4,'B',col,maxw=153)
         tx(x,157,desc,9.3,'S','#d3e6f1',maxw=164)
     for x in [209,381]:rect(x,114,.6,45,'#496271')
-    tx(36,192,f"One {names[gpu]} decoded a single response {one['raw_ratio']:.2f}× as fast as Alpha. Adding PCs only helps separate requests.",9.7,'S',INK,maxw=540)
-    tx(36,220,'Measured decode rates',14.4,'B')
-    tx(576,219,'MEDIAN TOKENS / SECOND',8.4,'S',MUTED,'right')
+    tx(36,188,f"One {names[gpu]} decoded a single response {one['raw_ratio']:.2f}× as fast as Alpha. Adding PCs only helps separate requests.",9.7,'S',INK,maxw=540)
+    if eight['fixed_demand_pcs'] is None:
+        tx(36,201,f"With just eight requests in total, the best split across Alpha PCs projects to {eight['fixed_demand_tps']:.2f} tok/s. Matching the GPU takes more traffic.",9.0,'R',MUTED,maxw=540)
+    tx(36,222,'Measured decode rates',14.4,'B')
+    tx(576,221,'MEDIAN TOKENS / SECOND',8.4,'S',MUTED,'right')
     first=173
     width=(576-first)/len(devices)
     def model_label(key):
@@ -113,7 +115,7 @@ def build(points,refs=None,pairs=None,paired=None,scenarios=None,wide_counts=Non
             for n,count in enumerate([1,8]):
                 pt=groups.get((d,k,count))
                 txt=f"{pt['decode_tps']:.2f}" if pt else '—'
-                tx(x+width*(n+1)/2-4,mid,txt,9.15,'S' if n else 'R',(BLUE if n else INK) if pt else '#7f98a5','right',width/2-5)
+                tx(x+width*(n+1)/2-4,mid,txt,8.8 if len(devices)==5 else 9.15,'S' if n else 'R',(BLUE if n else INK) if pt else '#7f98a5','right',width/2-5)
         y+=h
     line(36,y,576)
     tx(36,y+13,'The eight-stream figure sums all active requests in a shared decode interval. A dash means no verified run.',8.8,'R',MUTED,maxw=540)
@@ -151,7 +153,7 @@ def build(points,refs=None,pairs=None,paired=None,scenarios=None,wide_counts=Non
     t=para(36,y+14,540,counts,9.15,11.6,INK)
     y=max(583,t+20)
     tx(36,y,'How to read the comparison',11.8,'B')
-    t=para(36,y+14,540,'Alpha and Beta are 32 GB Panther Lake PCs with Core Ultra X7 358H and Arc B390 graphics, on Ubuntu and Windows 11 respectively. The 32 GB Lunar Lake PC uses Core Ultra 7 258V and Arc 140V on Windows 11.',9.1,11.5)
+    t=para(36,y+14,540,'Alpha (Ubuntu) and Beta (Windows 11) use Core Ultra X7 358H, Arc B390 and 32 GB DDR5-4800 on Panther Lake. Lunar Lake uses Core Ultra 7 258V, Arc 140V and 32 GB LPDDR5X-8533 on Windows 11.',9.1,11.5)
     backend='vLLM '+refs[0]['version']
     t=para(36,t+15,540,'Model releases and input IDs match. Intel uses INT4 in Cascadia 0.2.7 with OpenVINO GenAI 2026.4.1 or direct OpenVINO (*). NVIDIA uses '+backend+' on CUDA with BF16 weights except gpt-oss-20b, which uses MXFP4 experts.',9.1,11.5)
     t=para(36,t+15,540,'We timed five warm, greedy runs per load with 512 input and 256 output tokens per stream. Decode spans the latest first token to the earliest last token. Cascadia uses local streaming. Direct OpenVINO and vLLM use engine steps.',9.1,11.5)
@@ -164,7 +166,7 @@ def build(points,refs=None,pairs=None,paired=None,scenarios=None,wide_counts=Non
     if wide:
         rect(36,711,540,35,TINT)
         phrase=(f"{equal['replicas']} Alpha PCs at 64 streams each" if equal else f"{wide['hypothetical_pcs']} Alpha PCs at eight streams each")
-        tx(43,724,f"Qwen3 30B at 64 streams on one {names[gpu]} reached {wide['gpu_tps']:,.2f} tok/s, a projected {phrase}.",8.8,'S',BLUE,maxw=526)
+        tx(43,724,f"At 64 streams, {names[gpu]} ran Qwen3 30B at {wide['gpu_tps']:,.2f} tok/s. That projects to {phrase}.",8.8,'S',BLUE,maxw=526)
         if dual:
             detail=f"At eight streams each, Alpha and Beta together delivered {dual['paired_tps']:.2f} tok/s, {dual['ratio']*100:.1f}% of their individual rates added together."
         else:

@@ -1,7 +1,7 @@
 {
-  "name": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB",
+  "name": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB DDR5-4800",
   "os": "Ubuntu 26.04.1 LTS",
-  "notes": "32 GB. Graphics driver Intel OpenCL 26.05.37020.3.",
+  "notes": "32 GB DDR5-4800. Graphics driver Intel OpenCL 26.05.37020.3.",
   "components": [
     {
       "hardwareId": "intel-core-ultra-x7-358h",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
-  "rig": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB",
+  "rig": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB DDR5-4800",
   "component": "intel-arc-b390",
   "componentQuantity": 1,
   "model": "gemma-4-12b",
@@ -18,7 +18,7 @@
   "modelRepo": "OpenVINO/gemma-4-12B-it-int4-ov",
   "modelFile": "openvino_language_model.bin",
   "modelSha256": "7a0af416fb375f25aa9e4d5a4d4240c5e07a0b8c572ae4b096e463607c9a54c6",
-  "notes": "One Core Ultra X7 358H system, 32 GB, Ubuntu 26.04.1 LTS, GPU driver Intel OpenCL 26.05.37020.3. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision 8c01ef52dcdd15d7de6cfc07dcbeafdb4069cbde. The file digest identifies the primary weights. Timed per scheduler step with the OpenVINO GenAI API. No HTTP transport. Gemma one-turn template with thinking disabled.",
+  "notes": "One Core Ultra X7 358H system, 32 GB DDR5-4800, Ubuntu 26.04.1 LTS, GPU driver Intel OpenCL 26.05.37020.3. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision 8c01ef52dcdd15d7de6cfc07dcbeafdb4069cbde. The file digest identifies the primary weights. Timed per scheduler step with the OpenVINO GenAI API. No HTTP transport. Gemma one-turn template with thinking disabled.",
   "points": [
     {
       "inputTokens": 512,

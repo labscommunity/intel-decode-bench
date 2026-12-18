@@ -7,6 +7,8 @@ from reference import SETTINGS, SPLIT, GPU, LOAD_SETTINGS, LOAD_GRID
 from workloads import REFERENCE, read
 
 RAW=ROOT/'raw/reference'
+PINS=dict(line.split('==',1) for line in (ROOT/'config/cuda-requirements.txt').read_text().splitlines()
+          if '==' in line and not line.startswith('#'))
 
 
 def validate(path,load_study=False,chat=False):
@@ -34,7 +36,10 @@ def validate(path,load_study=False,chat=False):
     require(info['revision']==meta['revision'] and info['weights']==meta['weights'] and
             info['source']==meta['repo'],'source checkpoint mismatch')
     require(info['files']=={k:f.get('sha256',f.get('git')) for k,f in meta['files'].items()},'source files')
-    require(info['engine']=='vllm' and info['driver'] and info['versions']['vllm'] and info['cuda'],'CUDA runtime')
+    require(info['engine']=='vllm' and info['driver'] and info['cuda']=='13.0','CUDA runtime')
+    require(info['versions']=={p:PINS[p] for p in ('torch','transformers','vllm','triton','tokenizers')},
+            'CUDA dependency lock')
+    require('Linux' in info['os'] and info['python'].startswith('3.12.'),'CUDA environment')
     require(info['temperature']==0 and info['method']=='shared_decode' and
             info['settings']==settings,'reference settings')
     require(all(info[k]==packet[k] for k in ['input_ids_sha256','prompt_sha256']),'prompt identity')
@@ -42,6 +47,7 @@ def validate(path,load_study=False,chat=False):
     for k in ['max_num_seqs','max_num_batched_tokens','max_model_len']:
         require(resolved[k]==settings[k],k)
     require(resolved['world_size']==1 and not resolved['max_prefix'],'multi-rank or prefix reuse')
+    require(resolved['gpu_memory_utilization']==settings['gpu_memory_utilization'],'GPU budget')
     require('bfloat16' in resolved['dtype'],'unexpected activation dtype')
     if key=='oss20': require('mxfp4' in str(resolved['quantization']).lower(),'missing MXFP4 expert weights')
     else: require(resolved['quantization'] is None,'unexpected quantization')

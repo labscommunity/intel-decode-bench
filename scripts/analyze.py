@@ -1,6 +1,6 @@
 """Recompute every cohort and publication point from original events, fail closed on mismatches."""
 import csv, hashlib, json, math, re, statistics as stats
-from datetime import datetime
+from datetime import datetime, timedelta
 from guard_log import check as check_guard
 from workloads import read as workload
 from collections import defaultdict
@@ -49,6 +49,8 @@ def check_run(path,chat=False,pc_load=False):
     model=MODELS[key]
     dev=info['device']
     require(dev in HW,'unknown hardware')
+    expected_platform={'alpha':'Linux','beta':'Windows','lunar':'Windows'}[dev]
+    require(expected_platform in info['os'],'PC operating system')
     require(path.name.startswith(dev+'-'+key),'run identifier mismatch')
     require(info.get('load_study',False)==pc_load,'wrong PC load track')
     if pc_load:
@@ -63,15 +65,18 @@ def check_run(path,chat=False,pc_load=False):
     require(info['revision']==model['revision'] and info['files']=={k:s.get('sha256',s.get('git')) for k,s in model['files'].items()},'IR identity')
     if info['engine']=='OpenVINO GenAI':
         runtime='openvino-genai'
+        require(key in ('qwen27','qwen35','gemma12'),'unexpected direct model')
+        require(info['gpu']==HW[dev]['openvino_device_name'],'native GPU identity')
         require(info['device_type']=='GPU' and info['version']=='2026.4.1.0-3408-ab01d1771e4' and info['core'].startswith('2026.4.1-'),'native runtime version')
         cache=0 if key in ('qwen27','gemma12') else 1
-        if key=='gemma12' and dev=='lunar': cache=3
+        if key=='gemma12' and dev in ('lunar','beta'): cache=3
         require(info['settings']==dict(cache_size=cache,max_num_batched_tokens=1024,max_num_seqs=16,enable_prefix_caching=False,
                                     do_sample=False,apply_chat_template=False),'native settings')
         log=(path/'worker.log').read_text(errors='replace')
         require('ContinuousBatchingPipeline on GPU' in log and 'complete '+path.name in log,'native run incomplete')
     else:
         runtime='cascadia'
+        require(key in ('qwen30','qwen14','oss20'),'unexpected Cascadia model')
         require(info['engine']=='cascadia '+ENGINE['tag'][1:],'engine version')
         release=ENGINE['releases']['linux' if 'Ubuntu' in HW[dev]['os'] else 'windows']
         require(info['archive_sha256']==release['sha256'] and info['exe_sha256']==release['exe_sha256'],'release checksum')
@@ -103,7 +108,13 @@ def summarize(path,info,runtime,model_id,window=None,grid=GRID,warm=32,chat=Fals
     require([(r['rep'],r['c']) for r in rows]==expected,'incomplete or duplicate cohort')
     stamps=[datetime.fromisoformat(r['utc']) for r in rows]
     require(stamps==sorted(stamps) and stamps[0]>=datetime.fromisoformat(info['utc']),'cohort chronology')
-    if window is not None: require(stamps[-1]<=window[2],'cohort outside idle window')
+    # UTC stamps are stored with 1 s resolution. Token timing uses monotonic microseconds.
+    for i,row in enumerate(rows):
+        finish=stamps[i]+timedelta(microseconds=max(st['end_us'] for st in row['streams']))
+        if i+1<len(rows):
+            require(finish<=stamps[i+1]+timedelta(seconds=1),'cohort duration inconsistent with next start')
+        elif window is not None:
+            require(finish<=window[2]+timedelta(seconds=1),'cohort outside idle window')
     series=defaultdict(list)
     cohorts=[]
     base=dict(device=dev,key=key,runtime=runtime,model=model['name'],source=model['source'],revision=info['revision'],prompt_sha256=packet['prompt_sha256'],input_ids_sha256=packet['input_ids_sha256'],run=path.name)

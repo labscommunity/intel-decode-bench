@@ -1,0 +1,120 @@
+"""Check the private evidence boundaries, file workflow and no-write defaults."""
+import csv
+from hashlib import sha256
+import io
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'scripts'))
+import analyze
+from import_run import scrub_log
+import intelinside
+import score_reference
+
+
+class PublicFormats(unittest.TestCase):
+    def test_name_and_path_redaction(self):
+        sample=('node_id=12345 /home/example/models/IR /home/example/intel-decode-bench/t '
+                'C:\\Users\\tester\\intel-decode-bench\\rt C:\\models\\sample')
+        result=scrub_log(sample)
+        for fragment in ('example','tester','12345','C:\\'):
+            self.assertNotIn(fragment,result)
+        self.assertEqual(scrub_log(result),result)
+        for token in ('Bearer test','Authorization: value','api_key=fixture'):
+            with self.assertRaises(ValueError): scrub_log(token)
+
+    def test_website_is_a_static_snapshot(self):
+        manifest=json.loads((ROOT/'intelinside/website.json').read_text())
+        prefix='frontend/public/docs/'+manifest['directory']+'/'
+        self.assertEqual(manifest['proposed_url'],'https://www.intelinside.ai/docs/'+manifest['directory']+'/index.html')
+        with ZipFile(ROOT/'intelinside/website.zip') as z:
+            self.assertEqual(set(z.namelist()),{prefix+k for k in manifest['files']})
+            for name,digest in manifest['files'].items():
+                self.assertRegex(name,r'^[a-z0-9-]+\.(?:html|csv|pdf)$')
+                blob=z.read(prefix+name)
+                self.assertEqual(sha256(blob).hexdigest(),digest)
+                if name.endswith('.pdf'): continue
+                for fragment in ('private','nova lake','alpha','beta','/home/','intel-decode-bench','output_sha256','token_ids','raw/'):
+                    self.assertNotIn(fragment,blob.decode().lower(),name)
+            page=z.read(prefix+'index.html').decode()
+            self.assertIn('default-src',page)
+            for dangerous in ('fetch(','XMLHttpRequest','<script src','sendBeacon(','<iframe'):
+                self.assertNotIn(dangerous,page)
+            cap=list(csv.DictReader(io.StringIO(z.read(prefix+'capacity.csv').decode())))
+            with (ROOT/'derived/capacity.csv').open() as f:
+                data=list(csv.DictReader(f))
+            self.assertEqual(len(data),len([c for c in cap if c['track']=='primary']))
+            for a,b in zip(data,cap):
+                for k in ('gpu','model','streams','reference_tps','pc_tps','replicas','total_requests','low','high'):
+                    self.assertEqual(a[k],b[k])
+                self.assertIn(b['device'],('pc-a','pc-b','lunar'))
+
+    def test_exact_match_before_upload(self):
+        rig=intelinside.proposal('beta')
+        intelinside.verify_rig(rig,'beta')
+        with self.assertRaises(ValueError): intelinside.verify_rig(rig,'alpha')
+        with self.assertRaises(ValueError): intelinside.verify_rig(rig,'lunar')
+        bad={**rig,'components':[dict(x,quantity=2) for x in rig['components']]}
+        with self.assertRaises(ValueError): intelinside.verify_rig(bad,'beta')
+
+    def test_read_only_preflight(self):
+        data,_=analyze.check_run(ROOT/'raw/alpha-oss20')
+        curve=intelinside.to_file(data)
+        response=[]
+        def fake(path,body=None,public=False):
+            response.append((path,body,public))
+            if path=='/catalog':return {}
+            if path=='/me':return {'id':'owner'}
+            if path.startswith('/rigs?'):return {'items':[{'id':'11'}]}
+            if path=='/rigs/11':return intelinside.proposal('alpha')
+            raise AssertionError('unexpected request')
+        with patch.object(intelinside,'api',side_effect=fake), \
+                patch.object(intelinside,'collect',return_value=(data,[])), \
+                patch.object(intelinside,'score',return_value=([],[],[])), \
+                patch.object(intelinside,'study',return_value=([],[])), \
+                patch.object(intelinside,'score_load',return_value=([],[])), \
+                patch.object(intelinside,'score_pc_load',return_value=([],[])), \
+                patch.object(intelinside,'export',return_value={'alpha-oss20':('alpha',curve)}), \
+                patch.object(intelinside,'catalog_gaps',return_value=[]), \
+                patch('sys.argv',['intelinside.py','--check','--run','alpha-oss20','--rig','11']), \
+                patch('sys.stdout',new=io.StringIO()):
+            intelinside.main()
+        self.assertEqual(len(response),4)
+        self.assertTrue(all(r[1] is None for r in response))
+        self.assertEqual(response[0],('/catalog',None,True))
+
+
+class PrimaryEvidence(unittest.TestCase):
+    def test_complete_alpha_and_h100_panel(self):
+        folders=list((ROOT/'raw').glob('alpha-*/run.json'))
+        pcs=[p for f in folders for p in analyze.check_run(f.parent)[0]]
+        self.assertEqual({p['key'] for p in pcs},set(analyze.MODELS))
+        self.assertEqual(len(pcs),24)
+        for k in analyze.MODELS:
+            gpu,cohorts=score_reference.validate(ROOT/'raw/reference'/('h100-'+k))
+            self.assertEqual(len(gpu),4)
+            pairs=score_reference.matched(pcs,gpu,cohorts)
+            self.assertEqual(len(pairs),4)
+            for pair in pairs:
+                self.assertLessEqual(pair['low'],pair['replicas'])
+                self.assertGreaterEqual(pair['high'],pair['replicas'])
+                self.assertGreaterEqual(pair['replicas']*pair['pc_tps'],pair['reference_tps'])
+                self.assertLess((pair['replicas']-1)*pair['pc_tps'],pair['reference_tps'])
+                self.assertIsNone(pair['fixed_demand_pcs'])
+
+    def test_chat_reference_cannot_replace_plain(self):
+        d=ROOT/'raw/chat-control/h100-qwen14-chat'
+        with self.assertRaisesRegex(ValueError,'wrong prompt'):score_reference.validate(d)
+        gpu,cohorts=score_reference.validate(d,chat=True)
+        pcs,_=analyze.check_run(ROOT/'raw/alpha-qwen14')
+        with self.assertRaisesRegex(ValueError,'unmatched prompt'):
+            score_reference.matched(pcs,gpu,cohorts)
+
+
+if __name__=='__main__':
+    unittest.main()

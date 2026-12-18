@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
-  "rig": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB",
+  "rig": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB DDR5-4800",
   "component": "intel-arc-b390",
   "componentQuantity": 1,
   "model": "qwen3-30b-a3b-instruct-2507",
@@ -18,7 +18,7 @@
   "modelRepo": "OpenVINO/Qwen3-30B-A3B-Instruct-2507-int4-ov",
   "modelFile": "openvino_model.bin",
   "modelSha256": "8754e34286a9ce527c518ee86b09dd9a68c9dc0e448507159ec147d74ad391bc",
-  "notes": "One Core Ultra X7 358H system, 32 GB, Ubuntu 26.04.1 LTS, GPU driver Intel OpenCL 26.05.37020.3. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision 9268a085a48d496cce87d569f008975258bb70df. The file digest identifies the primary weights.",
+  "notes": "One Core Ultra X7 358H system, 32 GB DDR5-4800, Ubuntu 26.04.1 LTS, GPU driver Intel OpenCL 26.05.37020.3. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision 9268a085a48d496cce87d569f008975258bb70df. The file digest identifies the primary weights.",
   "points": [
     {
       "inputTokens": 512,

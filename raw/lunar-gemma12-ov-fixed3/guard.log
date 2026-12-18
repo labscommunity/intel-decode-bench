@@ -1,0 +1,4 @@
+2026-12-18T21:26:19.938460+00:00 guard monitoring idle NPU server (21925937, 8470)
+2026-12-18T21:27:19.950130+00:00 60 s idle check passed
+2026-12-18T21:39:33+00:00 complete lunar-gemma12-ov-fixed3
+2026-12-18T21:39:35.157340+00:00 guard finished (21925937, 8470)

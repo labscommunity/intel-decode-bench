@@ -127,5 +127,7 @@ if __name__=='__main__':
     p.add_argument('--cache',type=int,choices=[0,1,3],default=None,help='1 or 3 GB, or 0 for OpenVINO on-demand block allocation')
     p.add_argument('--download',action='store_true')
     args=p.parse_args()
-    if args.cache is None: args.cache=0 if args.key in ('gemma12','qwen27') else 1
+    if args.cache is None:
+        args.cache=0 if args.key in ('gemma12','qwen27') else 1
+        if args.key=='gemma12' and args.device=='beta': args.cache=3
     main(args)
