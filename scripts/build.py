@@ -18,6 +18,7 @@ import report
 from score_reference import score
 from pair import scores as paired_scores
 from load_study import score_load
+from prompt_study import study
 
 
 def check_formats(curves, fileschema, openapi):
@@ -34,7 +35,7 @@ def check_formats(curves, fileschema, openapi):
     print('Validated',len(curves),'curves, rig proposals and API batches against site schemas')
 
 
-def check_files(points, curves, refs):
+def check_files(points, curves, refs, pairs, load, paired):
     for file in ['summary','cohorts']:
         path=ROOT/f'derived/{file}.csv'
         with path.open(newline='') as f:
@@ -43,7 +44,9 @@ def check_files(points, curves, refs):
     require(json.loads((ROOT/'derived/summary.json').read_text())==points,'summary round trip')
     html=(ROOT/'report/capacity.html').read_text()
     data=html.split('const data=',1)[1].split(';\nconst $=',1)[0]
-    require(json.loads(data)['rows']==points,'dashboard data mismatch')
+    packet=json.loads(data)
+    for name,rows in dict(rows=points,references=refs,loadStudy=load,paired=paired).items():
+        require(packet[name]==rows,'dashboard data mismatch for '+name)
     require('/*MEASUREMENTS*/' not in html and 'default-src' in html,'dashboard template issue')
     actual=sorted(intelinside.OUT.glob('results/t8/*.json'))
     expected=[]
@@ -63,6 +66,15 @@ def check_files(points, curves, refs):
             require(page.rect.contains(pymupdf.Rect(word[:4])),'clipped PDF text')
         expected=Counter(f"{p['decode_tps']:.2f}" for p in points+refs if p['concurrency'] in [1,8])
         require(not expected-tokens,'missing one- or eight-stream median on page')
+        published=Counter()
+        for p in pairs:
+            if p['streams']!=1: continue
+            b,=[q for q in pairs if q['pc_run']==p['pc_run'] and
+                q['reference_run']==p['reference_run'] and q['streams']==8]
+            published[str(p['replicas'])+' / '+str(b['replicas'])]+=1
+        text=Counter(' '.join(line.split()) for line in page.get_text().splitlines())
+        require(not published-text,'missing one- or eight-stream PC count in PDF')
+        print('Verified',sum(published.values()),'replica count pairs')
         print('One page,',len(page.get_links()),'links and',sum(expected.values()),'headline medians checked')
 
 
@@ -85,10 +97,11 @@ def main():
     refs,ref_cohorts,pairs=score(points)
     paired=paired_scores(points)
     load,scenarios=score_load(points,refs)
-    curves=intelinside.export(points+refs)
+    chat,normalized=study(points,refs)
+    curves=intelinside.export(points+refs+load+chat)
     dashboard.build(points,refs,load,paired)
     report.build(points,refs,pairs)
-    check_files(points,curves,refs)
+    check_files(points,curves,refs,pairs,load,paired)
     if a.file_schema: check_formats(curves,a.file_schema,a.openapi)
     evidence()
     print('Local files ready. Nothing published.')

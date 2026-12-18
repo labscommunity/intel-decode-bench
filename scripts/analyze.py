@@ -42,9 +42,10 @@ def validate_cohort(row,model,grid=GRID,warm=32,assignment=None):
     require(m['ttft_ms']==row['ttft_ms'],'TTFT')
     return m
 
-def check_run(path):
+def check_run(path,chat=False):
     info=json.loads((path/'run.json').read_text())
     key=info['model_key']
+    require(info.get('chat_control',False)==chat and (not chat or key=='qwen14'),'wrong prompt study')
     model=MODELS[key]
     dev=info['device']
     require(dev in HW,'unknown hardware')
@@ -75,18 +76,18 @@ def check_run(path):
         require('ContinuousBatchingPipeline on GPU' in log and 'continuous-batching warmup ok' in log,'no GPU start record')
         complete=[int(x) for x in re.findall(r'cb task done [^\n]+?\btokens=(\d+)\b',log)]
         require(complete.count(OUTPUT)==REPEATS*sum(GRID) and complete.count(32)==sum(GRID),'worker task count')
-    return summarize(path,info,runtime,model['repo'].split('/')[1],window)
+    return summarize(path,info,runtime,model['repo'].split('/')[1],window,chat=chat)
 
 
-def summarize(path,info,runtime,model_id,window=None,grid=GRID,warm=32):
+def summarize(path,info,runtime,model_id,window=None,grid=GRID,warm=32,chat=False):
     key=info['model_key']
     dev=info['device']
     model=MODELS[key]
     prompts=json.loads((path/'prompts.json').read_text(encoding='utf-8'))
     require(len(set(prompts))==len(prompts)==max(GRID),'prompts')
     for j,prompt in enumerate(prompts):
-        require(any(text(j,n,key)==prompt for n in range(361)),'unexpected prompt')
-    packet=workload(key)
+        require(any(text(j,n,'qwen14-chat' if chat else key)==prompt for n in range(361)),'unexpected prompt')
+    packet=workload(key,chat)
     require(prompts==packet['prompts'],'prompt replay mismatch')
     rows=[json.loads(l) for l in (path/'trace.jsonl').read_text().splitlines()]
     expected=[(r,c) for r in range(-1,REPEATS) for c in (grid if r==-1 or r%2==0 else grid[::-1])]

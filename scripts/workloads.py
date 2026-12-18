@@ -15,8 +15,13 @@ def digest(obj):
     return hashlib.sha256(json.dumps(obj,ensure_ascii=False).encode()).hexdigest()
 
 
-def read(key):
-    packet=json.loads((FOLDER/(key+'.json')).read_text(encoding='utf-8'))
+def packet_key(key,chat=False):
+    if chat and key!='qwen14': raise ValueError('unexpected chat control')
+    return key+('-chat' if chat else '')
+
+
+def read(key,chat=False):
+    packet=json.loads((FOLDER/(packet_key(key,chat)+'.json')).read_text(encoding='utf-8'))
     cfg,ref=MODELS[key],REFERENCE[key]
     if not (packet['source']==cfg['source']==ref['repo'] and
             packet['source_revision']==ref['revision'] and packet['ir_revision']==cfg['revision'] and
@@ -37,7 +42,7 @@ def stage_tokenizer(folder,meta):
         fetch(folder/fname,url,spec)
 
 
-def create(key,cache):
+def create(key,cache,chat=False):
     import openvino_genai as gen
     import tokenizers
     cfg,ref=MODELS[key],REFERENCE[key]
@@ -51,7 +56,7 @@ def create(key,cache):
     for i in range(8):
         pad=60
         for _ in range(8):
-            prompt=text(i,pad,key)
+            prompt=text(i,pad,packet_key(key,chat))
             ids=ov.encode(prompt,add_special_tokens=True).input_ids.data[0].tolist()
             if len(ids)==PREFILL:
                 break
@@ -64,7 +69,8 @@ def create(key,cache):
             raise ValueError('token ID disparity for '+key+' prompt '+str(i))
         prompts.append(prompt)
         values.append(ids)
-    for file in (ROOT/'raw').glob('*-'+key+'*/prompts.json'):
+    raw=ROOT/('raw/chat-control' if chat else 'raw')
+    for file in raw.glob('*-'+key+'*/prompts.json'):
         if json.loads(file.read_text())!=prompts:
             raise ValueError('measured prompts disagree with tokenizer calibration in '+str(file))
     packet=dict(source=cfg['source'],source_revision=ref['revision'],ir_revision=cfg['revision'],
@@ -75,8 +81,8 @@ def create(key,cache):
     body=json.dumps(packet,ensure_ascii=False,indent=2)
     split=body.index('  "input_ids": [')
     body=body[:split]+'  "input_ids": [\n    '+',\n    '.join(json.dumps(x) for x in values)+'\n  ]\n}\n'
-    (FOLDER/(key+'.json')).write_text(body,encoding='utf-8')
-    check=read(key)
+    (FOLDER/(packet_key(key,chat)+'.json')).write_text(body,encoding='utf-8')
+    check=read(key,chat)
     print(key,len(check['input_ids']),'matched prompt sequences',check['input_ids_sha256'][:16])
 
 
@@ -86,3 +92,4 @@ if __name__=='__main__':
     args=p.parse_args()
     for k in MODELS:
         create(k,args.cache)
+    create("qwen14",args.cache,chat=True)

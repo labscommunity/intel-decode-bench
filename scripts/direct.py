@@ -75,12 +75,12 @@ class Driver:
                output_sha256=hashlib.sha256(decoded.encode()).hexdigest(),output=decoded))
         return result
 
-def main(a):
+def main(a,supervisor=None):
     os.chdir(ROOT)
-    check_idle()
+    check_idle(supervisor)
     folder,files=stage(a.key,a.download)
     cfg=MODELS[a.key]
-    check_idle()
+    check_idle(supervisor)
     if sum(v['bytes'] for k,v in cfg['files'].items() if k.endswith('.bin'))/2**20+2824>memory_mb():
         raise RuntimeError('insufficient available memory for model, cache and headroom')
     dst=ROOT/'raw'/(a.device+'-'+a.key+'-ov'+a.suffix)

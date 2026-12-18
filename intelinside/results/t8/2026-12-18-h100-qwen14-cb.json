@@ -18,7 +18,7 @@
   "modelRepo": "Qwen/Qwen3-14B",
   "modelFile": "model-00003-of-00008.safetensors",
   "modelSha256": "dfb8c5df9404b41ad6ae74e8b6b367135f017b4467b884cf71b17c71954f18a9",
-  "notes": "One NVIDIA H100 SXM 80GB GPU, 221 GiB visible to guest, Ubuntu 24.04.5 LTS, GPU driver 580.105.08. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. Source checkpoint revision 40c069824f4251a91eefaf281ebe4c544efd3e18. The file digest identifies one verified weight shard. Every input ID was replayed. Per-token timings use local engine steps. Weights use BF16.",
+  "notes": "One NVIDIA H100 SXM 80GB GPU, 221 GiB visible to guest, Ubuntu 24.04.5 LTS, GPU driver 580.105.08. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. Source checkpoint revision 40c069824f4251a91eefaf281ebe4c544efd3e18. The file digest identifies one verified weight shard. Every input ID was replayed. Per-token timings use local engine steps. Weights use BF16. Synthetic raw continuation. Some outputs contain repetitive numeric lists.",
   "points": [
     {
       "inputTokens": 512,

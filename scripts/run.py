@@ -20,14 +20,18 @@ def guard():
 
 _watch=None
 
-def check_idle():
+def check_idle(supervisor=None):
     if WIN:
         data=subprocess.check_output(['tasklist.exe','/fo','csv','/nh'],text=True,errors='replace')
         procs={row.split(',')[0].strip('"').lower().removesuffix('.exe') for row in data.splitlines()}
     else:
         procs=set(subprocess.check_output(['ps','-e','-o','comm='],text=True).splitlines())
     busy=procs & {'cascadia','ovms','llama-server','ollama','vllm','runner.worker','rustc','cascadia-node','cascadia-node-acrow'}
-    if _watch is not None and _watch.thread.is_alive():
+    if supervisor is not None:
+        import multiprocessing
+        if supervisor is not multiprocessing.parent_process() or not supervisor.is_alive():
+            raise RuntimeError('idle supervisor unavailable')
+    if supervisor is not None or (_watch is not None and _watch.thread.is_alive()):
         busy-={'cascadia-node','ovms'}
     if busy: raise RuntimeError('workload present: '+str(busy))
     guard()
@@ -63,6 +67,7 @@ def execute(a, client=run):
          files=files,engine=ver,archive_sha256=release['sha256'],exe_sha256=exe_hash,
          flags=[s.replace(str(ROOT),'$ROOT').replace(str(model),'$MODEL') for s in flags],
          memory_before_mib=mem)
+    if getattr(a,'chat_control',False): info['chat_control']=True
     (dst/'run.json').write_text(json.dumps(info,indent=2)+'\n')
     with (dst/'worker.log').open('wb') as log:
         p=subprocess.Popen([str(exe),*flags],env=env,stdout=log,stderr=subprocess.STDOUT)
@@ -79,7 +84,8 @@ def execute(a, client=run):
                 time.sleep(2)
             else: raise TimeoutError('Cascadia startup timeout')
             print(stamp(),'ready',memory_mb(),'MiB free',flush=True)
-            client(a.port,dst,list(map(int,a.grid.split(','))),a.repeats,model.name,guard)
+            extra=dict(variant='qwen14-chat') if getattr(a,'chat_control',False) else {}
+            client(a.port,dst,list(map(int,a.grid.split(','))),a.repeats,model.name,guard,**extra)
         finally:
             if p.poll() is None:
                 p.terminate()
@@ -97,7 +103,11 @@ if __name__=='__main__':
     pa.add_argument('--repeats',type=int,default=5)
     pa.add_argument('--port',type=int,default=18835)
     pa.add_argument('--suffix',default='')
+    pa.add_argument('--chat-control',action='store_true',help='Qwen3 14B prompt sensitivity check')
     args=pa.parse_args()
+    if args.chat_control:
+        if args.key!='qwen14': pa.error('only qwen14 supports the separate chat control')
+        args.suffix='-chat'+args.suffix
     if args.device=='lunar':
         from idle import IdleOnly
         _watch=IdleOnly().start()

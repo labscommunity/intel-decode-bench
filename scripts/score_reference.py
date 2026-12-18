@@ -9,12 +9,13 @@ from workloads import REFERENCE, read
 RAW=ROOT/'raw/reference'
 
 
-def validate(path,load_study=False):
+def validate(path,load_study=False,chat=False):
     info=json.loads((path/'run.json').read_text())
     dev=info['device']
     key=info['model_key']
     meta=REFERENCE[key]
-    packet=read(key)
+    require(info.get('chat_control',False)==chat and not(chat and load_study),'wrong prompt study')
+    packet=read(key,chat)
     require(info.get('load_study',False)==load_study,'wrong reference track')
     settings=dict(SETTINGS,language_model_only=key in SPLIT)
     if load_study:
@@ -46,7 +47,7 @@ def validate(path,load_study=False):
     else: require(resolved['quantization'] is None,'unexpected quantization')
     text=(path/'worker.log').read_text()
     require('engine ready' in text and 'complete '+path.name in text,'incomplete reference')
-    rows,cohorts=summarize(path,info,'vllm',meta['repo'],grid=LOAD_GRID if load_study else GRID,warm=64 if load_study else 32)
+    rows,cohorts=summarize(path,info,'vllm',meta['repo'],grid=LOAD_GRID if load_study else GRID,warm=64 if load_study else 32,chat=chat)
     for row in rows+cohorts:
         row.update(gpu=info['gpu'],gpu_count=1,weights=meta['weights'],method=info['method'],
                    version=info['versions']['vllm'],cuda=info['cuda'],driver=info['driver'])

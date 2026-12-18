@@ -6,6 +6,8 @@ from urllib.parse import urlencode
 from analyze import collect, HW as INTEL, ROOT, MODELS, ENGINE, require
 from workloads import REFERENCE
 from score_reference import score
+from load_study import score_load
+from prompt_study import study
 NVIDIA=json.loads((ROOT/'config/reference-hardware.json').read_text())
 HW=dict(INTEL,**NVIDIA)
 
@@ -51,6 +53,7 @@ def to_file(points):
         if key in ('gemma12','qwen27'):
             obj['runtimeFlags']=obj['runtimeFlags'].replace('1 GB KV cache','on-demand cache')
     if key=='gemma12':
+        obj['thinking']=False
         obj['notes']+=' Gemma one-turn template with thinking disabled.'
     if device in NVIDIA:
         src=REFERENCE[key]
@@ -64,6 +67,22 @@ def to_file(points):
                     'OpenVINO IR revision','Source checkpoint revision').replace(m['revision'],src['revision']).replace(
                     'the primary weights.', 'one verified weight shard.')+
                     ' Every input ID was replayed. Per-token timings use local engine steps. Weights use '+p['weights']+'.')
+    if p.get('chat_control'):
+        require(key=='qwen14' and all(q.get('chat_control') for q in points),'mixed prompt conditions')
+        obj['thinking']=False
+        obj['notes']+=' Separate prompt sensitivity check with the Qwen3 single-turn template and thinking disabled.'
+    elif key=='qwen14':
+        obj['notes']+=' Synthetic raw continuation. Some outputs contain repetitive numeric lists.'
+    loads=sorted(q['concurrency'] for q in points)
+    if loads==[8,16,32,64]:
+        require(device in NVIDIA and key in ('qwen14','qwen30') and
+                all('vs_matched_eight' in q for q in points),'unverified scheduler')
+        obj['runtimeFlags']=obj['runtimeFlags'].replace('max_num_seqs 16','max_num_seqs 64').replace(
+                'max_num_batched_tokens 1024','max_num_batched_tokens 4096')
+        obj['notes']=obj['notes'].replace('32-token warm-up','64-token warm-up')+(
+            ' Separate load study at 8, 16, 32 and 64 requests. The bank of eight exact inputs repeats without prefix reuse.')
+    else:
+        require(loads==[1,2,4,8] and all('vs_matched_eight' not in q for q in points),'incomplete or mixed sweep')
     for q in sorted(points,key=lambda x:x['concurrency']):
         v=dict(inputTokens=q['input_tokens'],concurrency=q['concurrency'],decodeTps=q['decode_tps'],
                decodeTpsMin=q['min_tps'],decodeTpsMax=q['max_tps'],ttftMs=q['median_ttft_ms'])
@@ -162,7 +181,9 @@ def main():
     require(not ((a.run or a.rig) and not (a.check or a.publish)),'use --run and --rig with --check or --publish')
     points,_=collect()
     refs,_,_=score(points)
-    curves=export(points+refs)
+    load,_=score_load(points,refs)
+    chat,_=study(points,refs)
+    curves=export(points+refs+load+chat)
     print(f'Prepared {len(curves)} curves in intelinside/results/t8')
     if a.register:
         require(not (a.run or a.rig or a.check or a.publish or a.catalog),'rig creation must be a separate step')

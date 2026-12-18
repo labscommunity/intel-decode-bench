@@ -18,7 +18,7 @@
   "modelRepo": "OpenVINO/Qwen3-14B-int4-ov",
   "modelFile": "openvino_model.bin",
   "modelSha256": "dc60c5631d7c316d57e5908f9d705e00b036e9ce4f52d598e5cd132a901e90e1",
-  "notes": "One Core Ultra X7 358H system, 32 GB, Ubuntu 26.04.1 LTS, GPU driver Intel OpenCL 26.05.37020.3. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision f66026cfbcb3dac3e26d24f208a6bb79ab4b0754. The file digest identifies the primary weights.",
+  "notes": "One Core Ultra X7 358H system, 32 GB, Ubuntu 26.04.1 LTS, GPU driver Intel OpenCL 26.05.37020.3. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision f66026cfbcb3dac3e26d24f208a6bb79ab4b0754. The file digest identifies the primary weights. Synthetic raw continuation. Some outputs contain repetitive numeric lists.",
   "points": [
     {
       "inputTokens": 512,

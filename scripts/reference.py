@@ -133,7 +133,10 @@ def batch(engine, sampling, packet, indices, n, serial):
     return streams
 
 
-def run(label,key,download=False,suffix='',load_study=False):
+def run(label,key,download=False,suffix='',load_study=False,chat_control=False):
+    if chat_control:
+        if load_study or key!='qwen14': raise ValueError('unexpected chat control')
+        suffix='-chat'+suffix
     grid=LOAD_GRID if load_study else GRID
     if load_study:
         if key not in ('qwen14','qwen30'): raise ValueError('only the two Qwen3 controls')
@@ -141,7 +144,7 @@ def run(label,key,download=False,suffix='',load_study=False):
     if (ROOT/'PAUSE').exists(): raise RuntimeError('PAUSE flag')
     device_check(label)
     folder,files=stage_reference(key,download)
-    packet=read(key)
+    packet=read(key,chat_control)
     spec=REFERENCE[key]
     dest=ROOT/'captures'/(label+'-'+key+suffix)
     dest.mkdir(parents=True,exist_ok=False)
@@ -161,6 +164,7 @@ def run(label,key,download=False,suffix='',load_study=False):
               temperature=0,method='shared_decode',prompt_sha256=packet['prompt_sha256'],
               input_ids_sha256=packet['input_ids_sha256'])
     if load_study: info['load_study']=True
+    if chat_control: info['chat_control']=True
     save(dest/'run.json',info)
     save(dest/'prompts.json',packet['prompts'])
     with (dest/'worker.log').open('x') as log:
@@ -209,8 +213,9 @@ if __name__=='__main__':
     p.add_argument('--stage-only',action='store_true')
     p.add_argument('--suffix',default='')
     p.add_argument('--load-study',action='store_true',help='separate 8/16/32/64-request sensitivity run')
+    p.add_argument('--chat-control',action='store_true',help='Qwen3 14B prompt sensitivity check')
     args=p.parse_args()
     if args.stage_only:
         stage_reference(args.key,True)
     else:
-        run(args.gpu,args.key,args.download,args.suffix,args.load_study)
+        run(args.gpu,args.key,args.download,args.suffix,args.load_study,args.chat_control)

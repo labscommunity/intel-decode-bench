@@ -22,6 +22,9 @@ def text(i,pad,key=None):
     brief=(f"Planning brief {i+1}. Topic: {TOPICS[i]}.\n"+CONTEXT+
             "Additional themes:"+' '.join((TERMS*12).split(' ')[:pad+1])+
             f"\n\nWrite 100 numbered proposals for {TOPICS[i]}. Use at least three sentences per proposal. Begin the full list now.\n\n1. ")
+    if key=='qwen14-chat':
+        user=brief.removesuffix('\n\n1. ').strip()
+        return '<|im_start|>user\n'+user+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
     if key=='gemma12':
         # Non-thinking, one user turn from the pinned Gemma 4 template.
         user=brief.removesuffix('\n\n1. ').strip()
@@ -44,11 +47,11 @@ def query(port,model,prompt,count,stream):
     if stream: body['stream_options']={'include_usage':True}
     return request(port,'/v1/completions',body)
 
-def calibrate(port,model,i):
+def calibrate(port,model,i,variant=None):
     # Fit via the runtime tokenizer, without relying on a chat template or estimated token counts.
     pad=60
     for _ in range(6):
-        p=text(i,pad)
+        p=text(i,pad,variant)
         n=json.load(query(port,model,p,1,False))['usage']['prompt_tokens']
         if n==PREFILL: return p
         pad+=PREFILL-n
@@ -101,12 +104,12 @@ def cohort(port,model,prompts,indices,count):
         fs=[pool.submit(stream_one,port,model,prompts[i],i,count,gate,origin) for i in indices]
         return [f.result() for f in fs]
 
-def run(port,folder,grid,repeats,expected_model=None,guard=lambda:None):
+def run(port,folder,grid,repeats,expected_model=None,guard=lambda:None,variant=None):
     folder.mkdir(parents=True,exist_ok=True)
     model=json.load(request(port,'/v1/models',timeout=5))['data'][0]['id']
     if expected_model and expected_model!=model: raise ValueError(f'unexpected server {model}')
     print(stamp(),model,'calibrating',flush=True)
-    prompts=[calibrate(port,model,i) for i in range(max(grid))]
+    prompts=[calibrate(port,model,i,variant) for i in range(max(grid))]
     (folder/'prompts.json').write_text(json.dumps(prompts,indent=2)+'\n',encoding='utf-8')
     with (folder/'trace.jsonl').open('x',encoding='utf-8') as out:
         for rep in range(-1,repeats):

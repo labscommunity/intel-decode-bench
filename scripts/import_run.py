@@ -3,13 +3,17 @@ import argparse, re, shutil, tempfile
 from pathlib import Path
 from analyze import check_run,ROOT
 
-def ingest(source, guard_log=None, reference=False, load_study=False):
+def ingest(source, guard_log=None, reference=False, load_study=False, chat=False):
     folder=ROOT/'raw'
     validator=check_run
     if reference or load_study:
         from score_reference import validate,RAW
         validator=lambda d: validate(d,load_study)
         folder=ROOT/"raw/load-study" if load_study else RAW
+    if chat:
+        if load_study: raise ValueError('cannot mix load and prompt studies')
+        folder=ROOT/'raw/chat-control'
+        validator=(lambda d: validate(d,chat=True)) if reference else (lambda d: check_run(d,chat=True))
     folder.mkdir(parents=True,exist_ok=True)
     dest=folder/source.name
     if dest.exists(): raise FileExistsError(dest)
@@ -38,7 +42,8 @@ if __name__=='__main__':
     parser.add_argument('--guard-log',type=Path,help='required Lunar Lake controller output')
     parser.add_argument('--reference',action='store_true',help='validate as a CUDA capture')
     parser.add_argument('--load-study',action='store_true',help='validate separate 8 to 64 stream CUDA captures')
+    parser.add_argument('--chat-control',action='store_true',help='Qwen3 14B prompt sensitivity')
     args=parser.parse_args()
     if sum([bool(args.guard_log),args.reference,args.load_study])>1:
         parser.error('use one measurement track')
-    for source in args.sources: ingest(source,args.guard_log,args.reference,args.load_study)
+    for source in args.sources: ingest(source,args.guard_log,args.reference,args.load_study,args.chat_control)
