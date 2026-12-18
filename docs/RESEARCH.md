@@ -1,0 +1,29 @@
+# Model and hardware selection
+
+## Workload panel
+
+The suite uses publicly downloadable, complete OpenVINO IRs so the Intel side has a reproducible export, tokenizer and quantization recipe. The model range covers both dense decoders and routed experts. The parameter count alone does not predict how much data a decoder reads per step. All tests use text only. The tables report just successful runs. See [the model manifest](../config/models.json) for immutable repository revisions, byte lengths, SHA-256 hashes for LFS files and Git object hashes for remaining files.
+
+| Checkpoint | Why test it | Intel artifact |
+| --- | --- | --- |
+| [Gemma 4 12B IT](https://huggingface.co/google/gemma-4-12B-it) | Dense lower end from a different model family. The unified design makes it a useful compatibility check for a text-only server. | [OpenVINO INT4](https://huggingface.co/OpenVINO/gemma-4-12B-it-int4-ov) |
+| [Qwen3 14B](https://huggingface.co/Qwen/Qwen3-14B) | Roughly 14.8B dense parameters with a conventional text path. A useful counterpart to the larger, sparsely activated Qwen3 checkpoint. | [OpenVINO INT4](https://huggingface.co/OpenVINO/Qwen3-14B-int4-ov) |
+| [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | Approximately 21B total and 3.6B active, giving a middle-sized expert model outside the Qwen family. The Intel IR is an INT4 conversion. The original MXFP4 release is distinct. | [OpenVINO INT4](https://huggingface.co/OpenVINO/gpt-oss-20b-int4-ov) |
+| [Qwen3.6 27B](https://huggingface.co/Qwen/Qwen3.6-27B) | Larger dense case. The 35B variant gives a comparison with an expert-routed decoder from the same generation. | [OpenVINO INT4](https://huggingface.co/OpenVINO/Qwen3.6-27B-int4-ov) |
+| [Qwen3 30B-A3B Instruct 2507](https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507) | 30.5B total and 3.3B activated. Both lab hosts had matching weight hashes. The specific Instruct revision matters for reproducibility. | [OpenVINO INT4](https://huggingface.co/OpenVINO/Qwen3-30B-A3B-Instruct-2507-int4-ov) |
+| [Qwen3.6 35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) | Upper bound, 35B total and 3B activated. A stress case for memory residency and recurrent-state support. | [OpenVINO INT4](https://huggingface.co/OpenVINO/Qwen3.6-35B-A3B-int4-ov) |
+
+INT4 is the weight-compression label. Group sizes and uncompressed layers vary by checkpoint. Vision and multi-token prediction are outside the study. MTP companion files are omitted. Never average raw token rates across model families, since tokenizers, activated parameter counts and attention layouts differ.
+
+## Hardware
+
+The [Core Ultra X7 358H](https://www.intel.com/content/www/us/en/products/sku/245527/intel-core-ultra-x7-processor-358h-18m-cache-up-to-4-80-ghz/specifications.html) integrates Arc B390 graphics. The starting systems were two 32 GB Panther Lake NUCs with different OS and driver stacks. A separate [Core Ultra 7 258V](https://www.intel.com/content/www/us/en/products/sku/240957/intel-core-ultra-7-processor-258v-12m-cache-up-to-4-80-ghz/specifications.html) would supply the Lunar Lake Arc 140V comparison if available and idle. These are whole PCs running one GPU replica, without the NPU or a distributed pipeline. Memory configuration and driver allocation limits can materially change the 35B case. We leave them as found.
+
+[Lambda's on-demand catalog](https://lambda.ai/instances) lists single H100 SXM 80 GB and B200 SXM6 180 GB instances. Choose the H100 SXM for a widely recognizable Hopper reference and B200 as the higher-end single Blackwell listed there. The cheaper H100 PCIe is a distinct product. The [GB300 NVL72](https://www.nvidia.com/en-us/data-center/gb300-nvl72/) integrates 72 Blackwell Ultra GPUs and 36 Grace CPUs. B200 measurements cannot be labeled GB300 or converted into a GB300 count by multiplying a peak specification. If the live inventory offers an individual Blackwell Ultra accelerator later, record exactly which type and GPU count.
+
+## Proposed Lambda session
+
+1. Confirm the cloud runtime and whether the requested deployment comparison is same checkpoint or same quantized artifact. The [Cascadia OpenVINO GPU path](https://github.com/labscommunity/cascadia/blob/v0.2.7/docs/engines/ov-genai.md) targets Intel hardware. A CUDA-native backend entails different kernels and usually different weights. Record that explicitly. Use identical checkpoint versions and prompts before drawing a deployment comparison. A same-artifact claim would additionally require identical weight tensors, format and quantizer. Never use marketing multipliers or unmatched public rates to fill a cell.
+2. Query account inventory and price before launch. Use only one on-demand GPU at a time, check GPU identity with nvidia-smi, exclude MIG and other jobs, and skip multi-GPU shapes. Set a conservative runtime limit with setup and teardown headroom inside the authorized total including taxes. Verify termination of each instance before starting another. No persistent volumes. Download only public source checkpoints to the cloud.
+3. Reproduce the stored prompt strings, greedy continuation and 512/256 lengths. Require post-tokenization parity, use one co-resident GPU model, disable prefix reuse and speculation, and expose actual per-token increments. Sweep 1, 2, 4 and 8 with five repeats and separate warm-ups. Keep a higher-concurrency saturation experiment separate. Capture the CUDA driver, engine, model revision, quantizer, tokenizer identity, per-token events, errors and device telemetry. Compare only rows passing the same overlap rule.
+4. Compute replica counts from the two unrounded medians for each matched load. Report whether capacity requires more independent requests and show single-user speed separately. Keep different-precision deployment studies distinct from format-matched studies. See the [measurement protocol](PROTOCOL.md).

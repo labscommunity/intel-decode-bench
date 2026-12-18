@@ -1,0 +1,15 @@
+{
+  "name": "Panther Lake Core Ultra X7 358H Beta / Windows",
+  "os": "Windows 11 Pro for Workstations",
+  "notes": "32 GB DDR5-4800. Graphics driver 32.0.101.9033.",
+  "components": [
+    {
+      "hardwareId": "intel-core-ultra-x7-358h",
+      "quantity": 1
+    },
+    {
+      "hardwareId": "intel-arc-b390",
+      "quantity": 1
+    }
+  ]
+}

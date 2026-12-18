@@ -1,0 +1,33 @@
+# Sharing measured curves on intelinside.ai
+
+Nothing in this project publishes on a timer or on a Git push. The private repo stores full, per-token evidence. The leaderboard accepts component measurements, run conditions and optional public links. A PDF file, raw logs and a private repository URL are not part of a result upload.
+
+## Preview
+
+Run these commands from the benchmark repository root with Python 3.11 or newer.
+
+```sh
+python3 scripts/analyze.py
+python3 scripts/intelinside.py --catalog
+```
+
+The second command regenerates one result file per verified rig and model under `intelinside/results/t8`. Its only network action is to read the public catalog. Each curve has a single-stream observation and aggregate points for 2, 4 and 8 streams. The public metadata includes system details, the model weight digest, prompts and output **lengths**, run date, runtime flags, median rates, fastest and slowest repeats, and median TTFT. The source texts, outputs, network addresses and local file paths stay private.
+
+The live catalog at the start of the study lacked Qwen3 14B and Qwen3 30B-A3B Instruct 2507. The latter is a separate checkpoint from the existing base board. The accompanying `catalog.patch` adds both IDs. Apply it to a clean copy of [labscommunity/intelinside](https://github.com/labscommunity/intelinside) with `git apply /path/to/intel-decode-bench/intelinside/catalog.patch` and run `npm --prefix frontend run catalog:validate`. Have the catalog change reviewed, merged and deployed before posting those points. The other boards are independent.
+
+## API
+
+1. For an approved public submission, sign in at [API keys](https://www.intelinside.ai/settings/api-keys), create a read/write personal key and provide it to the process as `INTELINSIDE_API_KEY`. Never put it in a result file, shell command history or Git.
+2. Use the registered rig for the actual unit. Review the JSON under `intelinside/rigs`. If the right rig is missing, `python3 scripts/intelinside.py --register beta` publishes that one rig and prints its ID. Registration is separate from measurements. The script does not assume a previously published 32 GB NUC with different memory or OS is this machine.
+3. An authenticated preflight reads the account, catalog, owned rigs, and selected rig. The next example uses a shell variable containing the actual numeric rig ID. Replace the run slug when uploading other models. The first command is read-only. The second publishes one curve.
+
+```sh
+python3 scripts/intelinside.py --check --run beta-qwen30 --rig "$RIG_ID"
+python3 scripts/intelinside.py --publish --run beta-qwen30 --rig "$RIG_ID"
+```
+
+The script recomputes results from the raw captures and sends a single atomic `sameRun` batch to [the official API](https://www.intelinside.ai/api/openapi.json). If a request times out, rerun it with exactly the same data and rig. The request digest supplies a stable idempotency key. Receipts expire after 30 days. Check the live rig before reposting old records or changed data. Save returned URLs. The uploader has no edit or delete route.
+
+## File workflow
+
+As an alternative, copy only the reviewed result files to the matching `results/t8/` folder in a clean checkout of the public leaderboard. The rig names must match rigs registered to the PR author. Numeric IDs can replace names. From that checkout run `node frontend/scripts/validate-results.mjs --author t8 results/t8/FILE.json` with the actual filename. The [official submission workflow](https://github.com/labscommunity/intelinside/tree/main/results) verifies author and rig ownership. Merging imports the measurements. Use one submission method per point to prevent duplicates.

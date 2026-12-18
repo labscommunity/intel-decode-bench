@@ -1,0 +1,152 @@
+"""Export reviewed curves and opt in to a single intelinside.ai submission at a time."""
+import argparse, hashlib, http.client, json, os, re, sys
+from collections import defaultdict
+from pathlib import Path
+from urllib.parse import urlencode
+from analyze import collect, HW, ROOT, MODELS, ENGINE, require
+
+OUT=ROOT/'intelinside'
+HOST='www.intelinside.ai'
+ALLOWED={'alpha','beta','charlie','lunar'}
+SCHEMA='https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json'
+
+def proposal(dev):
+    require(dev in ALLOWED,'device cannot be shared')
+    hw=HW[dev]
+    name=f"{hw['platform']} {hw['processor']} {hw['label']} / {hw['os'].split()[0]}"
+    return dict(name=name,os=hw['os'],notes=f"{hw['ram']}. Graphics driver {hw['driver']}.",
+                components=[dict(hardwareId=hw[k],quantity=1) for k in ['cpuId','gpuId']])
+
+def to_file(points):
+    p=points[0]; key=p['key']; device=p['device']
+    rig=proposal(device)
+    require(all(q['run']==p['run'] and q['device']==device and q['key']==key for q in points),'inconsistent group')
+    m=MODELS[key]
+    primary=max(m['files'],key=lambda k:m['files'][k]['bytes'])
+    obj={'$schema':SCHEMA,'rig':rig['name'],'component':HW[device]['gpuId'],'componentQuantity':1,
+         'model':m['catalog'],'quant':'int4','runtime':'cascadia','runtimeVersion':ENGINE['tag']+' (OpenVINO GenAI '+ENGINE['openvino']+')',
+         'runtimeFlags':'--engine ov-genai --device GPU --cb --cb-cache-size 1 --cb-max-num-seqs 16 --cb-max-batched-tokens 1024 --cb-prefix-caching false, temperature 0',
+         'revision':ENGINE['commit'],'outputTokens':p['output_tokens'],'decodeMethod':'streamed',
+         'repeats':p['repeats'],'promptCache':False,'speculative':'none','runDate':p['date'],
+         'modelRepo':m['repo'],'modelFile':primary,'modelSha256':m['files'][primary]['sha256'],
+         'notes':f"One {HW[device]['processor']} system, {HW[device]['ram']}, {HW[device]['os']}, GPU driver {HW[device]['driver']}. "
+             "Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. "
+             "The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. "
+             "All concurrent rates are totals across active requests. TTFT is the median across requests. "
+             f"OpenVINO IR revision {m['revision']}. The file digest identifies the primary weights.",
+         'points':[]}
+    for q in sorted(points,key=lambda x:x['concurrency']):
+        v=dict(inputTokens=q['input_tokens'],concurrency=q['concurrency'],decodeTps=q['decode_tps'],
+               decodeTpsMin=q['min_tps'],decodeTpsMax=q['max_tps'],ttftMs=q['median_ttft_ms'])
+        if q['concurrency']>1: v['decodeScope']='total'
+        obj['points'].append(v)
+    return obj
+
+def batch(curve,rig_id):
+    require(re.fullmatch(r'[1-9][0-9]{0,17}',rig_id),'numeric rig ID required')
+    general={k:v for k,v in curve.items() if k not in ('$schema','points','rig','model','runtime','component')}
+    general.update(rigId=rig_id,componentId=curve['component'],modelId=curve['model'],runtimeId=curve['runtime'])
+    return dict(sameRun=True,items=[dict(**general,**v) for v in curve['points']])
+
+def key_for(path,body):
+    content=path+'\n'+json.dumps(body,sort_keys=True,separators=(',',':'))
+    return 'intel-decode-'+hashlib.sha256(content.encode()).hexdigest()
+
+def api(path,body=None,public=False):
+    # A fixed origin, no redirects and no key on anonymous catalog lookups.
+    headers={'Accept':'application/json'}
+    if not public:
+        key=os.getenv('INTELINSIDE_API_KEY')
+        require(key,'INTELINSIDE_API_KEY is required')
+        headers['Authorization']='Bearer '+key
+    if body is not None:
+        idem=key_for(path,body)
+        headers.update({'Idempotency-Key':idem,'Content-Type':'application/json'})
+        print('Idempotency key',idem,flush=True)
+    conn=http.client.HTTPSConnection(HOST,timeout=45)
+    try:
+        conn.request('GET' if body is None else 'POST','/api/v1'+path,
+                     body=None if body is None else json.dumps(body,sort_keys=True,separators=(',',':')).encode(),headers=headers)
+        r=conn.getresponse()
+        if r.status!=(200 if body is None else 201):
+            raise RuntimeError(f'HTTP {r.status} from {path}. Check account, scopes, rig and catalog before retrying.')
+        return json.loads(r.read())
+    finally: conn.close()
+
+def owned():
+    api('/me')
+    cursor=None
+    while True:
+        params=dict(owner='me',limit=100)
+        if cursor: params['cursor']=cursor
+        page=api('/rigs?'+urlencode(params))
+        yield from page['items']
+        cursor=page.get('nextCursor')
+        if not cursor: return
+
+def verify_rig(rig,device):
+    desired=proposal(device)
+    parts={x['hardwareId']:x['quantity'] for x in rig['components']}
+    require(all(parts.get(x['hardwareId'])==1 for x in desired['components']),'wrong CPU/GPU or more than one device')
+    require(desired['os'].split()[0].lower() in rig['os'].lower(),'OS mismatch')
+
+def write_json(path,obj):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+'\n')
+
+def export(points):
+    groups=defaultdict(list)
+    for p in points:
+        if p['device'] in ALLOWED: groups[p['run']].append(p)
+    curves={}
+    for run,rows in sorted(groups.items()):
+        p=rows[0]
+        curve=to_file(rows)
+        write_json(OUT/'rigs'/(p['device']+'.json'),proposal(p['device']))
+        write_json(OUT/'results'/'t8'/(p['date']+'-'+run+'-cb.json'),curve)
+        curves[run]=(p['device'],curve)
+    return curves
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--catalog',action='store_true',help='public read-only catalog check')
+    parser.add_argument('--run',help='one run such as beta-qwen30')
+    parser.add_argument('--rig',help='registered rig ID to check and use for this submission')
+    parser.add_argument('--check',action='store_true',help='authenticated read-only rig check')
+    parser.add_argument('--publish',action='store_true',help='publish this one curve to the public site')
+    parser.add_argument('--register',choices=sorted(ALLOWED),help='explicitly register a missing rig on the public site')
+    a=parser.parse_args()
+    points,_=collect()
+    curves=export(points)
+    print(f'Prepared {len(curves)} curves in intelinside/results/t8')
+    if a.register:
+        require(not (a.run or a.rig or a.check or a.publish),'rig creation must be a separate step')
+        require(any(d==a.register for d,c in curves.values()),'no measurements on that rig')
+        rig=proposal(a.register)
+        require(not any(x['name']==rig['name'] for x in owned()),'rig already registered')
+        print('Registered rig',api('/rigs',rig)['id'])
+        return
+    if a.catalog or a.publish or a.check:
+        cat=api('/catalog',public=True)
+        models={x['id'] for x in cat['models']}
+        for run,(_,curve) in curves.items():
+            print(run,'ready' if curve['model'] in models else 'catalog change needed',curve['model'])
+    if a.publish or a.check:
+        require(not (a.publish and a.check),'choose check or publish')
+        require(a.run in curves and a.rig,'select a single run and registered rig')
+        device,curve=curves[a.run]
+        require(curve['model'] in models,'missing catalog model, see catalog.patch')
+        matched=[r for r in owned() if str(r['id'])==a.rig]
+        require(len(matched)==1,'rig not found among owned rigs')
+        rig=api('/rigs/'+a.rig)
+        verify_rig(rig,device)
+        body=batch(curve,a.rig)
+        print('Target',rig['name'],a.rig,'operation',key_for('/results/batch',body))
+        if a.publish:
+            result=api('/results/batch',body)
+            require(len(result['items'])==len(body['items']),'unexpected result count, inspect account before retry')
+            for item in result['items']: print(item['id'],item['url'])
+            return
+    print('No records published.')
+
+if __name__=='__main__': main()
