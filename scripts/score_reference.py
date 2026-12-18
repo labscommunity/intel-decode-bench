@@ -3,18 +3,23 @@ import json
 
 from analyze import require, summarize, csv_write, collect, GRID, ROOT
 from compare import compare, fixed_demand
-from reference import SETTINGS, SPLIT, GPU
+from reference import SETTINGS, SPLIT, GPU, LOAD_SETTINGS, LOAD_GRID
 from workloads import REFERENCE, read
 
 RAW=ROOT/'raw/reference'
 
 
-def validate(path):
+def validate(path,load_study=False):
     info=json.loads((path/'run.json').read_text())
     dev=info['device']
     key=info['model_key']
     meta=REFERENCE[key]
     packet=read(key)
+    require(info.get('load_study',False)==load_study,'wrong reference track')
+    settings=dict(SETTINGS,language_model_only=key in SPLIT)
+    if load_study:
+        require(key in ('qwen14','qwen30'),'unexpected load study checkpoint')
+        settings.update(LOAD_SETTINGS)
     require(path.name.startswith(dev+'-'+key),'reference run identity')
     require(info['gpu']==GPU[dev] and info['gpu_count']==1,'reference GPU identity')
     name=info['name'].upper()
@@ -30,18 +35,18 @@ def validate(path):
     require(info['files']=={k:f.get('sha256',f.get('git')) for k,f in meta['files'].items()},'source files')
     require(info['engine']=='vllm' and info['driver'] and info['versions']['vllm'] and info['cuda'],'CUDA runtime')
     require(info['temperature']==0 and info['method']=='shared_decode' and
-            info['settings']==dict(SETTINGS,language_model_only=key in SPLIT),'reference settings')
+            info['settings']==settings,'reference settings')
     require(all(info[k]==packet[k] for k in ['input_ids_sha256','prompt_sha256']),'prompt identity')
     resolved=info['resolved']
     for k in ['max_num_seqs','max_num_batched_tokens','max_model_len']:
-        require(resolved[k]==SETTINGS[k],k)
+        require(resolved[k]==settings[k],k)
     require(resolved['world_size']==1 and not resolved['max_prefix'],'multi-rank or prefix reuse')
     require('bfloat16' in resolved['dtype'],'unexpected activation dtype')
     if key=='oss20': require('mxfp4' in str(resolved['quantization']).lower(),'missing MXFP4 expert weights')
     else: require(resolved['quantization'] is None,'unexpected quantization')
     text=(path/'worker.log').read_text()
     require('engine ready' in text and 'complete '+path.name in text,'incomplete reference')
-    rows,cohorts=summarize(path,info,'vllm',meta['repo'])
+    rows,cohorts=summarize(path,info,'vllm',meta['repo'],grid=LOAD_GRID if load_study else GRID,warm=64 if load_study else 32)
     for row in rows+cohorts:
         row.update(gpu=info['gpu'],gpu_count=1,weights=meta['weights'],method=info['method'],
                    version=info['versions']['vllm'],cuda=info['cuda'],driver=info['driver'])

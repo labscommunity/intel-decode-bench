@@ -17,6 +17,7 @@ import intelinside
 import report
 from score_reference import score
 from pair import scores as paired_scores
+from load_study import score_load
 
 
 def check_formats(curves, fileschema, openapi):
@@ -83,8 +84,9 @@ def main():
     analyze.save(points,cohorts)
     refs,ref_cohorts,pairs=score(points)
     paired=paired_scores(points)
+    load,scenarios=score_load(points,refs)
     curves=intelinside.export(points+refs)
-    dashboard.build(points,refs)
+    dashboard.build(points,refs,load,paired)
     report.build(points,refs,pairs)
     check_files(points,curves,refs)
     if a.file_schema: check_formats(curves,a.file_schema,a.openapi)

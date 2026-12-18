@@ -78,7 +78,7 @@ def check_run(path):
     return summarize(path,info,runtime,model['repo'].split('/')[1],window)
 
 
-def summarize(path,info,runtime,model_id,window=None):
+def summarize(path,info,runtime,model_id,window=None,grid=GRID,warm=32):
     key=info['model_key']
     dev=info['device']
     model=MODELS[key]
@@ -89,7 +89,7 @@ def summarize(path,info,runtime,model_id,window=None):
     packet=workload(key)
     require(prompts==packet['prompts'],'prompt replay mismatch')
     rows=[json.loads(l) for l in (path/'trace.jsonl').read_text().splitlines()]
-    expected=[(r,c) for r in range(-1,REPEATS) for c in (GRID if r==-1 or r%2==0 else GRID[::-1])]
+    expected=[(r,c) for r in range(-1,REPEATS) for c in (grid if r==-1 or r%2==0 else grid[::-1])]
     require([(r['rep'],r['c']) for r in rows]==expected,'incomplete or duplicate cohort')
     stamps=[datetime.fromisoformat(r['utc']) for r in rows]
     require(stamps==sorted(stamps) and stamps[0]>=datetime.fromisoformat(info['utc']),'cohort chronology')
@@ -98,7 +98,8 @@ def summarize(path,info,runtime,model_id,window=None):
     cohorts=[]
     base=dict(device=dev,key=key,runtime=runtime,model=model['name'],source=model['source'],revision=info['revision'],prompt_sha256=packet['prompt_sha256'],input_ids_sha256=packet['input_ids_sha256'],run=path.name)
     for row in rows:
-        m=validate_cohort(row,model_id)
+        assignment=[(j+max(0,row['rep']))%len(prompts) for j in range(row['c'])]
+        m=validate_cohort(row,model_id,grid=grid,warm=warm,assignment=assignment)
         if runtime in ('openvino-genai','vllm'):
             for st in row['streams']:
                 if runtime=='vllm':
@@ -113,7 +114,7 @@ def summarize(path,info,runtime,model_id,window=None):
     for c,group in series.items():
         rates=[m['decode_tps'] for m in group]
         ttfts=[t for m in group for t in m['ttft_ms']]
-        points.append(dict(**base,date=rows[4]['utc'][:10],concurrency=c,repeats=len(rates),input_tokens=PREFILL,output_tokens=OUTPUT,
+        points.append(dict(**base,date=rows[len(grid)]['utc'][:10],concurrency=c,repeats=len(rates),input_tokens=PREFILL,output_tokens=OUTPUT,
                 decode_tps=stats.median(rates),min_tps=min(rates),max_tps=max(rates),cv_pct=100*stats.stdev(rates)/stats.mean(rates),
                 per_stream_share=stats.median(rates)/c,wall_tps=stats.median(m['wall_tps'] for m in group),
                 median_ttft_ms=stats.median(ttfts),p95_ttft_ms=sorted(ttfts)[math.ceil(.95*len(ttfts))-1],

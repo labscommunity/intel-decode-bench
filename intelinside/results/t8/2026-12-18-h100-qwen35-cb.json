@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
+  "rig": "Lambda / NVIDIA H100 SXM 80GB / Ubuntu 24.04.5 LTS",
+  "component": "nvidia-h100-sxm-80gb",
+  "componentQuantity": 1,
+  "model": "qwen3-6-35b-a3b",
+  "quant": "bf16",
+  "runtime": "vllm",
+  "runtimeVersion": "0.35.0",
+  "runtimeFlags": "CUDA 13.0, TP=1, max_model_len 1024, max_num_seqs 16, max_num_batched_tokens 1024, gpu_memory_utilization 0.94, no prefix caching, greedy",
+  "revision": "v0.35.0",
+  "outputTokens": 256,
+  "decodeMethod": "engine",
+  "repeats": 5,
+  "promptCache": false,
+  "speculative": "none",
+  "runDate": "2026-12-18",
+  "modelRepo": "Qwen/Qwen3.6-35B-A3B",
+  "modelFile": "model-00001-of-00026.safetensors",
+  "modelSha256": "adee7bcb930aed22e0677e58d4873b48dadb1ed8001cb5c6a0487286eadb3478",
+  "notes": "One NVIDIA H100 SXM 80GB GPU, 221 GiB visible to guest, Ubuntu 24.04.5 LTS, GPU driver 580.105.08. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. Source checkpoint revision 345d467b117d1fd5eda9b879a5988de9ae5f47a7. The file digest identifies one verified weight shard. Every input ID was replayed. Per-token timings use local engine steps. Weights use BF16.",
+  "points": [
+    {
+      "inputTokens": 512,
+      "concurrency": 1,
+      "decodeTps": 259.1055270765276,
+      "decodeTpsMin": 259.0405139363796,
+      "decodeTpsMax": 259.7730703954459,
+      "ttftMs": 71.169
+    },
+    {
+      "inputTokens": 512,
+      "concurrency": 2,
+      "decodeTps": 445.0514744082261,
+      "decodeTpsMin": 443.98802630716455,
+      "decodeTpsMax": 447.81066424073174,
+      "ttftMs": 147.7515,
+      "decodeScope": "total"
+    },
+    {
+      "inputTokens": 512,
+      "concurrency": 4,
+      "decodeTps": 713.1124610765321,
+      "decodeTpsMin": 710.3409355723579,
+      "decodeTpsMax": 718.9154322443517,
+      "ttftMs": 177.54649999999998,
+      "decodeScope": "total"
+    },
+    {
+      "inputTokens": 512,
+      "concurrency": 8,
+      "decodeTps": 1123.099037423584,
+      "decodeTpsMin": 1110.4303028023987,
+      "decodeTpsMax": 1126.3547950292302,
+      "ttftMs": 340.214,
+      "decodeScope": "total"
+    }
+  ]
+}

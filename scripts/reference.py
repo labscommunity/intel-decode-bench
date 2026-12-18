@@ -21,6 +21,8 @@ from stage import ROOT, fetch, verify
 from workloads import REFERENCE, read
 
 GRID=(1,2,4,8)
+LOAD_GRID=(8,16,32,64)
+LOAD_SETTINGS=dict(max_num_seqs=64,max_num_batched_tokens=4096)
 SPLIT={'gemma12','qwen27','qwen35'}
 GPU={'h100':'H100 SXM 80GB', 'b200':'B200 SXM 180GB'}
 SETTINGS=dict(tensor_parallel_size=1,pipeline_parallel_size=1,max_model_len=1024,
@@ -131,7 +133,11 @@ def batch(engine, sampling, packet, indices, n, serial):
     return streams
 
 
-def run(label,key,download=False,suffix=''):
+def run(label,key,download=False,suffix='',load_study=False):
+    grid=LOAD_GRID if load_study else GRID
+    if load_study:
+        if key not in ('qwen14','qwen30'): raise ValueError('only the two Qwen3 controls')
+        suffix='-load'+suffix
     if (ROOT/'PAUSE').exists(): raise RuntimeError('PAUSE flag')
     device_check(label)
     folder,files=stage_reference(key,download)
@@ -146,6 +152,7 @@ def run(label,key,download=False,suffix=''):
     from vllm import EngineArgs, LLMEngine, SamplingParams
     import torch
     settings=dict(SETTINGS,language_model_only=key in SPLIT)
+    if load_study: settings.update(LOAD_SETTINGS)
     gpu=device_check(label)
     versions={pkg:metadata.version(pkg) for pkg in ['torch','transformers','vllm','tokenizers','triton']}
     info=dict(utc=stamp(),device=label,**gpu,os=platform.platform(),python=platform.python_version(),
@@ -153,6 +160,7 @@ def run(label,key,download=False,suffix=''):
               engine='vllm',versions=versions,cuda=torch.version.cuda,settings=settings,
               temperature=0,method='shared_decode',prompt_sha256=packet['prompt_sha256'],
               input_ids_sha256=packet['input_ids_sha256'])
+    if load_study: info['load_study']=True
     save(dest/'run.json',info)
     save(dest/'prompts.json',packet['prompts'])
     with (dest/'worker.log').open('x') as log:
@@ -178,8 +186,8 @@ def run(label,key,download=False,suffix=''):
         serial=0
         with (dest/'trace.jsonl').open('x',encoding='utf-8') as trace:
             for rep in range(-1,5):
-                n=32 if rep<0 else OUTPUT
-                for c in (GRID if rep<0 or rep%2==0 else GRID[::-1]):
+                n=(64 if load_study else 32) if rep<0 else OUTPUT
+                for c in (grid if rep<0 or rep%2==0 else grid[::-1]):
                     if (ROOT/'PAUSE').exists(): raise RuntimeError('PAUSE flag')
                     row=dict(utc=stamp(),model=spec['repo'],c=c,rep=rep,cap=n)
                     params=SamplingParams(n=1,temperature=0,max_tokens=n,skip_special_tokens=False)
@@ -200,8 +208,9 @@ if __name__=='__main__':
     p.add_argument('--download',action='store_true')
     p.add_argument('--stage-only',action='store_true')
     p.add_argument('--suffix',default='')
+    p.add_argument('--load-study',action='store_true',help='separate 8/16/32/64-request sensitivity run')
     args=p.parse_args()
     if args.stage_only:
         stage_reference(args.key,True)
     else:
-        run(args.gpu,args.key,args.download,args.suffix)
+        run(args.gpu,args.key,args.download,args.suffix,args.load_study)

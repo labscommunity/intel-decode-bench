@@ -39,3 +39,5 @@ Validate transfers before releasing compute or deleting scratch files. The colle
 ## Interpreting a comparison
 
 Each input, output length, model release and per-device load must match. The capacity table reports the exact ratio and integer ceiling. The lower and upper columns divide the extremes in opposite directions to show how a result near an integer boundary can shift by one or more PCs. In the fixed-demand columns a blank PC count means the tested allocations could not reach the reference with that many total requests. In that case `fixed_demand_tps` and `fixed_allocation` identify the best observed-load projection.
+
+For the optional [higher-concurrency check](PROTOCOL.md#larger-gpu-queues), append `--load-study` to the reference invocation for `qwen14` or `qwen30`. Run it as a separate process. The output directory ends in `-load`. Use `python3 scripts/import_run.py --load-study STAGING/h100-qwen30-load` after copying it back. Build again to regenerate the separate scenario table.

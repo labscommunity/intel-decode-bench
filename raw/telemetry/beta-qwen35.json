@@ -1,0 +1,13 @@
+{
+  "device": "beta",
+  "key": "qwen35",
+  "track": "OpenVINO GenAI",
+  "utc": "2026-12-18T21:11:10.2129623Z",
+  "scope": "One read-only Windows Performance Counters snapshot for the unique matching benchmark process. KiB values refer to system RAM and byte counts are reported without conversion by the GPU Process Memory provider.",
+  "FreePhysicalMemory_KiB": 8757648,
+  "TotalVisibleMemorySize_KiB": 33077508,
+  "SharedUsage_bytes": 19169722368,
+  "LocalUsage_bytes": 3048652800,
+  "DedicatedUsage_bytes": 0,
+  "TotalCommitted_bytes": 20275576832
+}

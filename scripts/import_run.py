@@ -3,13 +3,13 @@ import argparse, re, shutil, tempfile
 from pathlib import Path
 from analyze import check_run,ROOT
 
-def ingest(source, guard_log=None, reference=False):
+def ingest(source, guard_log=None, reference=False, load_study=False):
     folder=ROOT/'raw'
     validator=check_run
-    if reference:
+    if reference or load_study:
         from score_reference import validate,RAW
-        validator=validate
-        folder=RAW
+        validator=lambda d: validate(d,load_study)
+        folder=ROOT/"raw/load-study" if load_study else RAW
     folder.mkdir(parents=True,exist_ok=True)
     dest=folder/source.name
     if dest.exists(): raise FileExistsError(dest)
@@ -37,5 +37,8 @@ if __name__=='__main__':
     parser.add_argument('sources',type=Path,nargs='+')
     parser.add_argument('--guard-log',type=Path,help='required Lunar Lake controller output')
     parser.add_argument('--reference',action='store_true',help='validate as a CUDA capture')
+    parser.add_argument('--load-study',action='store_true',help='validate separate 8 to 64 stream CUDA captures')
     args=parser.parse_args()
-    for source in args.sources: ingest(source,args.guard_log,args.reference)
+    if sum([bool(args.guard_log),args.reference,args.load_study])>1:
+        parser.error('use one measurement track')
+    for source in args.sources: ingest(source,args.guard_log,args.reference,args.load_study)

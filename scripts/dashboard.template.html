@@ -6,6 +6,7 @@
 <title>Decode capacity • Cascadia</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;color:#112d40;background:#f6f8fa;margin:0;border-top:5px solid #164fc4;font-variant-numeric:tabular-nums}main{max-width:1110px;margin:0 auto;padding:2rem 4% 4rem}header,footer,.between{display:flex;justify-content:space-between;gap:15px;align-items:baseline;flex-wrap:wrap}header{border-bottom:1px solid #cbd6de;padding-bottom:1.2rem}.eyebrow{font-size:.74rem;letter-spacing:.11em;font-weight:750;color:#164fc4;text-transform:uppercase}h1,h2,p{margin:0}h1{font-size:clamp(2rem,4vw,3.1rem);letter-spacing:-.045em;line-height:1.12;margin:1.25rem 0 .5rem}h2{font-size:1.18rem;letter-spacing:-.015em;margin:0}p{color:#48606f}.lead{max-width:78ch;margin-bottom:1.5rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}section{border:1px solid #ccd7e0;border-radius:12px;padding:1.35rem;background:white}label,legend{font-weight:650;font-size:.88rem}select,input{display:block;background:white;color:inherit;font:inherit;border-radius:6px;padding:10px 12px;width:100%;border:1px solid #90a6b5;min-width:0;margin:.3rem 0 .85rem}fieldset{padding:0;border:0;margin:0 0 1rem;display:flex;gap:5px}legend{margin-bottom:.3rem;padding:0}fieldset label{flex:1;position:relative;cursor:pointer}fieldset input{position:absolute;opacity:0;height:1px;width:1px}fieldset span{display:block;padding:.5rem 0;text-align:center;border:1px solid #b9cbd9;border-radius:6px}fieldset input:checked+span{background:#154cc1;color:white;border-color:#154cc1}fieldset input:focus-visible+span{outline:3px solid #009ba3;outline-offset:2px}small,.sub{font-size:.845rem;color:#4b6675}.number{font-size:2.15rem;line-height:1.1;letter-spacing:-.03em;font-weight:720}em{font-size:.9rem;letter-spacing:0;font-weight:500;font-style:normal}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:1rem 0 1.3rem}.metrics small{display:block;margin-top:4px}.bar{height:15px;border-radius:2px;background:#dfe8f1;overflow:hidden}.bar b{height:100%;display:block;background:#6c91c5}.active .bar b{background:#064dc0}.row{display:grid;grid-template-columns:78px 1fr 67px;gap:8px;font-size:.9rem;margin:.75rem 0;align-items:center}.row span:last-child{text-align:right}.active{font-weight:700;color:#1248bf}.card{background:#0e3045;color:#fff;border-radius:8px;padding:1.2rem;margin-top:1.3rem}.card p{color:#d8e8ef;font-size:.91rem}.card .number{color:#8bf6dc;margin:.35rem 0 .55rem}.card small{color:#c0d5e2}#detail{border-top:1px solid #dbe1e7;margin-top:1.5rem;padding-top:1rem}.table{margin-top:1.2rem}.scroll{overflow:auto;margin:.5rem -2px}table{width:100%;border-collapse:collapse;font-size:.9rem;text-align:right}th,td{padding:.65rem .6rem;border-bottom:1px solid #d9e1e7;white-space:nowrap}th{text-align:right;background:#eff4fa;font-size:.8rem;color:#37536b}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:nth-child(3),th:nth-child(3){text-align:left}.pick{background:#e8f7f2;color:#005b4a;font-weight:600}.pick td{border-color:#b5e2d7}footer{font-size:.83rem;margin-top:1rem;color:#48606f}details{margin-top:1.25rem;padding:.8rem 0;border-bottom:1px solid #c5d0d9}summary{cursor:pointer;font-weight:650}details p{margin:.8rem auto .4rem 0;max-width:95ch}button{font:inherit;color:#164fc4;background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}button:hover{text-decoration-thickness:2px}@media(max-width:740px){.grid{grid-template-columns:1fr}main{padding-top:1.1rem}section{padding:1.05rem}.metrics .number{font-size:1.85rem}header{gap:.3rem}}@media print{body{background:white}section{break-inside:avoid}}
+[hidden]{display:none!important}#target[readonly]{background:#eef4f8;border-color:#d9e5ec}#sizing td:nth-child(n+4){font-weight:650;color:#006955}#sizing td:first-child{font-weight:600}.mini{max-width:245px;margin:0}.stack{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}#one{margin-top:.65rem;padding:.65rem .85rem;background:#eaf6f2;border-radius:5px;color:#0a584e}#fixed-title{margin-top:.95rem}#extra td:nth-child(3){text-align:right}.scroll:focus-visible{outline:3px solid #164fc4}@media(max-width:740px){.mini{max-width:100%}}
 </style>
 <main>
 <header><div class="eyebrow">Cascadia &nbsp; / &nbsp; Decode benchmark</div><div class="sub" id="date"></div></header>
@@ -26,15 +27,36 @@
 <div class="metrics"><div><div class="number" id="rate"></div><small>Aggregate tok/s</small></div><div><div class="number" id="share"></div><small>Tok/s per stream</small></div></div>
 <div class="eyebrow">Measured decode throughput</div>
 <div id="chart"></div>
-<p id="range" class="sub"></p>
+<p id="range" class="sub"></p><p id="one" class="sub"></p>
 <p id="detail" class="sub"></p>
 <div class="eyebrow" id="fixed-title"></div><p class="sub" id="fixed"></p>
 </section></div>
+<section class="table" id="matrix">
+<div class="stack"><h2>PCs needed to match one GPU</h2><select id="board" class="mini" aria-label="GPU in comparison table"></select></div>
+<p class="sub">Counts assume the same number of active requests on each device. Select a model to inspect the rates and the number of independent requests needed.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>System</th><th>GPU weights</th><th>1 stream</th><th>2 streams</th><th>4 streams</th><th>8 streams</th></tr></thead><tbody id="sizing"></tbody></table></div>
+<p class="sub">One-stream counts represent aggregate capacity for separate requests. More PCs cannot combine to speed up a single answer.</p>
+</section>
+<section class="table" id="gpuRates">
+<div class="between"><h2>NVIDIA measurements</h2><small>Median aggregate tok/s</small></div>
+<p class="sub">One accelerator per run with vLLM on CUDA. All primary comparisons use the same input IDs and request schedule on both platforms.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>Weights</th><th>1 stream</th><th>2 streams</th><th>4 streams</th><th>8 streams</th></tr></thead><tbody id="gpuRows"></tbody></table></div>
+</section>
 <section class="table">
 <div class="between"><h2>Intel measurements</h2><small>Median aggregate tok/s</small></div>
 <p class="sub">Select a model name to inspect the corresponding system.</p>
-<div class="scroll"><table><thead><tr><th>Model</th><th>System</th><th>Runtime</th><th>1 stream</th><th>2 streams</th><th>4 streams</th><th>8 streams</th><th>8 vs 1</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>System</th><th>Runtime</th><th>1 stream</th><th>2 streams</th><th>4 streams</th><th>8 streams</th><th>8 vs 1</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="sub">All Intel rows use INT4 weights. Differences across models include tokenizers, architecture and active parameter counts.</p>
+</section>
+<section class="table" id="checked" hidden>
+<div class="between"><h2>Two PCs serving together</h2><small>Alpha + Beta</small></div>
+<p class="sub">Measured from a single client clock over the local network. Expected throughput adds the separate medians at the same load per PC.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>Requests per PC</th><th>Total requests</th><th>Measured tok/s</th><th>Expected tok/s</th><th>Measured / expected</th></tr></thead><tbody id="pairRows"></tbody></table></div>
+</section>
+<section class="table" id="higher" hidden>
+<div class="between"><h2>Higher GPU concurrency</h2><small>Separate workload</small></div>
+<p class="sub">These runs allow up to 64 sequences and 4,096 scheduled tokens per step. The eight prompts repeat with prefix caching disabled. The eight-stream control uses this wider scheduler. These points stay out of the equal-load calculator.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>8 streams</th><th>16 streams</th><th>32 streams</th><th>64 streams</th><th>64 vs 8</th></tr></thead><tbody id="extra"></tbody></table></div>
 </section>
 <details><summary>Timing and assumptions</summary>
 <p>Each active request receives a 512-token text prompt and generates 256 tokens. Decode counts tokens arriving after the last stream starts decoding through the first stream to finish. Prefill and drain are excluded. The one-stream rate is 255 divided by the seconds between first and last token.</p>
@@ -67,7 +89,7 @@ function refresh(reset=true){
  $('detail').textContent='Median time to first token was '+(p.median_ttft_ms/1000).toFixed(2)+' s. Including prefill and drain, the rate was '+fmt(p.wall_tps)+' tok/s. '+(p.runtime==='cascadia'?'Timed via Cascadia’s local streaming API.':'Timed directly in OpenVINO GenAI.');
  $('chart').replaceChildren();const peak=Math.max(...g.map(x=>x.decode_tps));
  for(const x of g){const div=el('div','');div.className='row'+(x===p?' active':'');const b=el('div','');b.className='bar';const inner=el('b','');inner.style.width=(100*x.decode_tps/peak)+'%';b.append(inner);div.append(el('span',x.concurrency+' stream'+(x.concurrency>1?'s':'')),b,el('span',fmt(x.decode_tps)));$('chart').append(div)}
- const refs=data.references.filter(x=>x.key===k&&x.concurrency===chosen());
+ const refs=data.references.filter(x=>x.key===k&&x.concurrency===chosen()).sort((a,b)=>b.device.localeCompare(a.device));
  if(reset){
    const pref=$('reference').value;
    $('reference').replaceChildren();
@@ -80,6 +102,12 @@ function refresh(reset=true){
  if(ref) $('target').value=fmt(ref.decode_tps);
  $('tip').textContent=ref?'Measured on one '+ref.gpu+' using vLLM '+ref.version+' and '+ref.weights+'. Intel uses OpenVINO INT4. Input IDs match. The calculation uses unrounded rates.':'A value you enter is a scenario. Use a rate for the same model and load.';
  const target=ref?ref.decode_tps:$('target').valueAsNumber;
+ const single=ref&&data.references.find(x=>x.key===k&&x.device===ref.device&&x.concurrency===1);
+ $('one').hidden=!single;
+ if(single){
+  $('one').textContent='For one response, '+single.gpu+' generated '+fmt(single.decode_tps)+' tok/s, '+fmt(single.decode_tps/g[0].decode_tps)+'× this PC’s single-stream rate.';
+  if($('board').value!==ref.device){$('board').value=ref.device;matrix()}
+ }
  const frontier=data.fixed[p.run][p.concurrency], best=frontier.at(-1);
  $('fixed-title').textContent='With only '+p.concurrency+' active request'+(p.concurrency>1?'s':'');
  const limit='The highest projected rate at the tested loads is '+fmt(best.capacity)+' tok/s on '+best.pcs+' PC'+(best.pcs>1?'s':'')+'.';
@@ -91,7 +119,7 @@ function refresh(reset=true){
  $('estimate').textContent=n.toLocaleString()+' PC'+(n>1?'s':'');
  $('reason').textContent='At '+(n*p.concurrency).toLocaleString()+' simultaneous request'+(n*p.concurrency>1?'s':'')+', projected capacity is '+fmt(n*p.decode_tps)+' tok/s. Across the observed repeats, the estimate is '+(lo===hi?lo:lo+'–'+hi)+' PC'+(hi>1?'s':'')+'.';
  }else{$('estimate').textContent='—';$('reason').textContent='Enter a positive target to divide by the measured median and round up to whole PCs.'}
- for(const tr of $('rows').children)tr.classList.toggle('pick',tr.dataset.k===k&&tr.dataset.d===d);
+ for(const tr of document.querySelectorAll('#rows tr,#sizing tr'))tr.classList.toggle('pick',tr.dataset.k===k&&tr.dataset.d===d);
 }
 for(const k of Object.keys(data.models)){
  for(const d of Object.keys(data.hardware)){
@@ -101,8 +129,47 @@ for(const k of Object.keys(data.models)){
  for(const x of g)tr.append(el('td',fmt(x.decode_tps)));
  tr.append(el('td',fmt(g[3].decode_tps/g[0].decode_tps)+'×'));$('rows').append(tr)
  }}
-$('volume').textContent=rows.reduce((a,b)=>a+b.requests,0).toLocaleString()+' timed requests / '+rows.reduce((a,b)=>a+b.generated_tokens,0).toLocaleString()+' output tokens';
+const boards=[...new Map(data.references.map(p=>[p.device,p.gpu])).entries()].sort((a,b)=>b[0].localeCompare(a[0]));
+for(const [id,name] of boards)$('board').add(new Option(name,id));
+function matrix(){
+ const b=$('board').value;
+ $('sizing').replaceChildren();
+ for(const k of Object.keys(data.models)){
+  const gpu=data.references.filter(x=>x.device===b&&x.key===k);
+  if(!gpu.length)continue;
+  for(const d of Object.keys(data.hardware)){
+   const g=rows.filter(x=>x.device===d&&x.key===k);if(!g.length)continue;
+   const tr=el('tr','');tr.dataset.k=k;tr.dataset.d=d;
+   const btn=el('button',data.models[k]);
+   btn.onclick=()=>{
+    $('model').value=k;systems(d);refresh();$('reference').value=b;refresh(false);$('model').focus()
+   };
+   const td=el('td','');td.append(btn);tr.append(td,el('td',label(d)),el('td',gpu[0].weights));
+   for(const pc of g){
+    const ref=gpu.find(r=>r.concurrency===pc.concurrency);const count=Math.ceil(ref.decode_tps/pc.decode_tps);
+    const cell=el('td',count.toString());cell.title=fmt(ref.decode_tps)+' / '+fmt(pc.decode_tps)+' → '+count+' PCs';tr.append(cell)
+   }$('sizing').append(tr)
+  }
+ }
+}
+$('board').onchange=()=>{matrix(); if([...$('reference').options].some(x=>x.value===$('board').value)){$('reference').value=$('board').value;refresh(false)}};
+matrix();
+for(const k of Object.keys(data.models)){
+ for(const [id,name] of boards){
+  const g=data.references.filter(x=>x.key===k&&x.device===id);
+  if(g.length){const tr=el('tr','');tr.append(el('td',data.models[k]),el('td',name),el('td',g[0].weights));for(const x of g)tr.append(el('td',fmt(x.decode_tps)));$('gpuRows').append(tr)}
+  const h=data.loadStudy.filter(x=>x.key===k&&x.device===id);
+  if(h.length){$('higher').hidden=false;const tr=el('tr','');tr.append(el('td',data.models[k]),el('td',name));for(const x of h)tr.append(el('td',fmt(x.decode_tps)));tr.append(el('td',fmt(h.at(-1).vs_internal_eight)+'×'));$('extra').append(tr)}
+ }
+}
+for(const p of data.paired){
+ $('checked').hidden=false;const tr=el('tr','');
+ for(const val of [data.models[p.key],p.per_pc,p.total_concurrency,fmt(p.paired_tps),fmt(p.projected),fmt(100*p.ratio)+'%'])tr.append(el('td',String(val)));
+ $('pairRows').append(tr)
+}
+const mainRows=rows.concat(data.references);
+$('volume').textContent=mainRows.reduce((a,b)=>a+b.requests,0).toLocaleString()+' primary timed requests / '+mainRows.reduce((a,b)=>a+b.generated_tokens,0).toLocaleString()+' output tokens';
 $('model').onchange=()=>{systems($('pc').value);refresh()};$('pc').onchange=()=>refresh();$('target').oninput=()=>refresh(false);
 $('reference').onchange=()=>{$('target').value='';refresh(false)};
-document.querySelectorAll('[name=load]').forEach(x=>x.onchange=()=>refresh());systems('beta');refresh();
+document.querySelectorAll('[name=load]').forEach(x=>x.onchange=()=>refresh());systems('alpha');refresh();
 </script></html>
