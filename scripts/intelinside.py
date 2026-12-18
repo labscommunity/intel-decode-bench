@@ -264,14 +264,11 @@ def verify_rig(rig, device):
     )
 
 
-def catalog_gaps(catalog, dev, curve):
+def catalog_gaps(catalog, dev, curve=None):
     hw = HW[dev]
-    wanted = {
-        "hardware": [part["hardwareId"] for part in proposal(dev)["components"]],
-        "models": [curve["model"]],
-        "quants": [curve["quant"]],
-        "runtimes": [curve["runtime"]],
-    }
+    wanted = {"hardware": [part["hardwareId"] for part in proposal(dev)["components"]]}
+    if curve is not None:
+        wanted.update(models=[curve["model"]], quants=[curve["quant"]], runtimes=[curve["runtime"]])
     missing = [
         entry
         for category, ids in wanted.items()
@@ -387,6 +384,8 @@ def main():
         )
         require(any(d == a.register for d, c in curves.values()), "no measurements on that rig")
         rig = proposal(a.register)
+        gaps = catalog_gaps(api("/catalog", public=True), a.register)
+        require(not gaps, "rig hardware missing from the live catalog: " + ", ".join(gaps))
         require(not any(x["name"] == rig["name"] for x in owned()), "rig already registered")
         print("Registered rig", api("/rigs", rig)["id"])
         return

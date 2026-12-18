@@ -116,6 +116,23 @@ class LoadControls(unittest.TestCase):
         self.assertEqual(rows[-1]["projected"], a[-1]["decode_tps"] + b[-1]["decode_tps"])
         self.assertAlmostEqual(rows[-1]["ratio"], 0.990845245635, places=9)
 
+    def test_dense_pair_and_prespecified_confirmation(self):
+        for key, rates, percent in [
+            ("qwen14", [14.55, 28.62, 55.88, 108.04], 100.7),
+            ("oss20", [46.19, 67.61, 89.01, 139.61], 101.0),
+        ]:
+            sources = []
+            for pc in ("alpha", "beta"):
+                sources.extend(check_run(ROOT / f"raw/{pc}-{key}")[0])
+            rows, cohorts = verify(ROOT / "raw/pairs" / key, sources)
+            self.assertEqual([round(row["paired_tps"], 2) for row in rows], rates)
+            self.assertEqual(round(100 * rows[-1]["ratio"], 1), percent)
+            self.assertEqual(sum(row["requests"] for row in rows), 150)
+            timed = [c for c in cohorts if c["repeat"] >= 0]
+            self.assertEqual(len(timed), 20)
+            if key == "oss20":
+                self.assertAlmostEqual(min(c["min_overlap"] for c in timed), 187 / 255)
+
     def test_failed_paired_warmups_retain_original_checks(self):
         from analyze import validate_cohort
 

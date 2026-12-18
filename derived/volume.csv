@@ -40,5 +40,6 @@ primary_pc,lunar-oss20,oss20,lunar,20,75,38400,19200
 primary_pc,lunar-qwen14,qwen14,lunar,20,75,38400,19200
 primary_pc,lunar-qwen27-ov-dynamic,qwen27,lunar,20,75,38400,19200
 primary_pc,lunar-qwen30,qwen30,lunar,20,75,38400,19200
+two_pcs,pairs/oss20,oss20,alpha+beta,20,150,76800,38400
 two_pcs,pairs/qwen14,qwen14,alpha+beta,20,150,76800,38400
 two_pcs,pairs/qwen30,qwen30,alpha+beta,20,150,76800,38400

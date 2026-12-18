@@ -51,17 +51,20 @@ One client sent distinct prompts to Alpha and Beta over the local network and ti
 | Model | 4 per PC, 8 total | 8 per PC, 16 total | Sum at 8 per PC | Measured / sum |
 | --- | ---: | ---: | ---: | ---: |
 | Qwen3 14B | 55.88 | 108.04 | 107.34 | 100.7% |
+| gpt-oss-20b | 89.01 | 139.61 | 138.24 | 101.0% |
 | Qwen3 30B-A3B Instruct 2507 | 135.69 | 197.89 | 199.71 | 99.1% |
+
+For gpt-oss, two short warm-ups and one later measured attempt failed the overlap requirement. The predeclared confirmation passed with the same scoring rule. The [excluded attempts](docs/EXCLUSIONS.md) remain available. These failures matter when planning for variability.
 
 See the [paired medians](derived/paired.csv) and [all paired cohorts](derived/paired-cohorts.csv) for the four loads. These physical tests cover one Linux PC and one Windows PC. They cannot establish how efficiently ten identical machines would share traffic.
 
 ## Evidence and tools
 
-The [data guide](docs/DATA.md) explains the tables, units, joins and calculation for a single result.
+The [data guide](docs/DATA.md) explains the tables, units and calculations. Its [mixed-load example](docs/DATA.md#how-much-simultaneous-work-would-fill-the-gap) shows why ten Alpha PCs at 70 simultaneous requests could just reach the H100 target under ideal conditions. A 1% loss from that sum would erase the margin.
 
 - Download [the calculator](report/capacity.html) as a raw file and open it locally. It works offline. Choose a measured GPU or a custom target. Adjust the fraction of throughput retained to allow for routing overhead. For example, Qwen3 30B at 90% of the summed Alpha rates requires 11 PCs to match the eight-stream H100 measurement. This scenario is separate from the measured two-PC result.
 - [Intel medians](derived/summary.csv), [NVIDIA medians](derived/reference.csv) and [capacity estimates](derived/capacity.csv) cover 1, 2, 4 and 8 streams. The capacity table includes unrounded ratios, observed sensitivity, simultaneous requests needed and the fixed-demand calculation.
-- [Run inventory](derived/volume.csv) counts timed cohorts, requests and tokens separately for the primary results, follow-up tests and paired runs. Calibration, warm-ups and failed attempts are excluded.
+- The [run inventory](derived/volume.csv) counts 2,250 primary requests, 3,975 single-device control requests and 450 paired requests. Together these produced 1,708,800 output tokens in 6,675 timed requests. Calibration, warm-ups and failed attempts are excluded.
 - [Intel cohorts](derived/cohorts.csv) and [NVIDIA cohorts](derived/reference-cohorts.csv) include warm-ups. [Raw evidence](raw) contains engine settings, original timings and outputs. [Workload packets](workloads) hold the prompts and checked input IDs.
 - [Direct engine control](derived/engine-control.csv) times the same Qwen3 30B export on Alpha through OpenVINO GenAI. At eight streams it delivered 103.39 tokens/s, up 0.76% from the Cascadia API result. This puts the ratio at 8.993 and the rounded estimate at [nine PCs](derived/engine-capacity.csv). Nine such replicas would have less than 0.1% nominal headroom. Use ten for the streamed comparison.
 - [Prompt controls](derived/chat-control.csv) and [output checks](derived/output-checks.csv) track Qwen3 14B's tendency to continue the numbered list with numbers alone. With the official one-turn chat template, every response contained words. At eight streams Alpha delivered 54.69 tokens/s and the H100 delivered 689.35. Both prompt formats project to [13 Alpha PCs](derived/chat-capacity.csv) for H100. Under chat, GH200 reached 815.04 tokens/s across eight and the estimate moved from 16 to 15 Alphas. Quadro reached 282.91 and still projects to six PCs.

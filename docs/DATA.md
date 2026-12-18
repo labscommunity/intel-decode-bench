@@ -8,6 +8,17 @@ For `qwen30`, `alpha`, `H100 SXM 80GB` and `8`, the two unrounded medians give a
 
 This estimate gives eight streams to the GPU and **eight to each PC**. That means 80 requests on ten PCs. For only eight requests in all, even the fastest tested split would provide just 264.46 tokens/s. At one stream the two measured rates are 33.06 and 217.62. A count of seven at one stream describes the summed capacity to handle seven different answers. It cannot accelerate any one answer.
 
+### How much simultaneous work would fill the gap?
+
+Eighty requests would keep all ten PCs at the eight-stream load. A mix of lighter and heavier loads can reach the GPU target with fewer requests under ideal conditions. For this example we hold the number of Alpha replicas fixed, restrict each PC to the measured 1, 2, 4 or 8 streams, and add the medians without routing loss. The [calculation](../tests/test_reference.py) checks every distinct allocation on those hosts.
+
+| Qwen3 30B target at eight streams | Alpha PCs | Fewest simultaneous requests on this grid | Allocation | Projected tok/s | Best with fewer requests |
+| --- | ---: | ---: | --- | ---: | ---: |
+| H100 SXM, 929.80 tok/s | 10 | 70 | Eight PCs at 8, one at 4 and one at 2 | 938.79 | 927.96 |
+| GH200, 1,052.17 tok/s | 11 | 80 | Nine PCs at 8 and two at 4 | 1,063.27 | 1,041.40 |
+
+For the H100 comparison the 70-request mix has less than 1% headroom. Losing 1% of that sum drops it below the target. These are illustrative projections. Untested loads, uneven response lengths, arrival timing and scheduling overhead can change the result. The PDF compares the same load per device throughout.
+
 ## Find the right table
 
 All tables below are in [derived](../derived). Keep independent experiments separate when filtering.

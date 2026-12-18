@@ -80,7 +80,7 @@ All three checks passed in isolation. These checks do not confirm the identity, 
 ## API
 
 1. For an approved public submission, sign in at [API keys](https://www.intelinside.ai/settings/api-keys), create a read/write personal key and provide it to the process as `INTELINSIDE_API_KEY`. Never put it in a result file, shell command history or Git.
-2. Use the registered rig for the actual unit. Review the JSON under `intelinside/rigs`. If the right rig is missing, `python3 scripts/intelinside.py --register beta` publishes that one rig and prints its ID. Registration is separate from measurements. The script does not assume a previously published 32 GB NUC with different memory or OS is this machine.
+2. Use the registered rig for the actual unit. Review the JSON under `intelinside/rigs`. If the right rig is missing, `python3 scripts/intelinside.py --register beta` publishes that one rig and prints its ID. It first checks for the required hardware in the live catalog and stops if any ID is missing. Registration is separate from measurements. The script does not assume a previously published 32 GB NUC with different memory or OS is this machine.
 3. An authenticated preflight reads the account, catalog, owned rigs, and selected rig. The next example uses a shell variable containing the actual numeric rig ID. Replace the run slug when uploading other models. The first command is read-only. The second publishes one curve.
 
 ```sh

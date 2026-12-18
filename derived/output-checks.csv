@@ -40,5 +40,6 @@ load-study,h100-qwen30-load,600,100,0,135.0,1271.0
 pc-load,alpha-qwen14-load,600,28,572,0.0,256.0
 pc-load,alpha-qwen30-load,600,451,0,134.0,1294.0
 engine-control,alpha-qwen30-ov-engine,75,63,0,132,1287
+pairs,oss20,150,119,0,96.0,1234.0
 pairs,qwen14,150,21,128,0.0,256.0
 pairs,qwen30,150,96,0,132.0,1287.0

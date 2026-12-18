@@ -84,6 +84,8 @@ The first 192-token gpt-oss setup passed every warm-up. Later, a timed single-st
 
 Both Qwen models passed all four warm-ups and 20 timed cohorts. At eight requests on each PC, [the measured Qwen3 14B median](../derived/paired.csv) was 108.04 tokens/s. The 107.34 tokens/s sum of isolated medians lies inside the observed range of 106.68 to 108.24. The 0.7% difference provides no evidence of a benefit from adding network transport. The Qwen3 30B paired median was 197.89 tokens/s, 0.9% below its 199.71 tokens/s sum.
 
+The [gpt-oss confirmation](../raw/pairs/oss20) passed all four 192-token warm-ups and 20 timed cohorts. At eight requests per PC it delivered 139.61 tokens/s, versus an isolated sum of 138.24. The five paired observations ranged from 137.18 to 141.70 tokens/s. The closest approach to the 70% minimum in a timed cohort was 187 of 255 tokens, or 73.3%, at one request per PC. That cohort remained in the sample. The successful confirmation measures throughput under a common decode interval. It does not establish that every attempt will maintain that overlap.
+
 For a fresh test, stage the matching models, scripts and configuration on the two idle workers in the `intel-decode-bench` directory under each account’s home folder. Both workers must already pass their single-device checks. Use a controller with the corresponding individual results and no existing pair directory for the selected model.
 
 ~~~sh

@@ -151,6 +151,18 @@ class PublicFormats(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     intelinside.main()
 
+    def test_missing_gpu_blocks_registration_before_account_access(self):
+        with (
+            patch.object(intelinside, "api", return_value={"hardware": []}) as api,
+            patch.object(intelinside, "collect_study"),
+            patch.object(intelinside, "export", return_value={"gh200-qwen14": ("gh200", {})}),
+            patch("sys.stdout", new=io.StringIO()),
+            patch("sys.argv", ["intelinside.py", "--register", "gh200"]),
+        ):
+            with self.assertRaisesRegex(ValueError, "nvidia-gh200-96gb"):
+                intelinside.main()
+            api.assert_called_once_with("/catalog", public=True)
+
     def test_exact_match_before_upload(self):
         rig = intelinside.proposal("beta")
         intelinside.verify_rig(rig, "beta")

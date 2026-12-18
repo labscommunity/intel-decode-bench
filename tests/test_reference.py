@@ -5,6 +5,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+from itertools import combinations_with_replacement
+from math import fsum
 from pathlib import Path
 from unittest.mock import patch
 
@@ -44,6 +46,28 @@ class Reference(unittest.TestCase):
             ("nvidia-h100-sxm-80gb", "bf16", "vllm"),
         )
         self.assertNotIn("OpenVINO IR", curve["notes"])
+
+    def test_qwen30_mixed_load_examples(self):
+        pcs, _ = check_run(ROOT / "raw/alpha-qwen30")
+        rates = {p["concurrency"]: p["decode_tps"] for p in pcs}
+        for name, count, expected, best, below in [
+            ("h100", 10, (2, 4) + (8,) * 8, 938.79, 927.96),
+            ("gh200", 11, (4, 4) + (8,) * 9, 1063.27, 1041.40),
+        ]:
+            ref, cohorts = score_reference.validate(ROOT / "raw/reference" / f"{name}-qwen30")
+            target = score_reference.matched(pcs, ref, cohorts)[-1]
+            self.assertEqual(target["replicas"], count)
+            allocations = [
+                (sum(load), fsum(rates[n] for n in load), load)
+                for load in combinations_with_replacement(sorted(rates), count)
+            ]
+            fewest = min(n for n, total, _ in allocations if total >= target["reference_tps"])
+            rate, loads = max((r, c) for n, r, c in allocations if n == fewest)
+            self.assertEqual(loads, expected)
+            self.assertEqual(round(rate, 2), best)
+            self.assertEqual(round(max(r for n, r, c in allocations if n < fewest), 2), below)
+            if name == "h100":
+                self.assertLess(rate * 0.99, target["reference_tps"])
 
     def test_reject_different_token_id(self):
         trace = self.path / "trace.jsonl"
