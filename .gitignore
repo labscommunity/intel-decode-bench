@@ -1,0 +1,16 @@
+.work/
+.venv/
+__pycache__/
+.DS_Store
+*.gguf
+.env*
+*.pem
+bin/
+models/
+deps/
+rt/
+cache/
+cascadia.zip
+cascadia.tgz
+py/
+*.part

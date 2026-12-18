@@ -1,0 +1,486 @@
+{
+  "gemma12": {
+    "name": "Gemma 4 12B IT",
+    "architecture": "Dense",
+    "source": "google/gemma-4-12B-it",
+    "repo": "OpenVINO/gemma-4-12B-it-int4-ov",
+    "revision": "8c01ef52dcdd15d7de6cfc07dcbeafdb4069cbde",
+    "catalog": "gemma-4-12b",
+    "files": {
+      "chat_template.jinja": {
+        "bytes": 18683,
+        "git": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd"
+      },
+      "config.json": {
+        "bytes": 4337,
+        "git": "2c91189d331357f63f6e5441ac1baf12c37030f1"
+      },
+      "generation_config.json": {
+        "bytes": 255,
+        "git": "683ff35821c0d9c1e16d21e6b24d96494194db5f"
+      },
+      "openvino_config.json": {
+        "bytes": 1151,
+        "git": "46fd6cfdb0f8760d16982323a400a50126b68946"
+      },
+      "openvino_detokenizer.bin": {
+        "bytes": 4413547,
+        "sha256": "461919bda7b546453e903052588c578e3e94e9e8215b7cec07cb00cb97459d13"
+      },
+      "openvino_detokenizer.xml": {
+        "bytes": 30009,
+        "git": "780b5c7f1d66393012fe12dcf72e3d42f5f52633"
+      },
+      "openvino_language_model.bin": {
+        "bytes": 6886193364,
+        "sha256": "7a0af416fb375f25aa9e4d5a4d4240c5e07a0b8c572ae4b096e463607c9a54c6"
+      },
+      "openvino_language_model.xml": {
+        "bytes": 5832177,
+        "git": "36428de338c54e927f418736bbbf4999dc05e7c3"
+      },
+      "openvino_text_embeddings_model.bin": {
+        "bytes": 1007157256,
+        "sha256": "95e2c67d083c07ee76ee4b4acfb65ce199f60033e592afd65a66d68570d4b01e"
+      },
+      "openvino_text_embeddings_model.xml": {
+        "bytes": 7121,
+        "git": "3716083fc6e718a0f1967a9d7e8b60b1c87f3a40"
+      },
+      "openvino_tokenizer.bin": {
+        "bytes": 17270350,
+        "sha256": "72cc61385a142c29a1ea37125b9d7a4c5775fe8386a5f6db1dd1108ea5ec1361"
+      },
+      "openvino_tokenizer.xml": {
+        "bytes": 46978,
+        "git": "99b711693a54abaf81ed898433302ea08dde111c"
+      },
+      "openvino_vision_embeddings_model.bin": {
+        "bytes": 50033604,
+        "sha256": "bc50a09bf2e5ff0f31711fcc0450ffa4b2c4f2f0ef61fc7636c915081c8f3a78"
+      },
+      "openvino_vision_embeddings_model.xml": {
+        "bytes": 37054,
+        "git": "c6effa71d4aa7bc422d12ed942f0af1b281bcdc1"
+      },
+      "preprocessor_config.json": {
+        "bytes": 383,
+        "git": "d66e39f854f7a1ad33981d4158d7e025f88d0b37"
+      },
+      "processor_config.json": {
+        "bytes": 1382,
+        "git": "b889adcd78015bf5a0139438c5fb0b7067529a61"
+      },
+      "tokenizer.json": {
+        "bytes": 32169626,
+        "sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"
+      },
+      "tokenizer_config.json": {
+        "bytes": 3736,
+        "git": "bc3271eddabd38c982a63cb086d858430150a828"
+      }
+    }
+  },
+  "qwen14": {
+    "name": "Qwen3 14B",
+    "architecture": "Dense",
+    "source": "Qwen/Qwen3-14B",
+    "repo": "OpenVINO/Qwen3-14B-int4-ov",
+    "revision": "f66026cfbcb3dac3e26d24f208a6bb79ab4b0754",
+    "catalog": "qwen3-14b",
+    "files": {
+      "added_tokens.json": {
+        "bytes": 707,
+        "git": "b54f9135e44c1e81047e8d05cb027af8bc039eed"
+      },
+      "config.json": {
+        "bytes": 768,
+        "git": "71ab7eccffe2e4e91ba258ed68996b2b66f7abdd"
+      },
+      "generation_config.json": {
+        "bytes": 214,
+        "git": "e4f1d3193e99a3e5d7047edf56e93a6e933fa31b"
+      },
+      "merges.txt": {
+        "bytes": 1671853,
+        "git": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+      },
+      "openvino_detokenizer.bin": {
+        "bytes": 2189717,
+        "sha256": "d73093f72c80ebcaffb76a192727170ecd3c6a06c4df52df0e76b3f70ad9d7f7"
+      },
+      "openvino_detokenizer.xml": {
+        "bytes": 11383,
+        "git": "0d925a6cd57936b92276d93d4331b4955b48ffc6"
+      },
+      "openvino_model.bin": {
+        "bytes": 9703746396,
+        "sha256": "dc60c5631d7c316d57e5908f9d705e00b036e9ce4f52d598e5cd132a901e90e1"
+      },
+      "openvino_model.xml": {
+        "bytes": 4066925,
+        "git": "cf84260c491dfcb3c8178c2a43f72b8fb28100bd"
+      },
+      "openvino_tokenizer.bin": {
+        "bytes": 5588868,
+        "sha256": "1e31f7285e95a4d08f1e5516c5099f96e169253100b4919db936990fa1923395"
+      },
+      "openvino_tokenizer.xml": {
+        "bytes": 27343,
+        "git": "cfa5264c4a189d1c5f3d3f7235979dd2a1d10914"
+      },
+      "special_tokens_map.json": {
+        "bytes": 613,
+        "git": "ac23c0aaa2434523c494330aeb79c58395378103"
+      },
+      "tokenizer.json": {
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      "tokenizer_config.json": {
+        "bytes": 9706,
+        "git": "7345216a0785dc7086e8c245b2a9d3896ce2b756"
+      },
+      "vocab.json": {
+        "bytes": 2776833,
+        "git": "4783fe10ac3adce15ac8f358ef5462739852c569"
+      }
+    }
+  },
+  "oss20": {
+    "name": "gpt-oss-20b",
+    "architecture": "MoE",
+    "source": "openai/gpt-oss-20b",
+    "repo": "OpenVINO/gpt-oss-20b-int4-ov",
+    "revision": "720be2cec117d8578e5c47e747c32b658c8facca",
+    "catalog": "gpt-oss-20b",
+    "files": {
+      "chat_template.jinja": {
+        "bytes": 20016,
+        "git": "8549cdf1beea24d84bbe7ae1532e3702ce26e663"
+      },
+      "chat_template_original.jinja": {
+        "bytes": 16738,
+        "git": "dc7bb11927d29f653ba2740f2db2c688fd77592f"
+      },
+      "config.json": {
+        "bytes": 1611,
+        "git": "f3425b1cea79e05a2ddf2d4449e79228e7edcc1c"
+      },
+      "generation_config.json": {
+        "bytes": 187,
+        "git": "037a20fdbca716abbf535011560febdf871f5b7e"
+      },
+      "openvino_detokenizer.bin": {
+        "bytes": 2998227,
+        "sha256": "9f21b49433a0387e6838c539fcbd7be5d5ad460e640f59d7f73c67f0fc75e824"
+      },
+      "openvino_detokenizer.xml": {
+        "bytes": 26795,
+        "git": "08e32286ad183b648835ad3c98432c3efd688b20"
+      },
+      "openvino_model.bin": {
+        "bytes": 12576651045,
+        "sha256": "49e73e0793becee91acda2a1cb0914dc6e5a7a7d9ba909670f0c73331994188f"
+      },
+      "openvino_model.xml": {
+        "bytes": 2953546,
+        "git": "259c932f1903e8680669e11cef3e54bd25ca4df7"
+      },
+      "openvino_tokenizer.bin": {
+        "bytes": 13360496,
+        "sha256": "d86a5a328fbc3735862807af0692379f7d1677781b3bc7db6063ef93d308b213"
+      },
+      "openvino_tokenizer.xml": {
+        "bytes": 42708,
+        "git": "6c1ea560a2105047691633d49649db358f43efdc"
+      },
+      "special_tokens_map.json": {
+        "bytes": 440,
+        "git": "6274cc1bd159aa75de771315558e5cac7dd8bea0"
+      },
+      "tokenizer.json": {
+        "bytes": 27868174,
+        "sha256": "0614fe83cadab421296e664e1f48f4261fa8fef6e03e63bb75c20f38e37d07d3"
+      },
+      "tokenizer_config.json": {
+        "bytes": 4200,
+        "git": "c021cddb0a9dd35b1bf83a9f145be2d9b3757891"
+      }
+    }
+  },
+  "qwen27": {
+    "name": "Qwen3.6 27B",
+    "architecture": "Dense",
+    "source": "Qwen/Qwen3.6-27B",
+    "repo": "OpenVINO/Qwen3.6-27B-int4-ov",
+    "revision": "423882015f31bcc8a376400ba2f9f5a4d53ab4c5",
+    "catalog": "qwen3-6-27b",
+    "files": {
+      "chat_template.jinja": {
+        "bytes": 7764,
+        "git": "a8755d827c0a7b614c246c4060dfd58ab352a8ff"
+      },
+      "config.json": {
+        "bytes": 3679,
+        "git": "afeb54fcb230c1825e199a81815557d9b5823429"
+      },
+      "generation_config.json": {
+        "bytes": 213,
+        "git": "a0d4001bad40ed354df8a2fd3a4fd30676635bce"
+      },
+      "openvino_config.json": {
+        "bytes": 1827,
+        "git": "0c28707431e7fb49dca74e3532257e666c556bca"
+      },
+      "openvino_detokenizer.bin": {
+        "bytes": 3828184,
+        "sha256": "48fc2c6a7a1056994982911eb9695826acef933c3d742364c56d16317a0b2a79"
+      },
+      "openvino_detokenizer.xml": {
+        "bytes": 15551,
+        "git": "cac21b37b67a6fc3cccec2aa2c6774a3050ccdc2"
+      },
+      "openvino_language_model.bin": {
+        "bytes": 13929177378,
+        "sha256": "eba144147b97a2485ae7701f10a418ce669b145325a8f96c46e1bc4c16ca26ea"
+      },
+      "openvino_language_model.xml": {
+        "bytes": 9745648,
+        "git": "e42f0461ebf68d21ef611637c1a260e756862ddf"
+      },
+      "openvino_text_embeddings_model.bin": {
+        "bytes": 1271895044,
+        "sha256": "f02bb129e4912fe6f6724da7e2d64f202684dc3fba360244626fea4ba29fb8aa"
+      },
+      "openvino_text_embeddings_model.xml": {
+        "bytes": 5950,
+        "git": "84a19128462801f1b0eef00a3447a6f962887422"
+      },
+      "openvino_tokenizer.bin": {
+        "bytes": 9631159,
+        "sha256": "7f883a0f82b46da4e794729c429e38193411392d21faefd549cdac956631ea97"
+      },
+      "openvino_tokenizer.xml": {
+        "bytes": 34138,
+        "git": "f6a9c47067db344d6e89115aad14e2319ba9af9a"
+      },
+      "openvino_vision_embeddings_merger_model.bin": {
+        "bytes": 457529956,
+        "sha256": "b3986801bf93dbf0871da05be045429cbadfffbc5b6006d042a3e4961089b85a"
+      },
+      "openvino_vision_embeddings_merger_model.xml": {
+        "bytes": 1330748,
+        "git": "6ae9270ad0c6b8e66cacd6a98b6efaa5314587ce"
+      },
+      "openvino_vision_embeddings_model.bin": {
+        "bytes": 1776440,
+        "sha256": "7af806e6ebf378e26ad3c34258999b30b100c55cfea1f4dc2b38f1537425919f"
+      },
+      "openvino_vision_embeddings_model.xml": {
+        "bytes": 8640,
+        "git": "f0dd177b26c8cbd62516c13dc991ca3395cd956e"
+      },
+      "openvino_vision_embeddings_pos_model.bin": {
+        "bytes": 2658820,
+        "sha256": "736234aba414e875f22c0e604188ee27c7667be5bebbcbb0c90a1969b3c6b2a5"
+      },
+      "openvino_vision_embeddings_pos_model.xml": {
+        "bytes": 5917,
+        "git": "a2d3c7b5a4c5058f03773294917a7d4aa578e85a"
+      },
+      "preprocessor_config.json": {
+        "bytes": 482,
+        "git": "be0d97d66db8dcf3e2af39c4eea4fb204b79efa5"
+      },
+      "processor_config.json": {
+        "bytes": 1300,
+        "git": "7ad6acdf4203f22b7b990e36ccc3a1fe38563d5e"
+      },
+      "tokenizer.json": {
+        "bytes": 19989343,
+        "sha256": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+      },
+      "tokenizer_config.json": {
+        "bytes": 1140,
+        "git": "541f6c47f2feadecb8b5e1381446e252f4054e8d"
+      }
+    }
+  },
+  "qwen30": {
+    "name": "Qwen3 30B-A3B Instruct 2507",
+    "architecture": "MoE",
+    "source": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "repo": "OpenVINO/Qwen3-30B-A3B-Instruct-2507-int4-ov",
+    "revision": "9268a085a48d496cce87d569f008975258bb70df",
+    "catalog": "qwen3-30b-a3b-instruct-2507",
+    "files": {
+      "added_tokens.json": {
+        "bytes": 707,
+        "git": "b54f9135e44c1e81047e8d05cb027af8bc039eed"
+      },
+      "chat_template.jinja": {
+        "bytes": 2630,
+        "git": "70adff8a08fb31e0636f618564838d4bf3c05286"
+      },
+      "config.json": {
+        "bytes": 963,
+        "git": "ddd5a4427af253fb8a195a0bd95960f9fdf76800"
+      },
+      "generation_config.json": {
+        "bytes": 213,
+        "git": "e4ded7601687b7a8a0bb3423200693e4b6cb40c4"
+      },
+      "merges.txt": {
+        "bytes": 1671853,
+        "git": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+      },
+      "openvino_config.json": {
+        "bytes": 471,
+        "git": "8db25f027ef3ac0cc023c466d4f0c2e40c8021a1"
+      },
+      "openvino_detokenizer.bin": {
+        "bytes": 2189717,
+        "sha256": "d73093f72c80ebcaffb76a192727170ecd3c6a06c4df52df0e76b3f70ad9d7f7"
+      },
+      "openvino_detokenizer.xml": {
+        "bytes": 9968,
+        "git": "27c8326dbfc26423e190bafe5a248b11f63ff76d"
+      },
+      "openvino_model.bin": {
+        "bytes": 16314043317,
+        "sha256": "8754e34286a9ce527c518ee86b09dd9a68c9dc0e448507159ec147d74ad391bc"
+      },
+      "openvino_model.xml": {
+        "bytes": 6291296,
+        "git": "e53a266b24865d06ccdabb0b2933bb43bde7fefe"
+      },
+      "openvino_tokenizer.bin": {
+        "bytes": 5588835,
+        "sha256": "a43b53b4b334f061e0d78a54da431b6545087bffe2880a3f40d23c0d0a18974d"
+      },
+      "openvino_tokenizer.xml": {
+        "bytes": 26998,
+        "git": "3368d1d367f0b8f2d571b609f93a8c90f8cc94a8"
+      },
+      "special_tokens_map.json": {
+        "bytes": 613,
+        "git": "ac23c0aaa2434523c494330aeb79c58395378103"
+      },
+      "tokenizer.json": {
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      "tokenizer_config.json": {
+        "bytes": 5405,
+        "git": "c9fc12215bad2b9d91ad3289720ddf9839515072"
+      },
+      "vocab.json": {
+        "bytes": 2776833,
+        "git": "4783fe10ac3adce15ac8f358ef5462739852c569"
+      }
+    }
+  },
+  "qwen35": {
+    "name": "Qwen3.6 35B-A3B",
+    "architecture": "MoE",
+    "source": "Qwen/Qwen3.6-35B-A3B",
+    "repo": "OpenVINO/Qwen3.6-35B-A3B-int4-ov",
+    "revision": "0403b0e96d49e6a32494dd766c601493e9e0ef87",
+    "catalog": "qwen3-6-35b-a3b",
+    "files": {
+      "chat_template.jinja": {
+        "bytes": 7764,
+        "git": "a8755d827c0a7b614c246c4060dfd58ab352a8ff"
+      },
+      "chat_template_original.jinja": {
+        "bytes": 7764,
+        "git": "a8755d827c0a7b614c246c4060dfd58ab352a8ff"
+      },
+      "config.json": {
+        "bytes": 3187,
+        "git": "ac32320064757f2ad8d0c545a72708c302929696"
+      },
+      "generation_config.json": {
+        "bytes": 213,
+        "git": "a0d4001bad40ed354df8a2fd3a4fd30676635bce"
+      },
+      "openvino_config.json": {
+        "bytes": 2252,
+        "git": "f2638f7d73079b63213c298111164e043f4afb61"
+      },
+      "openvino_detokenizer.bin": {
+        "bytes": 3828184,
+        "sha256": "48fc2c6a7a1056994982911eb9695826acef933c3d742364c56d16317a0b2a79"
+      },
+      "openvino_detokenizer.xml": {
+        "bytes": 15631,
+        "git": "4180a392374c0d797d67e2f656abb7c5d32a22c9"
+      },
+      "openvino_language_model.bin": {
+        "bytes": 17989975530,
+        "sha256": "e6c2a0540a60e73709699d5ff7de61b9587b6f51ff71bee1164389fd7dbaabb8"
+      },
+      "openvino_language_model.xml": {
+        "bytes": 7980097,
+        "git": "56538717aa4edc0f9f8d6e8d45a613e558a9becf"
+      },
+      "openvino_text_embeddings_model.bin": {
+        "bytes": 509056004,
+        "sha256": "b9957db96d6aca2a8cb0e193cf970f801dbbea183cfd01bf04e649405d9b8b51"
+      },
+      "openvino_text_embeddings_model.xml": {
+        "bytes": 5977,
+        "git": "f1cbdcd5b59257f3281f38fedd79329bc9053d09"
+      },
+      "openvino_tokenizer.bin": {
+        "bytes": 9631159,
+        "sha256": "7f883a0f82b46da4e794729c429e38193411392d21faefd549cdac956631ea97"
+      },
+      "openvino_tokenizer.xml": {
+        "bytes": 34218,
+        "git": "48fba241c86bf7bbc243fc4411edfd2cdfecbe68"
+      },
+      "openvino_vision_embeddings_merger_model.bin": {
+        "bytes": 443361892,
+        "sha256": "a995b0d1c23a3247d580f74b491e82fc6fc023238d1248bf9fd1baa12d41b578"
+      },
+      "openvino_vision_embeddings_merger_model.xml": {
+        "bytes": 1330775,
+        "git": "c6ecd711c1e7e31a1f0a5e6cd1fa02c9c968e312"
+      },
+      "openvino_vision_embeddings_model.bin": {
+        "bytes": 1776440,
+        "sha256": "22d5ef784a6235cb837763e77638e8ace72b2d6001dc6347a7300c8310bd0b48"
+      },
+      "openvino_vision_embeddings_model.xml": {
+        "bytes": 8671,
+        "git": "2a4569b155169beab39fc207017da8a92f26e1bd"
+      },
+      "openvino_vision_embeddings_pos_model.bin": {
+        "bytes": 2658820,
+        "sha256": "261db08f77e8fe70b1624f2472433e90cfa04fd7e579abfca7febdfa8e236799"
+      },
+      "openvino_vision_embeddings_pos_model.xml": {
+        "bytes": 5947,
+        "git": "f8be09df68113f41ee6a012bf7892d8f03cfb9cc"
+      },
+      "preprocessor_config.json": {
+        "bytes": 482,
+        "git": "be0d97d66db8dcf3e2af39c4eea4fb204b79efa5"
+      },
+      "processor_config.json": {
+        "bytes": 1300,
+        "git": "7ad6acdf4203f22b7b990e36ccc3a1fe38563d5e"
+      },
+      "tokenizer.json": {
+        "bytes": 19989343,
+        "sha256": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+      },
+      "tokenizer_config.json": {
+        "bytes": 1139,
+        "git": "a068e2468cff426a9b105006e74e044030a6faf4"
+      }
+    }
+  }
+}

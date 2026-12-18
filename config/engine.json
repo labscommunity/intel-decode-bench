@@ -1,0 +1,15 @@
+{
+  "tag": "v0.2.7",
+  "commit": "4f02d54fc7cea511060d3369251f921b022d2115",
+  "openvino": "2026.4.1",
+  "releases": {
+    "linux": {
+      "url": "https://github.com/labscommunity/cascadia/releases/download/v0.2.7/cascadia-0.2.7-linux-x86_64.tar.gz",
+      "sha256": "b488d2c30fa935eecdbed1d822412bd60df3b3810963a8730c87ba59bffe615c"
+    },
+    "windows": {
+      "url": "https://github.com/labscommunity/cascadia/releases/download/v0.2.7/cascadia-0.2.7-windows-x86_64.zip",
+      "sha256": "2c10c4573d115d11f346107d0e50e99b29f6125409b787fe01590082201c6ca2"
+    }
+  }
+}
