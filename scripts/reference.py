@@ -81,7 +81,7 @@ def device_check(label):
         ):
             raise ValueError("expected H100 SXM 80GB, found " + name + " " + mem)
     elif label == "b200":
-        if "B200" not in name or not 170000 < int(mem) < 194000:
+        if "B200" not in name.upper().split() or not 170000 < int(mem) < 194000:
             raise ValueError("expected B200 180GB")
     else:
         raise ValueError(label)

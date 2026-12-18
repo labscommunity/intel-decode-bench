@@ -40,7 +40,9 @@ def validate(path, load_study=False, chat=False):
             "wrong H100 variant",
         )
     if dev == "b200":
-        require("B200" in name and 170000 < info["memory_mib"] < 194000, "wrong Blackwell variant")
+        require(
+            "B200" in name.split() and 170000 < info["memory_mib"] < 194000, "wrong Blackwell variant"
+        )
     require(info["mig"].lower() in ("disabled", "[n/a]", "n/a", "[not supported]"), "partitioned GPU")
     require(info["baseline_used_mib"] <= 1024 and info["baseline_busy_pct"] <= 5, "GPU baseline busy")
     require(

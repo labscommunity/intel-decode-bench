@@ -11,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import reference
 import score_reference
+import reference_suite
 from analyze import check_run
 
 import intelinside
@@ -74,6 +75,26 @@ class Reference(unittest.TestCase):
         ref, cohorts = score_reference.validate(self.path)
         pcs, _ = check_run(ROOT / "raw/beta-qwen30")
         self.assertFalse(score_reference.matched(pcs, ref, cohorts))
+
+    def test_blackwell_identity(self):
+        for name in ["NVIDIA GB200", "NVIDIA B300", "NVIDIA H100 80GB HBM3"]:
+            gpu = [name + ", 180000, 580.105.08, Disabled, 0, 0"]
+            with patch.object(reference, "smi", side_effect=[gpu]), self.assertRaises(ValueError):
+                reference.device_check("b200")
+
+    def test_bounded_suite(self):
+        keys = reference_suite.PRIMARY
+        self.assertEqual(set(keys), set(reference.REFERENCE))
+        self.assertEqual(reference_suite.parts("qwen14-chat"), ("qwen14", ["--chat-control"]))
+        self.assertEqual(reference_suite.parts("qwen30-load"), ("qwen30", ["--load-study"]))
+        with self.assertRaises(ValueError):
+            reference_suite.parts("qwen35-load")
+        with self.assertRaises(TimeoutError):
+            reference_suite.remaining(1)
+        with tempfile.TemporaryDirectory() as d, patch.object(reference_suite, "ROOT", Path(d)):
+            (Path(d) / "PAUSE").touch()
+            with self.assertRaisesRegex(RuntimeError, "PAUSE"):
+                reference_suite.remaining(9999999999)
 
     def test_no_existing_clients(self):
         gpu = ["NVIDIA H100 80GB HBM3, 81559, 580.105.08, Disabled, 0, 0"]

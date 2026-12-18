@@ -41,3 +41,14 @@ Validate transfers before releasing compute or deleting scratch files. The colle
 Each input, output length, model release and per-device load must match. The capacity table reports the exact ratio and integer ceiling. The lower and upper columns divide the extremes in opposite directions to show how a result near an integer boundary can shift by one or more PCs. In the fixed-demand columns a blank PC count means the tested allocations could not reach the reference with that many total requests. In that case `fixed_demand_tps` and `fixed_allocation` identify the best observed-load projection.
 
 For the optional [higher-concurrency check](PROTOCOL.md#larger-gpu-queues), append `--load-study` to the reference invocation for `qwen14` or `qwen30`. Run it as a separate process. The output directory ends in `-load`. Use `python3 scripts/import_run.py --load-study STAGING/h100-qwen30-load` after copying it back. Build again to regenerate the separate scenario table.
+
+## Time-limited suite
+
+On a newly allocated, idle Linux host, the [suite runner](../scripts/reference_suite.py) stages the six checkpoints and runs one GPU process at a time. It uses the same single-model runner and inputs. Set an absolute Unix time in seconds for `BENCH_DEADLINE` within the remaining budget and leave enough time to recover evidence and terminate. Run from the isolated project folder. Start the staging command first. Once the first command has started checking the device, the capture command can run in a second session on that machine. It waits for verified files and rechecks idleness before every launch.
+
+~~~sh
+python3 scripts/reference_suite.py stage b200 --deadline "$BENCH_DEADLINE"
+.venv/bin/python scripts/reference_suite.py capture b200 --deadline "$BENCH_DEADLINE" --wait-for-stage
+~~~
+
+Use `h100` for an H100 host. Staging needs only system Python and curl. Inference requires the pinned dependencies. Default capture order is the six primary curves, the two higher-load controls and the chat control. A `--runs` list can restrict a run to selected keys. The controls use `qwen14-load`, `qwen30-load` and `qwen14-chat`. GNU timeout bounds each child process. A job deadline does not cancel an allocation. Check all logs for failures and confirm the GPU has no active clients before release.
