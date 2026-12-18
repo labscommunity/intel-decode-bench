@@ -1,0 +1,26 @@
+{
+  "alpha": {
+    "label": "Alpha",
+    "platform": "Panther Lake",
+    "processor": "Core Ultra X7 358H",
+    "gpu": "Arc B390",
+    "gpuId": "intel-arc-b390",
+    "cpuId": "intel-core-ultra-x7-358h",
+    "ram": "32 GB",
+    "os": "Ubuntu 26.04.1 LTS",
+    "driver": "Intel OpenCL 26.05.37020.3",
+    "notes": "NUC BOX-358H. Linux kernel 7.0.0-48-generic. GPU PCI device 0xb08f. CPU energy policy balance_performance."
+  },
+  "beta": {
+    "label": "Beta",
+    "platform": "Panther Lake",
+    "processor": "Core Ultra X7 358H",
+    "gpu": "Arc B390",
+    "gpuId": "intel-arc-b390",
+    "cpuId": "intel-core-ultra-x7-358h",
+    "ram": "32 GB DDR5-4800",
+    "os": "Windows 11 Pro for Workstations",
+    "driver": "32.0.101.9033",
+    "notes": "NUC BOX-358H. OS build 26300.10251. GPU PCI device 0xb08f. Two 16 GiB modules configured for 4800 MT/s. No changes to power or GPU memory settings."
+  }
+}

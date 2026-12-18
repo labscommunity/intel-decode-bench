@@ -1,0 +1,10 @@
+attrs==26.1.0
+charset-normalizer==3.5.3
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+pillow==13.0.0
+pymupdf==1.28.2
+referencing==0.37.0
+reportlab==4.5.1
+rpds-py==2026.9.1
+typing-extensions==4.16.0
