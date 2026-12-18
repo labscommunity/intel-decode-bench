@@ -1,0 +1,2 @@
+RuntimeError: Check 'budget_in_bytes <= total_available_memory' failed
+Requested cache size is larger than available memory size on the system.

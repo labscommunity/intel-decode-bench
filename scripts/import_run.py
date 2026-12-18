@@ -3,10 +3,17 @@ import argparse, re, shutil, tempfile
 from pathlib import Path
 from analyze import check_run,ROOT
 
-def ingest(source, guard_log=None):
-    dest=ROOT/'raw'/source.name
+def ingest(source, guard_log=None, reference=False):
+    folder=ROOT/'raw'
+    validator=check_run
+    if reference:
+        from score_reference import validate,RAW
+        validator=validate
+        folder=RAW
+    folder.mkdir(parents=True,exist_ok=True)
+    dest=folder/source.name
     if dest.exists(): raise FileExistsError(dest)
-    with tempfile.TemporaryDirectory(dir=ROOT/'raw') as tmp:
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
         stage=Path(tmp)/source.name
         stage.mkdir()
         for name in ['worker.log','prompts.json','trace.jsonl','run.json']:
@@ -22,12 +29,13 @@ def ingest(source, guard_log=None):
         if guard_log:
             from guard_log import extract
             (stage/'guard.log').write_text(extract(guard_log,source.name))
-        pts,_=check_run(stage)
+        pts,_=validator(stage)
         print(source.name,[round(p['decode_tps'],3) for p in pts])
         stage.rename(dest)
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('sources',type=Path,nargs='+')
     parser.add_argument('--guard-log',type=Path,help='required Lunar Lake controller output')
+    parser.add_argument('--reference',action='store_true',help='validate as a CUDA capture')
     args=parser.parse_args()
-    for source in args.sources: ingest(source,args.guard_log)
+    for source in args.sources: ingest(source,args.guard_log,args.reference)

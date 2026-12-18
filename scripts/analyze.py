@@ -48,6 +48,7 @@ def check_run(path):
     dev=info['device']
     require(dev in HW,'unknown hardware')
     require(path.name.startswith(dev+'-'+key),'run identifier mismatch')
+    window=None
     if dev=='lunar':
         window=check_guard((path/'guard.log').read_text(),path.name)
         require(window[1]<=datetime.fromisoformat(info['utc'])<=window[2],'worker outside idle window')
@@ -55,7 +56,8 @@ def check_run(path):
     if info['engine']=='OpenVINO GenAI':
         runtime='openvino-genai'
         require(info['device_type']=='GPU' and info['version']=='2026.4.1.0-3408-ab01d1771e4' and info['core'].startswith('2026.4.1-'),'native runtime version')
-        require(info['settings']==dict(cache_size=1,max_num_batched_tokens=1024,max_num_seqs=16,enable_prefix_caching=False,
+        cache=0 if key in ('qwen27','gemma12') else 1
+        require(info['settings']==dict(cache_size=cache,max_num_batched_tokens=1024,max_num_seqs=16,enable_prefix_caching=False,
                                     do_sample=False,apply_chat_template=False),'native settings')
         log=(path/'worker.log').read_text(errors='replace')
         require('ContinuousBatchingPipeline on GPU' in log and 'complete '+path.name in log,'native run incomplete')
@@ -72,10 +74,17 @@ def check_run(path):
         require('ContinuousBatchingPipeline on GPU' in log and 'continuous-batching warmup ok' in log,'no GPU start record')
         complete=[int(x) for x in re.findall(r'cb task done [^\n]+?\btokens=(\d+)\b',log)]
         require(complete.count(OUTPUT)==REPEATS*sum(GRID) and complete.count(32)==sum(GRID),'worker task count')
+    return summarize(path,info,runtime,model['repo'].split('/')[1],window)
+
+
+def summarize(path,info,runtime,model_id,window=None):
+    key=info['model_key']
+    dev=info['device']
+    model=MODELS[key]
     prompts=json.loads((path/'prompts.json').read_text(encoding='utf-8'))
     require(len(set(prompts))==len(prompts)==max(GRID),'prompts')
     for j,prompt in enumerate(prompts):
-        require(any(text(j,n)==prompt for n in range(361)),'unexpected prompt')
+        require(any(text(j,n,key)==prompt for n in range(361)),'unexpected prompt')
     packet=workload(key)
     require(prompts==packet['prompts'],'prompt replay mismatch')
     rows=[json.loads(l) for l in (path/'trace.jsonl').read_text().splitlines()]
@@ -83,14 +92,17 @@ def check_run(path):
     require([(r['rep'],r['c']) for r in rows]==expected,'incomplete or duplicate cohort')
     stamps=[datetime.fromisoformat(r['utc']) for r in rows]
     require(stamps==sorted(stamps) and stamps[0]>=datetime.fromisoformat(info['utc']),'cohort chronology')
-    if dev=='lunar': require(stamps[-1]<=window[2],'cohort outside idle window')
+    if window is not None: require(stamps[-1]<=window[2],'cohort outside idle window')
     series=defaultdict(list)
     cohorts=[]
-    base=dict(device=dev,key=key,runtime=runtime,model=model['name'],source=model['source'],revision=model['revision'],prompt_sha256=packet['prompt_sha256'],input_ids_sha256=packet['input_ids_sha256'],run=path.name)
+    base=dict(device=dev,key=key,runtime=runtime,model=model['name'],source=model['source'],revision=info['revision'],prompt_sha256=packet['prompt_sha256'],input_ids_sha256=packet['input_ids_sha256'],run=path.name)
     for row in rows:
-        m=validate_cohort(row,model['repo'].split('/')[1])
-        if runtime=='openvino-genai':
+        m=validate_cohort(row,model_id)
+        if runtime in ('openvino-genai','vllm'):
             for st in row['streams']:
+                if runtime=='vllm':
+                    require(st['prompt_token_ids']==packet['input_ids'][st['i']],'reference token replay')
+                    require(row.get('post_cohort',{}).get('memory.used'),'reference GPU telemetry')
                 require(len(st['token_ids'])==row['cap'] and all(isinstance(i,int) and i>=0 for i in st['token_ids']),'native IDs')
         cohorts.append(dict(**base,utc=row['utc'],concurrency=row['c'],repeat=row['rep'],warmup=row['rep']==-1,
                      decode_tps=m['decode_tps'],wall_tps=m['wall_tps'],ttft_median_ms=stats.median(m['ttft_ms']),

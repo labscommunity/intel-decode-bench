@@ -15,6 +15,7 @@ from analyze import ROOT, require
 import dashboard
 import intelinside
 import report
+from score_reference import score
 
 
 def check_formats(curves, fileschema, openapi):
@@ -31,7 +32,7 @@ def check_formats(curves, fileschema, openapi):
     print('Validated',len(curves),'curves, rig proposals and API batches against site schemas')
 
 
-def check_files(points, curves):
+def check_files(points, curves, refs):
     for file in ['summary','cohorts']:
         path=ROOT/f'derived/{file}.csv'
         with path.open(newline='') as f:
@@ -58,7 +59,7 @@ def check_files(points, curves):
         require(len(page.get_links())>=4,'missing source links')
         for word in page.get_text('words'):
             require(page.rect.contains(pymupdf.Rect(word[:4])),'clipped PDF text')
-        expected=Counter(f"{p['decode_tps']:.2f}" for p in points if p['concurrency'] in [1,8])
+        expected=Counter(f"{p['decode_tps']:.2f}" for p in points+refs if p['concurrency'] in [1,8])
         require(not expected-tokens,'missing one- or eight-stream median on page')
         print('One page,',len(page.get_links()),'links and',sum(expected.values()),'headline medians checked')
 
@@ -79,10 +80,11 @@ def main():
         parser.error('supply both local schema files')
     points,cohorts=analyze.collect()
     analyze.save(points,cohorts)
+    refs,ref_cohorts,pairs=score(points)
     curves=intelinside.export(points)
-    dashboard.build(points)
-    report.build(points)
-    check_files(points,curves)
+    dashboard.build(points,refs)
+    report.build(points,refs,pairs)
+    check_files(points,curves,refs)
     if a.file_schema: check_formats(curves,a.file_schema,a.openapi)
     evidence()
     print('Local files ready. Nothing published.')

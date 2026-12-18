@@ -12,10 +12,10 @@ import openvino_genai as gen
 def info(filename,**data):
     filename.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
 
-def fit(tokenizer,index,delta):
+def fit(tokenizer,index,delta,key=None):
     size=60
     for attempt in range(8):
-        prompt=text(index,size)
+        prompt=text(index,size,key)
         n=int(tokenizer.encode(prompt,add_special_tokens=True).input_ids.get_size())+delta
         if n==PREFILL: return prompt
         size+=PREFILL-n
@@ -23,10 +23,10 @@ def fit(tokenizer,index,delta):
     raise ValueError(f'prompt {index} cannot be calibrated')
 
 class Driver:
-    def __init__(self,folder):
+    def __init__(self,folder,cache_size=1):
         cfg=gen.SchedulerConfig()
         cfg.max_num_seqs=16
-        cfg.cache_size=1
+        cfg.cache_size=cache_size
         cfg.max_num_batched_tokens=1024
         cfg.enable_prefix_caching=False
         self.pipe=gen.ContinuousBatchingPipeline(folder,cfg,'GPU',{'CACHE_DIR':str(ROOT/'cache')})
@@ -69,7 +69,7 @@ class Driver:
             out_count=int(stats.get_num_generated_tokens())
             if len(ids[j])!=out_count or len(ids[j])!=n: raise ValueError(f'output length {out_count} vs {len(ids[j])} vs {n}')
             decoded=self.tok.decode(ids[j])
-            if not decoded.strip(): raise ValueError('empty completion')
+            if not decoded.strip(): raise ValueError(f'empty completion from prompt {i} with first IDs {ids[j][:12]}')
             result.append(dict(i=i,start_us=0,token_us=tokens[j],end_us=end,token_ids=ids[j],
                usage=dict(prompt_tokens=count,completion_tokens=n,total_tokens=n+count),finish='length',
                output_sha256=hashlib.sha256(decoded.encode()).hexdigest(),output=decoded))
@@ -88,21 +88,21 @@ def main(a):
     gpu=ov.Core().get_property('GPU','FULL_DEVICE_NAME')
     meta=dict(utc=stamp(),device=a.device,os=platform.platform(),model_key=a.key,revision=cfg['revision'],files=files,
         engine='OpenVINO GenAI',version=gen.__version__,core=ov.__version__,gpu=gpu,device_type='GPU',memory_before_mib=memory_mb(),
-        settings=dict(cache_size=1,max_num_batched_tokens=1024,max_num_seqs=16,enable_prefix_caching=False,do_sample=False,apply_chat_template=False))
+        settings=dict(cache_size=a.cache,max_num_batched_tokens=1024,max_num_seqs=16,enable_prefix_caching=False,do_sample=False,apply_chat_template=False))
     info(dst/'run.json',**meta)
     with (dst/'worker.log').open('w') as log:
         def record(*args):
             print(stamp(),*args,flush=True)
             print(stamp(),*args,file=log,flush=True)
         record('OpenVINO',gen.__version__,'ContinuousBatchingPipeline on GPU',gpu)
-        driver=Driver(folder)
+        driver=Driver(folder,a.cache)
         record('ready',memory_mb(),'MiB free')
-        p=fit(driver.tok,0,0)
+        p=fit(driver.tok,0,0,a.key)
         calibration=driver.batch([p],[0],8)[0]
         delta=calibration['usage']['prompt_tokens']-PREFILL
         if abs(delta)>4: raise ValueError(f'unexpected special token count {delta}')
         record('prompt special token adjustment',delta)
-        prompts=[fit(driver.tok,i,delta) for i in range(8)]
+        prompts=[fit(driver.tok,i,delta,a.key) for i in range(8)]
         (dst/'prompts.json').write_text(json.dumps(prompts,indent=2)+'\n')
         with (dst/'trace.jsonl').open('x',encoding='utf-8') as trace:
             for rep in range(-1,5):
@@ -124,5 +124,8 @@ if __name__=='__main__':
     p.add_argument('device',choices=['alpha','beta'])
     p.add_argument('key',choices=MODELS)
     p.add_argument('--suffix',default='')
+    p.add_argument('--cache',type=int,choices=[0,1],default=None,help='1 GB or 0 for OpenVINO on-demand block allocation')
     p.add_argument('--download',action='store_true')
-    main(p.parse_args())
+    args=p.parse_args()
+    if args.cache is None: args.cache=0 if args.key in ('gemma12','qwen27') else 1
+    main(args)

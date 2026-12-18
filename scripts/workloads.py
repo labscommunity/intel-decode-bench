@@ -51,7 +51,7 @@ def create(key,cache):
     for i in range(8):
         pad=60
         for _ in range(8):
-            prompt=text(i,pad)
+            prompt=text(i,pad,key)
             ids=ov.encode(prompt,add_special_tokens=True).input_ids.data[0].tolist()
             if len(ids)==PREFILL:
                 break

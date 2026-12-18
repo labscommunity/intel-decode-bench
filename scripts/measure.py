@@ -18,10 +18,16 @@ At the first workshop the group agreed to test changes in one location before ma
 Several residents asked about weekend hours, rain, parking, safety, lighting, transit and cost. For any plan that depends on a permit, list the approvals that need to be checked. For low cost projects, suggest materials that can be used again. Address both short term needs and future upkeep. Include ways to gather feedback from people who could not come to the meeting.\x20
 """
 TERMS=(" access water time work people health land plans care space light life safe road skills public daily use small tools cost open team home local help hours learn east north green clean site")
-def text(i,pad):
-    return (f"Planning brief {i+1}. Topic: {TOPICS[i]}.\n"+CONTEXT+
+def text(i,pad,key=None):
+    brief=(f"Planning brief {i+1}. Topic: {TOPICS[i]}.\n"+CONTEXT+
             "Additional themes:"+' '.join((TERMS*12).split(' ')[:pad+1])+
             f"\n\nWrite 100 numbered proposals for {TOPICS[i]}. Use at least three sentences per proposal. Begin the full list now.\n\n1. ")
+    if key=='gemma12':
+        # Non-thinking, one user turn from the pinned Gemma 4 template.
+        user=brief.removesuffix('\n\n1. ').strip()
+        return '<bos><|turn>user\n'+user+'<turn|>\n<|turn>model\n<|channel>thought\n<channel|>'
+    return brief
+
 def stamp():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
 

@@ -1,0 +1,121 @@
+2026-12-18T20:50:37.942084Z  INFO cascadia_cli: cascadia worker starting engine=OvGenai rank=0 total=1 device=GPU model=$ROOT\models\gpt-oss-20b-int4-ov
+2026-12-18T20:50:37.942544Z  INFO cascadia_runner: runner connect upstream=None downstream=None
+2026-12-18T20:50:37.942576Z  INFO cascadia_runner: runner load
+2026-12-18T20:51:05.601682Z  INFO cascadia_runner: load progress locating IR at $ROOT\models\gpt-oss-20b-int4-ov
+2026-12-18T20:51:05.601837Z  INFO cascadia_runner: load progress compiling ContinuousBatchingPipeline on GPU (cache 1 GB, max_num_seqs 16, max_batched_tokens 1024)
+2026-12-18T20:51:05.601843Z  INFO cascadia_runner: load progress ready
+2026-12-18T20:51:05.601846Z  INFO cascadia_runner: runner build engine
+2026-12-18T20:51:05.603624Z  INFO cascadia_runner: runner warmup
+2026-12-18T20:51:07.445277Z  INFO cascadia_engine_openvino::genai: ov-genai continuous-batching warmup ok
+2026-12-18T20:51:07.446513Z  INFO cascadia_runner: runner ready
+2026-12-18T20:51:07.450296Z  INFO cascadia_cli: probe listener bound addr=0.0.0.0:18836
+2026-12-18T20:51:07.598701Z  INFO cascadia_discovery: cascadia service registered node_id=[redacted] port=18836
+2026-12-18T20:51:07.600138Z  INFO cascadia_cli: loaded chat_template from tokenizer_config.json model=$ROOT\models\gpt-oss-20b-int4-ov bos=true eos=true
+2026-12-18T20:51:07.618930Z  INFO cascadia_api: chat_template distinguishes OpenAI reasoning_effort words; passing the caller's own
+2026-12-18T20:51:07.621666Z  INFO cascadia_cli: API + dashboard serving host=127.0.0.1 port=18835
+2026-12-18T20:51:09.604405Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-ff90af0dc3c8427da70c0b19f0fa184d tokens=1 elapsed_s=1.920533 tok_s=0.5206887879562601 in_flight=0
+2026-12-18T20:51:10.302437Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-a60d2159875c4889a7105391692b72fd tokens=1 elapsed_s=0.6812087 tok_s=1.4679789027944006 in_flight=0
+2026-12-18T20:51:10.893102Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-e82d8305d33d47189a92084d0161b42f tokens=1 elapsed_s=0.5739427 tok_s=1.742334208623962 in_flight=0
+2026-12-18T20:51:11.488614Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-c66393247502439182b78356fc50b124 tokens=1 elapsed_s=0.5837909 tok_s=1.7129420825161885 in_flight=0
+2026-12-18T20:51:12.103729Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-9096982261754bfcaefaf2e253ad2ba0 tokens=1 elapsed_s=0.6015075 tok_s=1.6624896613924183 in_flight=0
+2026-12-18T20:51:12.848927Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-49c51fc0d41f405faa9a3cc4a6b271f8 tokens=1 elapsed_s=0.7311526 tok_s=1.3677035409571134 in_flight=0
+2026-12-18T20:51:13.618348Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-87aa5406a25c4dd3b98e6cb7c2a39d0e tokens=1 elapsed_s=0.7521128 tok_s=1.329587795873172 in_flight=0
+2026-12-18T20:51:14.413970Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-840db5bdf34746d2a6307f22d87c9213 tokens=1 elapsed_s=0.7780195 tok_s=1.285314828227313 in_flight=0
+2026-12-18T20:51:15.184164Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-8c8e4f31a7be4f1ab73098d3d8d14026 tokens=1 elapsed_s=0.7364212 tok_s=1.3579185390100121 in_flight=0
+2026-12-18T20:51:15.974325Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-a6e4af32022745fd9ac540efa85af260 tokens=1 elapsed_s=0.7730855 tok_s=1.2935179873377525 in_flight=0
+2026-12-18T20:51:16.727029Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-4f5a4b26f934428ea68df19e5a2ab178 tokens=1 elapsed_s=0.7361011 tok_s=1.358509041760704 in_flight=0
+2026-12-18T20:51:17.479126Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-71fc4d9198374c21a838678e4dd8966d tokens=1 elapsed_s=0.7373143 tok_s=1.356273708512096 in_flight=0
+2026-12-18T20:51:18.228229Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-d41eb0dc81cb4d2c83bd7e5ab37d881b tokens=1 elapsed_s=0.7363077 tok_s=1.3581278587742598 in_flight=0
+2026-12-18T20:51:18.992853Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-b778c236455344edaf65f46986fd41c2 tokens=1 elapsed_s=0.7505454 tok_s=1.3323644379140822 in_flight=0
+2026-12-18T20:51:19.742930Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-56692a8835d940c49e502f217652eb2f tokens=1 elapsed_s=0.7335658 tok_s=1.3632042278961205 in_flight=0
+2026-12-18T20:51:20.495635Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-c4336ec259b7470cb483cc1e62facbdd tokens=1 elapsed_s=0.7354574 tok_s=1.359698060010002 in_flight=0
+2026-12-18T20:51:22.738610Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-c00416406c744ba6b1e7cdd4c3c6f6d5 tokens=32 elapsed_s=2.1937798 tok_s=14.586696440545216 in_flight=0
+2026-12-18T20:51:26.067846Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-b971f2fea62d4afc9c74fafa1d0fef4f tokens=32 elapsed_s=3.3220603 tok_s=9.63257650681416 in_flight=1
+2026-12-18T20:51:26.068119Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-f8adfc78120c43a998adc8b45859deb4 tokens=32 elapsed_s=3.3208132 tok_s=9.636193929848268 in_flight=0
+2026-12-18T20:51:32.294488Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-8849705e19bb408d956b679f2f4f48de tokens=32 elapsed_s=6.2204464 tok_s=5.144325333307268 in_flight=3
+2026-12-18T20:51:32.295052Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-3b2fec56487c443faf6f3a818488c453 tokens=32 elapsed_s=6.2197345 tok_s=5.144914143843278 in_flight=2
+2026-12-18T20:51:32.366996Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-2423521388434b478eb9797d7b214438 tokens=32 elapsed_s=5.190243 tok_s=6.165414605828667 in_flight=1
+2026-12-18T20:51:32.419418Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-85eb4cb2eb4c4d1e9fbcd759bfbee53e tokens=32 elapsed_s=5.2412003 tok_s=6.105471679836391 in_flight=0
+2026-12-18T20:51:44.494349Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-0f6bd14030114c4196faa39de2e1afaf tokens=32 elapsed_s=12.0656223 tok_s=2.6521632456537283 in_flight=7
+2026-12-18T20:51:44.494811Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-da4c4f5f71224700be8f1c00909940d6 tokens=32 elapsed_s=12.0646346 tok_s=2.652380371304407 in_flight=6
+2026-12-18T20:51:44.760017Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-f67eacb1107044dd9c4eedebd6086c69 tokens=32 elapsed_s=12.3280775 tok_s=2.5957007489610606 in_flight=5
+2026-12-18T20:51:44.944495Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-14cfb1a32f82442ca5f21948873b8fc9 tokens=32 elapsed_s=12.5110292 tok_s=2.557743211086103 in_flight=4
+2026-12-18T20:51:44.944720Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-2497b2ace3524e4a9dc298bc15e90a95 tokens=32 elapsed_s=12.5094753 tok_s=2.558060928422793 in_flight=3
+2026-12-18T20:51:45.140172Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-e15b2ec9f94d4453a4ea0a932ef4495c tokens=32 elapsed_s=12.7012795 tok_s=2.5194312116350166 in_flight=2
+2026-12-18T20:51:45.140398Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-aa9ce6637a68451da87b42a58c50b954 tokens=32 elapsed_s=12.7034144 tok_s=2.5190078031304717 in_flight=1
+2026-12-18T20:51:45.201218Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-3c57075c18b34678bb0e813ed7ab3486 tokens=32 elapsed_s=12.760837800000001 tok_s=2.5076723410746586 in_flight=0
+2026-12-18T20:51:57.828393Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-848ecd74cda74a3388df51e1d63b35aa tokens=256 elapsed_s=12.6092546 tok_s=20.302548256896962 in_flight=0
+2026-12-18T20:52:16.791357Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-9c7162ce1b9249879d52be551e7a75c0 tokens=256 elapsed_s=18.9574695 tok_s=13.503912006821375 in_flight=1
+2026-12-18T20:52:16.844305Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-9295328ab9cd405fab00d63e5cc087c4 tokens=256 elapsed_s=18.291862 tok_s=13.995294738173731 in_flight=0
+2026-12-18T20:52:52.276229Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-b4ab71b94d7546389fd6b5341b7961ef tokens=256 elapsed_s=35.4252089 tok_s=7.226492318581641 in_flight=3
+2026-12-18T20:52:52.386447Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-2cf2e906f5ec4d6e993621f689989026 tokens=256 elapsed_s=34.7890461 tok_s=7.358638097294654 in_flight=2
+2026-12-18T20:52:52.456648Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-5e538466e2914d1e8fb00289be145e1a tokens=256 elapsed_s=34.8562141 tok_s=7.3444579857569785 in_flight=1
+2026-12-18T20:52:52.456968Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-85e540020baa4a7bb6a44b272cde09f8 tokens=256 elapsed_s=34.8581593 tok_s=7.3440481408322675 in_flight=0
+2026-12-18T20:53:57.870417Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-bd80dc3b8ba34edeb1a02d166ef92d5d tokens=256 elapsed_s=65.4029003 tok_s=3.9141995053084826 in_flight=7
+2026-12-18T20:53:57.870919Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-b58931141e9643aca8d9de45fd20341e tokens=256 elapsed_s=65.4019451 tok_s=3.9142566724670695 in_flight=6
+2026-12-18T20:53:58.073665Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-6254a0468a594b2da8ea6043dd47c3ca tokens=256 elapsed_s=65.6031417 tok_s=3.902252138635001 in_flight=5
+2026-12-18T20:53:58.256519Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-5364ac677f0d45649128bda004401526 tokens=256 elapsed_s=65.7844691 tok_s=3.8914960248573323 in_flight=4
+2026-12-18T20:53:58.256761Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-19e7f0161fcb44b3a288c9a62575707f tokens=256 elapsed_s=65.7828851 tok_s=3.891589729012965 in_flight=3
+2026-12-18T20:53:58.380391Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-a6622dfdfa1b4909810dd8b4bd1617c2 tokens=256 elapsed_s=65.9032797 tok_s=3.884480425941533 in_flight=2
+2026-12-18T20:53:58.380680Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-1d35fa7836f4455eb402a9170e93a475 tokens=256 elapsed_s=65.9049433 tok_s=3.8843823722703967 in_flight=1
+2026-12-18T20:53:58.441700Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-93a87b4cbadc4d2a9251f59b7eff9a4b tokens=256 elapsed_s=65.9633946 tok_s=3.8809403541521195 in_flight=0
+2026-12-18T20:55:04.492957Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-ec4b4c89ea6e4b289612e60b5926e75c tokens=256 elapsed_s=66.0408109 tok_s=3.876390924206535 in_flight=7
+2026-12-18T20:55:04.493592Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-de257c9b238e463db595835f4eefbd40 tokens=256 elapsed_s=66.0397395 tok_s=3.876453813086286 in_flight=6
+2026-12-18T20:55:04.679409Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-5a5b108f7e294492ac6fea287323c0ab tokens=256 elapsed_s=66.2239637 tok_s=3.8656701546845045 in_flight=5
+2026-12-18T20:55:04.863798Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-9b82e68292934893b0723857bcb8c981 tokens=256 elapsed_s=66.4068631 tok_s=3.855023231777982 in_flight=4
+2026-12-18T20:55:04.864034Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-d374718a4fb94bef9433679d9c9e815f tokens=256 elapsed_s=66.4054758 tok_s=3.855103768415435 in_flight=3
+2026-12-18T20:55:04.976989Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-916c125b500f46e5b87370f15bd14ec1 tokens=256 elapsed_s=66.5154426 tok_s=3.848730309734119 in_flight=2
+2026-12-18T20:55:04.977241Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-745755f36cc447a5839eb44c990a93f7 tokens=256 elapsed_s=66.5173139 tok_s=3.848622035232243 in_flight=1
+2026-12-18T20:55:05.037059Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-43c87188c52f4900a8c181993c170ad1 tokens=256 elapsed_s=66.5738823 tok_s=3.845351828009586 in_flight=0
+2026-12-18T20:55:39.011008Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-ec2b5dc57b0e4f26b218fa197b4aa37b tokens=256 elapsed_s=33.9665882 tok_s=7.53681819594704 in_flight=3
+2026-12-18T20:55:39.011502Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-fd600cec55584f6eaa9aad6c120c4dd8 tokens=256 elapsed_s=33.9656681 tok_s=7.537022361706466 in_flight=2
+2026-12-18T20:55:39.082791Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-d6d6e8de587744929007bac44e2b95b6 tokens=256 elapsed_s=34.0349445 tok_s=7.521681135692758 in_flight=1
+2026-12-18T20:55:39.135293Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-ba94ba17d45249019991228b337da7d8 tokens=256 elapsed_s=34.0863063 tok_s=7.510347344382105 in_flight=0
+2026-12-18T20:55:56.483020Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-e464987a0519467b9f0497ad94c7e3ac tokens=256 elapsed_s=17.3425758 tok_s=14.76135972835131 in_flight=1
+2026-12-18T20:55:56.483315Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-ef57b91a5d1a4795b8c6537487b44aff tokens=256 elapsed_s=17.3414023 tok_s=14.762358635783452 in_flight=0
+2026-12-18T20:56:08.633259Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-33c36c00fc714aef868a41c9af5a0088 tokens=256 elapsed_s=12.1337947 tok_s=21.09809884948853 in_flight=0
+2026-12-18T20:56:20.753777Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-271735b568ab47faa10e6106bf8ac015 tokens=256 elapsed_s=12.1027433 tok_s=21.15222918096594 in_flight=0
+2026-12-18T20:56:38.404755Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-bf5fae4666bc4c259f9a739cdb5d97e1 tokens=256 elapsed_s=17.6455625 tok_s=14.507896815417473 in_flight=1
+2026-12-18T20:56:38.458142Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-afc2588851bd47849fcda5b89dbe2afe tokens=256 elapsed_s=17.0638058 tok_s=15.002514855156168 in_flight=0
+2026-12-18T20:57:11.280336Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-28bce5a8926c4acbbd69083c9b92f322 tokens=256 elapsed_s=32.8167223 tok_s=7.800900944942938 in_flight=3
+2026-12-18T20:57:11.280853Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-d67a9065024949888dfbe2b8395847a3 tokens=256 elapsed_s=32.8156725 tok_s=7.801150502096217 in_flight=2
+2026-12-18T20:57:11.351331Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-a09c186197d448df8ab022f66ea0f637 tokens=256 elapsed_s=32.8846234 tok_s=7.784793424150935 in_flight=1
+2026-12-18T20:57:11.403430Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-e3a3165faf5a43f8801d8bf6881b9cf4 tokens=256 elapsed_s=32.9352335 tok_s=7.772830880339742 in_flight=0
+2026-12-18T20:58:17.547058Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-f6f9bb3ccf4f42239cf3256e8ecf398b tokens=256 elapsed_s=66.1342958 tok_s=3.8709114069072763 in_flight=7
+2026-12-18T20:58:17.547561Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-d7601dfe56094691a34fa3b69790f0e0 tokens=256 elapsed_s=66.1332943 tok_s=3.8709700266662805 in_flight=6
+2026-12-18T20:58:17.753430Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-1c2ed0f1094a4580b39ae33e312f9b5a tokens=256 elapsed_s=66.33743 tok_s=3.859058151634756 in_flight=5
+2026-12-18T20:58:17.958997Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-6c6d435f4214430287d231b346997d9a tokens=256 elapsed_s=66.541262 tok_s=3.8472369219567852 in_flight=4
+2026-12-18T20:58:17.959250Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-6ee72159418f41f4ae29980a230c1707 tokens=256 elapsed_s=66.5401459 tok_s=3.847301452941359 in_flight=3
+2026-12-18T20:58:18.068138Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-ec13ee1c7ed445aaa3548ce252c29999 tokens=256 elapsed_s=66.6460829 tok_s=3.8411859911424746 in_flight=2
+2026-12-18T20:58:18.068428Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-4d81e328b5264ecaa4d2f5585e48515a tokens=256 elapsed_s=66.6479389 tok_s=3.8410790224752174 in_flight=1
+2026-12-18T20:58:18.127411Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-92525c30a4a9443db051d7f4fd795615 tokens=256 elapsed_s=65.5468109 tok_s=3.9056057264259674 in_flight=0
+2026-12-18T20:59:26.037002Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-05200e0322714fcc92ac619b20b021df tokens=256 elapsed_s=67.8998109 tok_s=3.7702608682817402 in_flight=7
+2026-12-18T20:59:26.037519Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-3b46077c50c745399ff14cc012e8c137 tokens=256 elapsed_s=67.898743 tok_s=3.7703201663100008 in_flight=6
+2026-12-18T20:59:26.239265Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-598390bb822f4b9795cd2f6ecbde10e7 tokens=256 elapsed_s=68.0989048 tok_s=3.7592381368224297 in_flight=5
+2026-12-18T20:59:26.413991Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-fd7ac921fb3d4a5aaf623d7b5d4a36a6 tokens=256 elapsed_s=68.2722265 tok_s=3.7496946141049023 in_flight=4
+2026-12-18T20:59:26.414230Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-ade5075f1d52430eaf73696458aa2134 tokens=256 elapsed_s=68.2709028 tok_s=3.7497673166847294 in_flight=3
+2026-12-18T20:59:26.537279Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-75a8c7e8144d40999011cd968e7b6af9 tokens=256 elapsed_s=68.390581 tok_s=3.7432055153910744 in_flight=2
+2026-12-18T20:59:26.537545Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-b112455be38c454db83f3bd01e27ce40 tokens=256 elapsed_s=68.3926669 tok_s=3.743091351801051 in_flight=1
+2026-12-18T20:59:26.596804Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-c70370b9ab8041d1a3adfcf9fa66257a tokens=256 elapsed_s=67.4803793 tok_s=3.7936953327113265 in_flight=0
+2026-12-18T21:00:01.189661Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-81378ce27b7640829c88219a03d15a94 tokens=256 elapsed_s=34.5854151 tok_s=7.401964072421961 in_flight=3
+2026-12-18T21:00:01.190177Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-855e8b0d246e40dab2b63a4208505ead tokens=256 elapsed_s=34.5843447 tok_s=7.402193166320135 in_flight=2
+2026-12-18T21:00:01.256543Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-697996d38dda4c7caa02f66b5a2fd82d tokens=256 elapsed_s=34.6492896 tok_s=7.388318864696146 in_flight=1
+2026-12-18T21:00:01.309274Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-831ba8c0d3d3457f9fd466932f40faab tokens=256 elapsed_s=33.7275371 tok_s=7.5902369995465815 in_flight=0
+2026-12-18T21:00:18.744160Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-06b49e95d4814361992a70c2f54c5d8a tokens=256 elapsed_s=17.429368 tok_s=14.687853283033556 in_flight=1
+2026-12-18T21:00:18.796176Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-ae3412826e204d3dab5bbc7cb070b0ab tokens=256 elapsed_s=16.8175802 tok_s=15.222166147303405 in_flight=0
+2026-12-18T21:00:30.942222Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-77a72be63bc04de1b09f78508e3729fa tokens=256 elapsed_s=12.126908 tok_s=21.110080162230965 in_flight=0
+2026-12-18T21:00:43.470479Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-a1a422809ed74f30b5102b0b9bd2d163 tokens=256 elapsed_s=12.5135777 tok_s=20.457778433740813 in_flight=0
+2026-12-18T21:01:00.437353Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-14f6b8f9e040468aafd694b47e9f35d0 tokens=256 elapsed_s=16.9615651 tok_s=15.09294681774384 in_flight=1
+2026-12-18T21:01:00.437642Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-785f644e5f844a54b2fa5a0b59ea9860 tokens=256 elapsed_s=16.9600025 tok_s=15.094337397650737 in_flight=0
+2026-12-18T21:01:35.310820Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-079257b65aa846fa8407de2ca457d832 tokens=256 elapsed_s=34.8660506 tok_s=7.342385948352866 in_flight=3
+2026-12-18T21:01:35.311342Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-7a4466bafcb54c83b169962a62664a8a tokens=256 elapsed_s=34.8648666 tok_s=7.342635293490554 in_flight=2
+2026-12-18T21:01:35.391801Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-0533036f2e5b4571956390e9fb9c81ff tokens=256 elapsed_s=33.9859843 tok_s=7.532516867548838 in_flight=1
+2026-12-18T21:01:35.453215Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-26ba93aed2334e4caaf02e9bb7751669 tokens=256 elapsed_s=34.0462473 tok_s=7.519184059971274 in_flight=0
+2026-12-18T21:02:45.478954Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-8710d7f52993467b8e503a066698b1c5 tokens=256 elapsed_s=70.0174962 tok_s=3.6562289983742664 in_flight=7
+2026-12-18T21:02:45.479410Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-c66cd9a806634f4c85c70e29c37b0b1a tokens=256 elapsed_s=70.0164345 tok_s=3.6562844399053196 in_flight=6
+2026-12-18T21:02:45.697936Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-20897f6aacb542f08fd8c6011e1fcda9 tokens=256 elapsed_s=70.2335354 tok_s=3.644982393980412 in_flight=5
+2026-12-18T21:02:45.894121Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-10716e08c4544da2bd13911259202dde tokens=256 elapsed_s=70.4282777 tok_s=3.634903597820056 in_flight=4
+2026-12-18T21:02:45.894375Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-2c5a304ca33d4a6abecbc025717b1765 tokens=256 elapsed_s=70.4270472 tok_s=3.634967106785076 in_flight=3
+2026-12-18T21:02:46.014076Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-c6683ffc8cc2499db89686a8b6d4a541 tokens=256 elapsed_s=70.5438818 tok_s=3.6289468833851446 in_flight=2
+2026-12-18T21:02:46.014339Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-ed2fd5cfd2d546c7a9c16407d7745089 tokens=256 elapsed_s=70.5455518 tok_s=3.6288609766037725 in_flight=1
+2026-12-18T21:02:46.074788Z  INFO cascadia_engine_openvino::genai: cb task done task=cmpl-c4c2282d542e45be9cefad8671702709 tokens=256 elapsed_s=70.6030838 tok_s=3.625903943872775 in_flight=0

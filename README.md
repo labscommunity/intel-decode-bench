@@ -1,11 +1,11 @@
 # Intel decode throughput
 
-This private study asks how many independently serving Intel PCs can match one NVIDIA accelerator for a specified model and load. It separates single-request speed from aggregate output across concurrent requests. Testing is in progress. The current measurements are from Intel integrated GPUs. No H100, B200 or GB300 count has been established.
+This private study asks how many independently serving Intel PCs can match one NVIDIA accelerator for a specified model and load. It separates single-request speed from aggregate output across concurrent requests. Testing is in progress. The H100 SXM measurements use the original source release with identical input IDs. GPU and PC deployments use different precision and runtimes. The device counts are projections.
 
 - [One-page PDF](report/intel-decode.pdf) summarizes the one-stream and eight-stream results.
 - [Offline calculator](report/capacity.html) uses the measured rates for all four loads. Download the raw file and open it locally. An entered target is a planning scenario.
 - [Per-device medians](derived/summary.csv) include the observed range, coefficient of variation, time to first token and end-to-end throughput. [All cohorts](derived/cohorts.csv) include warm-ups.
-- [Raw evidence](raw) includes prompts, outputs, token timestamps, engine flags and worker logs. [Workload packets](workloads) provide replayable input IDs checked against both tokenizers.
+- [H100 rates](derived/reference.csv) and [capacity estimates](derived/capacity.csv) include unrounded ratios, observed sensitivity bounds, the traffic needed to sustain that capacity, and the separate fixed-demand calculation.\n- [Raw evidence](raw) includes prompts, outputs, token timestamps, engine flags and worker logs. [Workload packets](workloads) provide replayable input IDs checked against both tokenizers.
 - [Model selection and hardware](docs/RESEARCH.md), [test protocol](docs/PROTOCOL.md), [host checks](docs/HOSTS.md) and [exclusions](docs/EXCLUSIONS.md) explain scope, tradeoffs and known limits.
 - [Intelinside export](intelinside/README.md) documents private previews, the two missing catalog entries and the explicit publishing commands. Nothing is posted by the build.
 

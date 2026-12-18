@@ -10,14 +10,15 @@
 <main>
 <header><div class="eyebrow">Cascadia &nbsp; / &nbsp; Decode benchmark</div><div class="sub" id="date"></div></header>
 <h1>How many Intel PCs?</h1>
-<p class="lead">Choose a measured workload, then enter a target rate for the same model and concurrency. The calculation assumes independent requests and one replica per PC.</p>
+<p class="lead">Choose a measured workload and compare it with one GPU or a custom target. The calculation assumes independent requests and one replica per PC.</p>
 <div class="grid">
 <section aria-label="Capacity calculation">
 <label for="model">Model</label><select id="model"></select>
 <label for="pc">Test system</label><select id="pc"></select>
 <fieldset><legend>Streams per device</legend><label><input type="radio" name="load" value="1"><span>1</span></label><label><input type="radio" name="load" value="2"><span>2</span></label><label><input type="radio" name="load" value="4"><span>4</span></label><label><input type="radio" name="load" value="8" checked><span>8</span></label></fieldset>
+<label for="reference">Comparison</label><select id="reference"></select>
 <label for="target">Target decode throughput in tok/s</label><input id="target" type="number" min="0.001" max="100000000" step="any" placeholder="Enter a target" aria-describedby="tip">
-<p class="sub" id="tip">A value you enter is a scenario. This file does not supply an NVIDIA measurement.</p>
+<p class="sub" id="tip">Manual targets are planning scenarios.</p>
 <div class="card" aria-live="polite"><small>Estimated independent replicas</small><div class="number" id="estimate">—</div><p id="reason"></p></div>
 </section>
 <section>
@@ -30,14 +31,14 @@
 <div class="eyebrow" id="fixed-title"></div><p class="sub" id="fixed"></p>
 </section></div>
 <section class="table">
-<div class="between"><h2>All measured runs</h2><small>Median aggregate tok/s</small></div>
+<div class="between"><h2>Intel measurements</h2><small>Median aggregate tok/s</small></div>
 <p class="sub">Select a model name to inspect the corresponding system.</p>
 <div class="scroll"><table><thead><tr><th>Model</th><th>System</th><th>Runtime</th><th>1 stream</th><th>2 streams</th><th>4 streams</th><th>8 streams</th><th>8 vs 1</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="sub">All rows use INT4 weights. Differences across models include tokenizers, architecture and active parameter counts.</p>
+<p class="sub">All Intel rows use INT4 weights. Differences across models include tokenizers, architecture and active parameter counts.</p>
 </section>
 <details><summary>Timing and assumptions</summary>
 <p>Each active request receives a 512-token text prompt and generates 256 tokens. Decode counts tokens arriving after the last stream starts decoding through the first stream to finish. Prefill and drain are excluded. The one-stream rate is 255 divided by the seconds between first and last token.</p>
-<p>Cascadia 0.2.7 uses OpenVINO GenAI 2026.4.1 on the integrated GPU. Direct OpenVINO measurements time the engine instead of the streamed local API. The median covers five timed runs after warm-up. The planning range divides the target by the fastest and slowest repeats and rounds each result up. It is a sensitivity check.</p>
+<p>Cascadia 0.2.7 uses OpenVINO GenAI 2026.4.1 on the integrated GPU. Direct OpenVINO measurements time the engine instead of the streamed local API. The median covers five timed runs after warm-up. For measured comparisons, the range divides the slowest GPU run by the fastest PC run and the fastest GPU run by the slowest PC run, rounding up each time. It shows sensitivity to the observed repeats. Manual targets stay constant.</p>
 <p>For a target at eight streams, five Intel PCs need forty independent requests to realize the projected throughput. Capacity does not accelerate a single response. The fixed request estimate splits the same total number of requests across identical PCs. It sums measured median rates at loads of 1, 2, 4 or 8 and picks the smallest feasible count. This estimates ideal capacity without network or scheduling overhead.</p></details>
 <footer><span id="volume"></span><span>Private • Offline • No data leaves this file</span></footer>
 </main>
@@ -66,7 +67,19 @@ function refresh(reset=true){
  $('detail').textContent='Median time to first token was '+(p.median_ttft_ms/1000).toFixed(2)+' s. Including prefill and drain, the rate was '+fmt(p.wall_tps)+' tok/s. '+(p.runtime==='cascadia'?'Timed via Cascadia’s local streaming API.':'Timed directly in OpenVINO GenAI.');
  $('chart').replaceChildren();const peak=Math.max(...g.map(x=>x.decode_tps));
  for(const x of g){const div=el('div','');div.className='row'+(x===p?' active':'');const b=el('div','');b.className='bar';const inner=el('b','');inner.style.width=(100*x.decode_tps/peak)+'%';b.append(inner);div.append(el('span',x.concurrency+' stream'+(x.concurrency>1?'s':'')),b,el('span',fmt(x.decode_tps)));$('chart').append(div)}
- const target=$('target').valueAsNumber;
+ const refs=data.references.filter(x=>x.key===k&&x.concurrency===chosen());
+ if(reset){
+   const pref=$('reference').value;
+   $('reference').replaceChildren();
+   for(const r of refs)$('reference').add(new Option(r.gpu+' · measured',r.device));
+   $('reference').add(new Option('Custom target · scenario','manual'));
+   if(refs.some(r=>r.device===pref))$('reference').value=pref;
+ }
+ const ref=refs.find(r=>r.device===$('reference').value);
+ $('target').readOnly=Boolean(ref);
+ if(ref) $('target').value=fmt(ref.decode_tps);
+ $('tip').textContent=ref?'Measured on one '+ref.gpu+' using vLLM '+ref.version+' and '+ref.weights+'. Intel uses OpenVINO INT4. Input IDs match. The calculation uses unrounded rates.':'A value you enter is a scenario. Use a rate for the same model and load.';
+ const target=ref?ref.decode_tps:$('target').valueAsNumber;
  const frontier=data.fixed[p.run][p.concurrency], best=frontier.at(-1);
  $('fixed-title').textContent='With only '+p.concurrency+' active request'+(p.concurrency>1?'s':'');
  const limit='The highest projected rate at the tested loads is '+fmt(best.capacity)+' tok/s on '+best.pcs+' PC'+(best.pcs>1?'s':'')+'.';
@@ -74,7 +87,7 @@ function refresh(reset=true){
  if(Number.isFinite(target)&&target>0&&target<=100000000){
  const pick=frontier.find(x=>x.capacity>=target);
  if(p.concurrency>1) $('fixed').textContent=pick?'Using '+pick.pcs+' PC'+(pick.pcs>1?'s':'')+' gives a projected '+fmt(pick.capacity)+' tok/s, with '+pick.streams.join(' + ')+' requests across the selected systems.':'Target out of reach with this request total. '+limit;
- const n=Math.ceil(target/p.decode_tps), lo=Math.ceil(target/p.max_tps), hi=Math.ceil(target/p.min_tps);
+ const n=Math.ceil(target/p.decode_tps), lo=Math.ceil((ref?ref.min_tps:target)/p.max_tps), hi=Math.ceil((ref?ref.max_tps:target)/p.min_tps);
  $('estimate').textContent=n.toLocaleString()+' PC'+(n>1?'s':'');
  $('reason').textContent='At '+(n*p.concurrency).toLocaleString()+' simultaneous request'+(n*p.concurrency>1?'s':'')+', projected capacity is '+fmt(n*p.decode_tps)+' tok/s. Across the observed repeats, the estimate is '+(lo===hi?lo:lo+'–'+hi)+' PC'+(hi>1?'s':'')+'.';
  }else{$('estimate').textContent='—';$('reason').textContent='Enter a positive target to divide by the measured median and round up to whole PCs.'}
@@ -90,5 +103,6 @@ for(const k of Object.keys(data.models)){
  }}
 $('volume').textContent=rows.reduce((a,b)=>a+b.requests,0).toLocaleString()+' timed requests / '+rows.reduce((a,b)=>a+b.generated_tokens,0).toLocaleString()+' output tokens';
 $('model').onchange=()=>{systems($('pc').value);refresh()};$('pc').onchange=()=>refresh();$('target').oninput=()=>refresh(false);
+$('reference').onchange=()=>{$('target').value='';refresh(false)};
 document.querySelectorAll('[name=load]').forEach(x=>x.onchange=()=>refresh());systems('beta');refresh();
 </script></html>

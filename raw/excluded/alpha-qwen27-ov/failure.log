@@ -1,0 +1,2 @@
+RuntimeError: Check 'reserved_la_bytes <= budget_in_bytes' failed
+Requested linear attention cache allocation exceeds the configured cache size.

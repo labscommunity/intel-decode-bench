@@ -1,0 +1,10 @@
+2026-12-18T20:58:38+00:00 OpenVINO 2026.4.1.0-3408-ab01d1771e4 ContinuousBatchingPipeline on GPU Intel(R) Graphics [0xb08f] (iGPU)
+2026-12-18T20:58:42+00:00 ready 19939 MiB free
+2026-12-18T20:58:43+00:00 prompt special token adjustment 0
+2026-12-18T20:58:47+00:00 gemma12 rep -1 C 1 8.64 tok/s [31]
+2026-12-18T20:58:52+00:00 gemma12 rep -1 C 2 16.85 tok/s [31, 31]
+2026-12-18T20:58:57+00:00 gemma12 rep -1 C 4 32.67 tok/s [29, 29, 29, 29]
+2026-12-18T20:59:05+00:00 gemma12 rep -1 C 8 60.93 tok/s [27, 27, 27, 27, 27, 27, 27, 27]
+2026-12-18T20:59:35+00:00 gemma12 rep 0 C 1 8.64 tok/s [255]
+2026-12-18T21:00:06+00:00 gemma12 rep 0 C 2 16.82 tok/s [255, 255]
+2026-12-18T21:00:39+00:00 gemma12 rep 0 C 4 32.47 tok/s [253, 253, 253, 253]
