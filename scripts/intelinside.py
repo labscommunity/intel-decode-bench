@@ -50,7 +50,9 @@ def to_file(points):
                    runtimeFlags='ContinuousBatchingPipeline on GPU, 1 GB KV cache, max_num_seqs 16, max_num_batched_tokens 1024, prefix caching off, greedy, text only',
                    decodeMethod='engine')
         obj['notes']+=' Timed per scheduler step with the OpenVINO GenAI API. No HTTP transport.'
-        if key in ('gemma12','qwen27'):
+        if key=='gemma12' and device=='lunar':
+            obj['runtimeFlags']=obj['runtimeFlags'].replace('1 GB KV cache','3 GB KV cache')
+        elif key in ('gemma12','qwen27'):
             obj['runtimeFlags']=obj['runtimeFlags'].replace('1 GB KV cache','on-demand cache')
     if key=='gemma12':
         obj['thinking']=False

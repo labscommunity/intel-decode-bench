@@ -55,5 +55,10 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('key',choices=['gemma12','qwen27'])
     p.add_argument('--download',action='store_true')
-    p.set_defaults(device='lunar',cache=0,suffix='-dynamic')
-    supervise(p.parse_args())
+    p.add_argument('--cache',type=int,choices=[0,3])
+    a=p.parse_args()
+    a.device='lunar'
+    if a.cache is None: a.cache=3 if a.key=='gemma12' else 0
+    if a.key!='gemma12' and a.cache!=0: p.error('unexpected KV budget')
+    a.suffix='-fixed3' if a.cache==3 else '-dynamic'
+    supervise(a)

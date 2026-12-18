@@ -1,0 +1,8 @@
+The direct worker exited after the two-stream cohort in the first timed pass.
+Windows Application event 1000 reported the following for our worker.
+Faulting application name: python.exe, version: 3.12.10150.1013
+Faulting module name: openvino.dll, version: 2026.4.1.22982
+Exception code: 0xc0000005
+Exit status: 3221225477
+The service byte counters were unchanged. Windows reported no display resets.
+No complete guard record exists. Exclude every cohort in this directory.

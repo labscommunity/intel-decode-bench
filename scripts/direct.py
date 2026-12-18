@@ -124,7 +124,7 @@ if __name__=='__main__':
     p.add_argument('device',choices=['alpha','beta'])
     p.add_argument('key',choices=MODELS)
     p.add_argument('--suffix',default='')
-    p.add_argument('--cache',type=int,choices=[0,1],default=None,help='1 GB or 0 for OpenVINO on-demand block allocation')
+    p.add_argument('--cache',type=int,choices=[0,1,3],default=None,help='1 or 3 GB, or 0 for OpenVINO on-demand block allocation')
     p.add_argument('--download',action='store_true')
     args=p.parse_args()
     if args.cache is None: args.cache=0 if args.key in ('gemma12','qwen27') else 1

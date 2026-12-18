@@ -35,7 +35,7 @@ def check_formats(curves, fileschema, openapi):
     print('Validated',len(curves),'curves, rig proposals and API batches against site schemas')
 
 
-def check_files(points, curves, refs, pairs, load, paired):
+def check_files(points, curves, refs, pairs, load, paired, normalized):
     for file in ['summary','cohorts']:
         path=ROOT/f'derived/{file}.csv'
         with path.open(newline='') as f:
@@ -45,7 +45,7 @@ def check_files(points, curves, refs, pairs, load, paired):
     html=(ROOT/'report/capacity.html').read_text()
     data=html.split('const data=',1)[1].split(';\nconst $=',1)[0]
     packet=json.loads(data)
-    for name,rows in dict(rows=points,references=refs,loadStudy=load,paired=paired).items():
+    for name,rows in dict(rows=points,references=refs,loadStudy=load,paired=paired,chatControl=normalized).items():
         require(packet[name]==rows,'dashboard data mismatch for '+name)
     require('/*MEASUREMENTS*/' not in html and 'default-src' in html,'dashboard template issue')
     actual=sorted(intelinside.OUT.glob('results/t8/*.json'))
@@ -99,9 +99,9 @@ def main():
     load,scenarios=score_load(points,refs)
     chat,normalized=study(points,refs)
     curves=intelinside.export(points+refs+load+chat)
-    dashboard.build(points,refs,load,paired)
+    dashboard.build(points,refs,load,paired,normalized)
     report.build(points,refs,pairs)
-    check_files(points,curves,refs,pairs,load,paired)
+    check_files(points,curves,refs,pairs,load,paired,normalized)
     if a.file_schema: check_formats(curves,a.file_schema,a.openapi)
     evidence()
     print('Local files ready. Nothing published.')

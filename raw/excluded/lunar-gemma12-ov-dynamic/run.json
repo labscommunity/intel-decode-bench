@@ -1,0 +1,41 @@
+{
+  "utc": "2026-12-18T21:22:47+00:00",
+  "device": "lunar",
+  "os": "Windows-11-10.0.26200-SP0",
+  "model_key": "gemma12",
+  "revision": "8c01ef52dcdd15d7de6cfc07dcbeafdb4069cbde",
+  "files": {
+    "chat_template.jinja": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
+    "config.json": "2c91189d331357f63f6e5441ac1baf12c37030f1",
+    "generation_config.json": "683ff35821c0d9c1e16d21e6b24d96494194db5f",
+    "openvino_config.json": "46fd6cfdb0f8760d16982323a400a50126b68946",
+    "openvino_detokenizer.bin": "461919bda7b546453e903052588c578e3e94e9e8215b7cec07cb00cb97459d13",
+    "openvino_detokenizer.xml": "780b5c7f1d66393012fe12dcf72e3d42f5f52633",
+    "openvino_language_model.bin": "7a0af416fb375f25aa9e4d5a4d4240c5e07a0b8c572ae4b096e463607c9a54c6",
+    "openvino_language_model.xml": "36428de338c54e927f418736bbbf4999dc05e7c3",
+    "openvino_text_embeddings_model.bin": "95e2c67d083c07ee76ee4b4acfb65ce199f60033e592afd65a66d68570d4b01e",
+    "openvino_text_embeddings_model.xml": "3716083fc6e718a0f1967a9d7e8b60b1c87f3a40",
+    "openvino_tokenizer.bin": "72cc61385a142c29a1ea37125b9d7a4c5775fe8386a5f6db1dd1108ea5ec1361",
+    "openvino_tokenizer.xml": "99b711693a54abaf81ed898433302ea08dde111c",
+    "openvino_vision_embeddings_model.bin": "bc50a09bf2e5ff0f31711fcc0450ffa4b2c4f2f0ef61fc7636c915081c8f3a78",
+    "openvino_vision_embeddings_model.xml": "c6effa71d4aa7bc422d12ed942f0af1b281bcdc1",
+    "preprocessor_config.json": "d66e39f854f7a1ad33981d4158d7e025f88d0b37",
+    "processor_config.json": "b889adcd78015bf5a0139438c5fb0b7067529a61",
+    "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "tokenizer_config.json": "bc3271eddabd38c982a63cb086d858430150a828"
+  },
+  "engine": "OpenVINO GenAI",
+  "version": "2026.4.1.0-3408-ab01d1771e4",
+  "core": "2026.4.1-22982-e213a147257-releases/2026/4",
+  "gpu": "Intel(R) Arc(TM) 140V GPU (16GB) (iGPU)",
+  "device_type": "GPU",
+  "memory_before_mib": 24715,
+  "settings": {
+    "cache_size": 0,
+    "max_num_batched_tokens": 1024,
+    "max_num_seqs": 16,
+    "enable_prefix_caching": false,
+    "do_sample": false,
+    "apply_chat_template": false
+  }
+}

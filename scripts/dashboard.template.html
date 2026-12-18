@@ -57,6 +57,14 @@
 <div class="between"><h2>Higher GPU concurrency</h2><small>Separate workload</small></div>
 <p class="sub">These runs allow up to 64 sequences and 4,096 scheduled tokens per step. The eight prompts repeat with prefix caching disabled. The eight-stream control uses this wider scheduler. These points stay out of the equal-load calculator.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>8 streams</th><th>16 streams</th><th>32 streams</th><th>64 streams</th><th>64 vs 8</th></tr></thead><tbody id="extra"></tbody></table></div>
+<div class="stack"><h3>PCs needed at higher GPU loads</h3><select id="widePc" class="mini" aria-label="PC for higher load estimates"></select></div>
+<p class="sub">The PC always serves eight requests. The GPU load changes across columns. Each count assumes eight independent requests per PC and linear scaling. The two eight-stream results can differ because the scheduler changed.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>8 on GPU</th><th>16 on GPU</th><th>32 on GPU</th><th>64 on GPU</th><th>PC requests at 64</th></tr></thead><tbody id="sensitivity"></tbody></table></div>
+</section>
+<section id="chatChecks" class="table" hidden>
+<div class="between"><h2>Does the prompt change the result?</h2><small>Qwen3 14B</small></div>
+<p class="sub">The original continuation often produced numbers alone. This separate test uses the model’s chat template with thinking off. Both prompts use 512 input tokens and generate 256. The change compares aggregate decode rates.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Device</th><th>Streams</th><th>Original tok/s</th><th>Chat tok/s</th><th>Change</th></tr></thead><tbody id="chatRows"></tbody></table></div>
 </section>
 <details><summary>Timing and assumptions</summary>
 <p>Each active request receives a 512-token text prompt and generates 256 tokens. Decode counts tokens arriving after the last stream starts decoding through the first stream to finish. Prefill and drain are excluded. The one-stream rate is 255 divided by the seconds between first and last token.</p>
@@ -166,6 +174,35 @@ for(const p of data.paired){
  $('checked').hidden=false;const tr=el('tr','');
  for(const val of [data.models[p.key],p.per_pc,p.total_concurrency,fmt(p.paired_tps),fmt(p.projected),fmt(100*p.ratio)+'%'])tr.append(el('td',String(val)));
  $('pairRows').append(tr)
+}
+for(const id of Object.keys(data.hardware)){
+ if(rows.some(p=>p.device===id&&data.loadStudy.some(r=>r.key===p.key)))$('widePc').add(new Option(label(id),id))
+}
+function showHighLoads(){
+ const dev=$('widePc').value;$('sensitivity').replaceChildren();
+ for(const k of Object.keys(data.models)){
+  const pc=rows.find(x=>x.device===dev&&x.key===k&&x.concurrency===8);
+  if(!pc)continue;
+  for(const [id,name] of boards){
+   const g=data.loadStudy.filter(x=>x.key===k&&x.device===id);
+   if(!g.length)continue;
+   const tr=el('tr','');tr.append(el('td',data.models[k]),el('td',name));
+   for(const ref of g){
+     const n=Math.ceil(ref.decode_tps/pc.decode_tps),td=el('td',String(n));
+     td.title=fmt(ref.decode_tps)+' / '+fmt(pc.decode_tps)+' → '+n+' PCs';
+     tr.append(td)
+   }
+   tr.append(el('td',String(8*Math.ceil(g.at(-1).decode_tps/pc.decode_tps))));
+   $('sensitivity').append(tr)
+  }
+ }
+}
+$('widePc').onchange=showHighLoads;showHighLoads();
+for(const p of data.chatControl){
+ $('chatChecks').hidden=false;const tr=el('tr','');
+ const device=data.hardware[p.device]?.label||new Map(boards).get(p.device);
+ for(const val of [device,p.concurrency,fmt(p.base_decode_tps),fmt(p.chat_decode_tps),(p.change_pct>0?'+':'')+fmt(p.change_pct)+'%'])tr.append(el('td',String(val)));
+ $('chatRows').append(tr)
 }
 const mainRows=rows.concat(data.references);
 $('volume').textContent=mainRows.reduce((a,b)=>a+b.requests,0).toLocaleString()+' primary timed requests / '+mainRows.reduce((a,b)=>a+b.generated_tokens,0).toLocaleString()+' output tokens';

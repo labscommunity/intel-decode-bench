@@ -59,6 +59,7 @@ def check_run(path,chat=False):
         runtime='openvino-genai'
         require(info['device_type']=='GPU' and info['version']=='2026.4.1.0-3408-ab01d1771e4' and info['core'].startswith('2026.4.1-'),'native runtime version')
         cache=0 if key in ('qwen27','gemma12') else 1
+        if key=='gemma12' and dev=='lunar': cache=3
         require(info['settings']==dict(cache_size=cache,max_num_batched_tokens=1024,max_num_seqs=16,enable_prefix_caching=False,
                                     do_sample=False,apply_chat_template=False),'native settings')
         log=(path/'worker.log').read_text(errors='replace')
