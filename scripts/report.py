@@ -222,10 +222,22 @@ def build(study, site_url=None, destination=None):
                 )
         y += h
     line(36, y, 576)
+    chat = next(
+        (
+            p
+            for p in study.chat_counts
+            if p["device"] == "alpha" and p["streams"] == 8 and p["gpu"].startswith(gpu.upper())
+        ),
+        None,
+    )
+    note = "Eight-stream rates are totals. 14B often listed numbers."
+    if chat:
+        note += f" Its chat test gave {chat['replicas']} Alpha PCs."
+    note += " A dash means no verified run."
     tx(
         36,
         y + 13,
-        "Eight streams show the total across requests. Most 14B outputs were numeric lists. A dash means no verified run.",
+        note,
         8.8,
         "R",
         MUTED,

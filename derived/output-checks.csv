@@ -5,6 +5,7 @@ intel,alpha-qwen14,75,4,73,0,256
 intel,alpha-qwen27-ov-dynamic,75,59,0,148,1376
 intel,alpha-qwen30,75,57,0,133,1287
 intel,alpha-qwen35-ov,75,64,0,146,1337
+intel,beta-gemma12-ov-fixed3,75,56,0,117,1265
 intel,beta-oss20,75,66,0,99,1240
 intel,beta-qwen14,75,10,67,0,256
 intel,beta-qwen30,75,65,0,132,1280
@@ -20,6 +21,7 @@ reference,h100-qwen14,75,1,75,0,256
 reference,h100-qwen27,75,57,0,142,1347
 reference,h100-qwen30,75,42,0,133,1259
 reference,h100-qwen35,75,73,0,146,1294
+chat-control,alpha-qwen14-chat,75,61,0,127,1323
 chat-control,h100-qwen14-chat,75,47,0,125,1317
 load-study,h100-qwen14-load,600,1,600,0.0,256.0
 load-study,h100-qwen30-load,600,100,0,135.0,1271.0
