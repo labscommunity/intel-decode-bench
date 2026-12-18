@@ -1,5 +1,8 @@
 """Common checks on private identifiers before preparing a site file."""
 
+from pathlib import PurePosixPath
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
 from analyze import require
 
 UNITS = {
@@ -39,3 +42,24 @@ def assert_private_details_absent(s):
         "beta",
     ):
         require(flag not in lower, "review site preview for " + flag)
+
+
+def write_archive(output, entries):
+    """Create a deterministic review archive and compare every extracted byte in memory."""
+    require(entries, "empty review archive")
+    with ZipFile(output, "w") as z:
+        for path, blob in sorted(entries.items()):
+            parts = PurePosixPath(path)
+            require(
+                not parts.is_absolute() and ".." not in parts.parts and "\\" not in path,
+                "unsafe review path",
+            )
+            entry = ZipInfo(path)
+            entry.compress_type = ZIP_DEFLATED
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            z.writestr(entry, blob)
+    with ZipFile(output) as z:
+        require(z.namelist() == sorted(entries), "review archive list")
+        for path, blob in entries.items():
+            require(z.read(path) == blob, "review archive content")

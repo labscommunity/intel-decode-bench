@@ -14,7 +14,7 @@ from analyze import ENGINE, MODELS, ROOT, require
 from analyze import HW as INTEL
 from corpus import collect_study
 
-from sharing import UNITS, assert_private_details_absent
+from sharing import UNITS, assert_private_details_absent, write_archive
 from reference import release
 
 NVIDIA = json.loads((ROOT / "config/reference-hardware.json").read_text())
@@ -304,12 +304,10 @@ def export(points):
     return curves
 
 
-def stage_available(destination, curves, catalog, chosen):
-    """Write only explicitly eligible leaderboard files into a new local review folder."""
+def review_files(curves, chosen):
     planned = {}
-    for name, (device, curve) in curves.items():
-        if name not in chosen or catalog_gaps(catalog, device, curve):
-            continue
+    for name in sorted(chosen):
+        device, curve = curves[name]
         require(device in ALLOWED and name.startswith(device + "-"), "unexpected curve identifier")
         label = UNITS[device] + name[len(device) :]
         filename = curve["runDate"] + "-" + label + "-cb.json"
@@ -319,6 +317,30 @@ def stage_available(destination, curves, catalog, chosen):
         require(filename not in planned, "duplicate filename")
         assert_private_details_absent(filename + json.dumps(curve))
         planned[filename] = curve
+    return planned
+
+
+def primary_archive(study, curves):
+    """All primary results for review with the catalog patch, independent of current availability."""
+    selected = {p["run"] for p in study.primary}
+    planned = review_files(curves, selected)
+    require(len(planned) == len(selected), "incomplete primary package")
+    entries = {
+        "results/t8/" + filename: (json.dumps(curve, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        for filename, curve in planned.items()
+    }
+    write_archive(OUT / "primary-results.zip", entries)
+    print(f"Verified {len(entries)} primary curves for review with the catalog patch.")
+
+
+def stage_available(destination, curves, catalog, chosen):
+    """Write only explicitly eligible leaderboard files into a new local review folder."""
+    eligible = {
+        name
+        for name, (dev, curve) in curves.items()
+        if name in chosen and not catalog_gaps(catalog, dev, curve)
+    }
+    planned = review_files(curves, eligible)
     require(planned, "no selected curves match the current catalog")
     destination.mkdir(exist_ok=False, parents=True)
     for filename, curve in planned.items():

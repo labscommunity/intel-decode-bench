@@ -20,3 +20,4 @@ watch/
 *.zip
 
 !intelinside/website.zip
+!intelinside/primary-results.zip

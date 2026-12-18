@@ -85,6 +85,25 @@ class PublicFormats(unittest.TestCase):
                     self.assertEqual(a[k], b[k])
                 self.assertIn(b["device"], ("pc-a", "pc-b", "lunar"))
 
+    def test_primary_review_bundle(self):
+        snapshots = {}
+        for src in ("summary", "reference"):
+            with (ROOT / f"derived/{src}.csv").open() as f:
+                for row in csv.DictReader(f):
+                    device = row["device"]
+                    run = row["run"]
+                    label = intelinside.UNITS[device] + run[len(device) :]
+                    name = "results/t8/" + row["date"] + "-" + label + "-cb.json"
+                    file = ROOT / "intelinside/results/t8" / (row["date"] + "-" + run + "-cb.json")
+                    snapshots[name] = file.read_bytes()
+        with ZipFile(ROOT / "intelinside/primary-results.zip") as z:
+            self.assertEqual(z.namelist(), sorted(snapshots))
+            for name, data in snapshots.items():
+                self.assertEqual(data, z.read(name))
+                intelinside.assert_private_details_absent(name + data.decode())
+                curve = json.loads(data)
+                self.assertEqual([p["concurrency"] for p in curve["points"]], [1, 2, 4, 8])
+
     def test_local_staging_filters_missing_models_and_avoids_aliases(self):
         data, _ = analyze.check_run(ROOT / "raw/alpha-oss20")
         base = intelinside.to_file(data)

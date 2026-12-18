@@ -161,10 +161,16 @@ def build(study, site_url=None, destination=None):
         maxw=540,
     )
     if eight["fixed_demand_pcs"] is None:
+        fixed_summary = (
+            f"At the same request count, all {len(pairs)} PC projections fell short."
+            if all(p["fixed_demand_pcs"] is None for p in pairs)
+            else f"At eight requests each, the GPU was {eight['raw_ratio']:.2f}× as fast."
+        )
         tx(
             36,
             201,
-            f"At eight requests each, the GPU was {eight['raw_ratio']:.2f}× as fast. With eight requests total, Alpha PCs reach a projected {eight['fixed_demand_tps']:.2f} tok/s at best.",
+            fixed_summary
+            + f" With eight total, the best Alpha split projects to {eight['fixed_demand_tps']:.2f} tok/s.",
             9.0,
             "R",
             MUTED,
@@ -296,8 +302,8 @@ def build(study, site_url=None, destination=None):
         y += 18
     line(36, y, 576)
     counts = (
-        "Counts assume linear scaling and round up GPU ÷ PC medians. "
-        f"Qwen3 30B at eight streams needs {eight['low']}–{eight['high']} Alpha PCs per H100 across repeats."
+        "Counts assume linear scaling. For Qwen3 30B at eight streams, the H100 ÷ Alpha median ratio "
+        f"of {eight['raw_ratio']:.2f} rounds up to {eight['replicas']} PCs ({eight['low']}–{eight['high']} across repeats)."
     )
     control = next(
         (

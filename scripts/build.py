@@ -129,7 +129,10 @@ def evidence():
         if f.is_file()
         and not any(x.startswith(".") or x == "__pycache__" for x in f.relative_to(ROOT).parts)
     ]
-    files += [ROOT / "intelinside" / name for name in ("website.zip", "website.json", "catalog.patch")]
+    files += [
+        ROOT / "intelinside" / name
+        for name in ("website.zip", "primary-results.zip", "website.json", "catalog.patch")
+    ]
     files += [ROOT / "README.md", ROOT / "intelinside/README.md"]
     for f in files:
         if f.suffix.lower() not in (".ttf", ".pdf", ".zip"):
@@ -155,6 +158,7 @@ def main():
     check_files(study, curves)
     if a.file_schema:
         check_formats(curves, a.file_schema, a.openapi)
+    intelinside.primary_archive(study, curves)
     site_preview.package(study)
     evidence()
     print("Local files ready. Nothing published.")

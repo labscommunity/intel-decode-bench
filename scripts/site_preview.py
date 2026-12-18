@@ -7,13 +7,12 @@ import json
 import tempfile
 from hashlib import sha256
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pymupdf
 from analyze import HW, MODELS, ROOT, require
 
 import report
-from sharing import UNITS, assert_private_details_absent
+from sharing import UNITS, assert_private_details_absent, write_archive
 
 OUT = ROOT / "intelinside"
 BASE = "https://www.intelinside.ai/docs/"
@@ -235,16 +234,10 @@ def package(study):
                 "site PDF links",
             )
     # Repeatable archive metadata. No deployment action.
-    output = OUT / "website.zip"
-    with ZipFile(output, "w") as z:
-        for name, blob in sorted(files.items()):
-            entry = ZipInfo("frontend/public/docs/" + slug + "/" + name)
-            entry.compress_type = ZIP_DEFLATED
-            entry.create_system = 3
-            entry.external_attr = 0o100644 << 16
-            z.writestr(entry, blob)
-    with ZipFile(output) as z:
-        require(z.testzip() is None and len(z.namelist()) == len(files), "site archive failed validation")
+    write_archive(
+        OUT / "website.zip",
+        {"frontend/public/docs/" + slug + "/" + name: blob for name, blob in files.items()},
+    )
     meta = {
         "status": "Local preview only. No deployment performed.",
         "directory": slug,

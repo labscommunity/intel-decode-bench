@@ -4,9 +4,9 @@ We estimate that **10 Panther Lake PCs** can match the aggregate decode throughp
 
 With **only eight requests total**, splitting them across eight Alpha PCs projects to at most 264.46 tokens/s at the tested loads. For **one answer**, the H100 generated 217.62 tokens/s and Alpha 33.06. Adding independent replicas does not shorten that answer. Across the six models, the best split of only eight requests among Alpha PCs reached 8.3% to 28.4% of the corresponding eight-stream H100 rate.
 
-[One-page PDF](report/intel-decode.pdf) · [Offline calculator](report/capacity.html) · [All systems and ranges](derived/capacity.csv) · [Site upload guide](intelinside/README.md)
+[One-page PDF](report/intel-decode.pdf) · [Offline calculator](report/capacity.html) · [All systems and ranges](derived/capacity.csv) · [Site upload guide](intelinside/README.md) · [Site preview ZIP](intelinside/website.zip) · [Primary results ZIP](intelinside/primary-results.zip)
 
-**We tested two PCs together.** A single client routed independent requests to Alpha and Beta over the local network. With eight streams each, the two machines delivered 197.89 tokens/s on Qwen3 30B, or 99.1% of the sum of their unrounded standalone medians. With only eight requests total, four on each PC, they delivered 135.69 tokens/s. We have measured two physical PCs together. The larger fleet counts are projections. See the [paired medians](derived/paired.csv) and [all paired cohorts](derived/paired-cohorts.csv).
+**We tested two PCs together.** A single client routed independent requests to Alpha and Beta over the local network. With eight streams each, the two machines delivered 197.89 tokens/s on Qwen3 30B, or 99.1% of the sum of their unrounded standalone medians. With only eight requests total, four on each PC, they delivered 135.69 tokens/s. Larger fleet counts are projections. See the [paired medians](derived/paired.csv) and [all paired cohorts](derived/paired-cohorts.csv).
 
 ## Panther Lake results on Alpha
 
@@ -58,6 +58,8 @@ The [data guide](docs/DATA.md) explains the tables, units, joins and calculation
 - [Sharing results](intelinside/README.md) covers private previews, individual measurements, the four missing catalog entries and the optional website package. The build does not publish.
 
 ## Reading the study
+
+**Holding the request count fixed changes the answer.** Across all 148 primary comparisons, no tested split using the same total number of active requests reached the corresponding GPU rate. The [fixed-request columns](derived/capacity.csv) cover 37 matches of a model, PC and GPU at four loads each. We checked every partition into groups of 1, 2, 4 or 8 requests. This is an upper estimate for independent replicas using these measured loads. It does not address model sharding or other untested hardware.
 
 Divide a target's median decode tokens per second by the matching device median and round up. Use the same model release, prompt tokens, output length, timing rule and number of streams **per device**. Count one complete PC per independent replica. A projection of five devices at eight streams each assumes 40 active requests. Holding the queue to eight requests is a different constraint. The calculator handles both cases.
 
