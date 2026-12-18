@@ -1,145 +1,262 @@
 """Prepare a read-only static bundle for review. No network or checkout writes."""
+
 import csv
-from hashlib import sha256
 import html
 import io
 import json
-from pathlib import Path
-import re
 import tempfile
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from hashlib import sha256
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pymupdf
+from analyze import HW, MODELS, ROOT, require
+
 import report
-from analyze import ROOT, HW, MODELS, require
 
-OUT=ROOT/'intelinside'
-BASE='https://www.intelinside.ai/docs/'
-UNITS={'alpha':'pc-a','beta':'pc-b','lunar':'lunar','h100':'h100','b200':'b200'}
-DISPLAY={'alpha':'PC A','beta':'PC B','lunar':'Lunar Lake'}
-METRICS='device key runtime model date concurrency repeats input_tokens output_tokens decode_tps min_tps max_tps per_stream_share wall_tps median_ttft_ms p95_ttft_ms requests generated_tokens gpu weights version vs_internal_eight kv_cache_gb'
-COUNTS='gpu model device streams reference_tps pc_tps raw_ratio replicas total_requests low high reference_format pc_format reference_runtime pc_runtime fixed_demand_pcs fixed_demand_tps fixed_allocation'
-PAIR='key per_pc total_concurrency repeats requests generated_tokens paired_tps min_tps max_tps projected ratio'
-CONTROL='device concurrency base_decode_tps chat_decode_tps change_pct'
+OUT = ROOT / "intelinside"
+BASE = "https://www.intelinside.ai/docs/"
+UNITS = {"alpha": "pc-a", "beta": "pc-b", "lunar": "lunar", "h100": "h100", "b200": "b200"}
+DISPLAY = {"alpha": "PC A", "beta": "PC B", "lunar": "Lunar Lake"}
+METRICS = "device key runtime model date concurrency repeats input_tokens output_tokens decode_tps min_tps max_tps per_stream_share wall_tps median_ttft_ms p95_ttft_ms requests generated_tokens gpu weights version vs_internal_eight kv_cache_gb"
+COUNTS = "gpu model device streams reference_tps pc_tps raw_ratio replicas total_requests low high reference_format pc_format reference_runtime pc_runtime fixed_demand_pcs fixed_demand_tps fixed_allocation"
+PAIR = "key per_pc total_concurrency repeats requests generated_tokens paired_tps min_tps max_tps projected ratio"
+CONTROL = "device concurrency base_decode_tps chat_decode_tps change_pct"
 
 
-def subset(row,fields):
-    obj={k:row[k] for k in fields.split() if k in row}
-    if 'device' in obj:
-        obj['device']=UNITS[obj['device']]
+def subset(row, fields):
+    obj = {k: row[k] for k in fields.split() if k in row}
+    if "device" in obj:
+        obj["device"] = UNITS[obj["device"]]
     return obj
 
 
 def csv_bytes(rows):
-    keys=list(dict.fromkeys(k for row in rows for k in row))
-    buffer=io.StringIO(newline='')
-    w=csv.DictWriter(buffer,fieldnames=keys,lineterminator='\n')
+    keys = list(dict.fromkeys(k for row in rows for k in row))
+    buffer = io.StringIO(newline="")
+    w = csv.DictWriter(buffer, fieldnames=keys, lineterminator="\n")
     w.writeheader()
     w.writerows(rows)
     return buffer.getvalue().encode()
 
 
-def public_html(points,refs,load,wide_counts,paired,chat):
-    template=(ROOT/'scripts/dashboard.template.html').read_text()
+def public_html(study):
+    points, refs, load = study.pcs, study.references, study.large_gpu
+    wide_counts, paired, chat = study.large_counts, study.paired, study.chat_changes
+    template = (ROOT / "scripts/dashboard.template.html").read_text()
     from compare import fixed_curve
-    content=dict(models={k:MODELS[k]['name'] for k in MODELS if any(p['key']==k for p in points)},
-                 hardware={},rows=[],fixed={},
-                 references=[subset(r,METRICS) for r in refs],
-                 loadStudy=[subset(r,METRICS) for r in load],
-                 wideCounts=[subset(r,COUNTS) for r in wide_counts],
-                 paired=[subset(r,PAIR) for r in paired],
-                 chatControl=[subset(r,CONTROL) for r in chat])
+
+    content = dict(
+        models={k: MODELS[k]["name"] for k in MODELS if any(p["key"] == k for p in points)},
+        hardware={},
+        rows=[],
+        fixed={},
+        references=[subset(r, METRICS) for r in refs],
+        loadStudy=[subset(r, METRICS) for r in load],
+        wideCounts=[subset(r, COUNTS) for r in wide_counts],
+        directChanges=[
+            subset(r, "device key concurrency streamed_tps direct_tps change_pct")
+            for r in study.direct_changes
+        ],
+        paired=[subset(r, PAIR) for r in paired],
+        chatControl=[subset(r, CONTROL) for r in chat],
+    )
     for row in points:
-        item=subset(row,METRICS)
-        dev=row['device']
-        item['run']=item['device']+'-'+row['key']
-        if item['device'] not in content['hardware']:
-            settings=subset(HW[dev],'platform processor ram os gpu driver')
-            settings['label']=DISPLAY[dev]
-            content['hardware'][item['device']]=settings
-        content['rows'].append(item)
-        group=[r for r in points if r['run']==row['run']]
-        content['fixed'].setdefault(item['run'],{})[item['concurrency']]=fixed_curve(group,item['concurrency'])
-    nav=('<nav aria-label="Study files"><a href="one-page.pdf">One-page PDF</a> &nbsp; · &nbsp; '
-         '<a href="method.html">Method and sources</a> &nbsp; · &nbsp; '
-         '<a href="measurements.csv">Measurements</a> &nbsp; · &nbsp; <a href="capacity.csv">PC counts</a></nav>')
-    template=template.replace('Private study  /  ','Measured  /  ').replace('Private • Offline • No data leaves this file',
-             'Calculations run in your browser').replace('Alpha tok/s','PC A tok/s').replace('Alpha + Beta','PC A + PC B')
-    template=template.replace("systems('alpha')","systems('pc-a')").replace('</header>','</header>'+nav)
-    return template.replace('/*MEASUREMENTS*/',json.dumps(content,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')).encode()
+        item = subset(row, METRICS)
+        dev = row["device"]
+        item["run"] = item["device"] + "-" + row["key"]
+        if item["device"] not in content["hardware"]:
+            settings = subset(HW[dev], "platform processor ram os gpu driver")
+            settings["label"] = DISPLAY[dev]
+            content["hardware"][item["device"]] = settings
+        content["rows"].append(item)
+        group = [r for r in points if r["run"] == row["run"]]
+        content["fixed"].setdefault(item["run"], {})[item["concurrency"]] = fixed_curve(
+            group, item["concurrency"]
+        )
+    nav = (
+        '<nav aria-label="Study files"><a href="one-page.pdf">One-page PDF</a> &nbsp; · &nbsp; '
+        '<a href="method.html">Method and sources</a> &nbsp; · &nbsp; '
+        '<a href="measurements.csv">Measurements</a> &nbsp; · &nbsp; <a href="capacity.csv">PC counts</a></nav>'
+    )
+    template = (
+        template.replace("Private study  /  ", "Measured  /  ")
+        .replace("Private • Offline • No data leaves this file", "Calculations run in your browser")
+        .replace("Alpha tok/s", "PC A tok/s")
+        .replace("Alpha + Beta", "PC A + PC B")
+    )
+    template = template.replace("systems('alpha')", "systems('pc-a')").replace(
+        "</header>", "</header>" + nav
+    )
+    return template.replace(
+        "/*MEASUREMENTS*/",
+        json.dumps(content, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+    ).encode()
 
 
-def method(points,refs,files):
-    method_text=(ROOT/'scripts/method.template.html').read_text()
-    links=[]
-    for key,m in MODELS.items():
-        if not any(p['key']==key for p in points):continue
+def method(points, refs, files):
+    method_text = (ROOT / "scripts/method.template.html").read_text()
+    links = []
+    for key, m in MODELS.items():
+        if not any(p["key"] == key for p in points):
+            continue
         from workloads import REFERENCE
-        src=REFERENCE[key]
-        links.append(f'<li><a href="https://huggingface.co/{src["repo"]}/tree/{src["revision"]}">{html.escape(m["name"])}</a> · '
-                     f'<a href="https://huggingface.co/{m["repo"]}/tree/{m["revision"]}">Intel INT4 export</a></li>')
-    links='\n'.join(links)
-    tables=''.join(f'<li><a href="{name}">{name}</a></li>' for name in sorted(files) if name.endswith('.csv'))
-    platforms=[]
-    gpu_meta=json.loads((ROOT/'config/reference-hardware.json').read_text())
-    for d,hw in {**HW,**gpu_meta}.items():
-        if not any(p['device']==d for p in points+refs):continue
-        label=DISPLAY.get(d,hw['gpu'])
-        platforms.append('<li>'+html.escape(' · '.join([label,hw['processor'],hw['gpu'],hw['ram'],hw['os'],'Driver '+hw['driver']]))+'</li>')
-    return method_text.replace('<!--MODELS-->',links).replace('<!--DEVICES-->',''.join(platforms)).replace('<!--FILES-->',tables).encode()
+
+        src = REFERENCE[key]
+        links.append(
+            f'<li><a href="https://huggingface.co/{src["repo"]}/tree/{src["revision"]}">{html.escape(m["name"])}</a> · '
+            f'<a href="https://huggingface.co/{m["repo"]}/tree/{m["revision"]}">Intel INT4 export</a></li>'
+        )
+    links = "\n".join(links)
+    tables = "".join(
+        f'<li><a href="{name}">{name}</a></li>' for name in sorted(files) if name.endswith(".csv")
+    )
+    platforms = []
+    gpu_meta = json.loads((ROOT / "config/reference-hardware.json").read_text())
+    for d, hw in {**HW, **gpu_meta}.items():
+        if not any(p["device"] == d for p in points + refs):
+            continue
+        label = DISPLAY.get(d, hw["gpu"])
+        platforms.append(
+            "<li>"
+            + html.escape(
+                " · ".join(
+                    [label, hw["processor"], hw["gpu"], hw["ram"], hw["os"], "Driver " + hw["driver"]]
+                )
+            )
+            + "</li>"
+        )
+    return (
+        method_text.replace("<!--MODELS-->", links)
+        .replace("<!--DEVICES-->", "".join(platforms))
+        .replace("<!--FILES-->", tables)
+        .encode()
+    )
 
 
 def assert_private_details_absent(s):
-    lower=s.lower()
-    for flag in ('/users/','/home/','c:\\users','@localhost','127.0.0.1','192.168.','intel-decode-bench',
-                 'planning brief','output_sha256','input_ids_sha256','token_us','prompt_token_ids',
-                 'service byte','private','bearer ','api_key','ssh-ed25519','nova lake','node_id=', 'alpha','beta'):
-        require(flag not in lower,'review site preview for '+flag)
+    lower = s.lower()
+    for flag in (
+        "/users/",
+        "/home/",
+        "c:\\users",
+        "@localhost",
+        "127.0.0.1",
+        "192.168.",
+        "intel-decode-bench",
+        "planning brief",
+        "output_sha256",
+        "input_ids_sha256",
+        "token_us",
+        "prompt_token_ids",
+        "service byte",
+        "private",
+        "bearer ",
+        "api_key",
+        "ssh-ed25519",
+        "nova lake",
+        "node_id=",
+        "alpha",
+        "beta",
+    ):
+        require(flag not in lower, "review site preview for " + flag)
 
 
-def package(points,refs,pairs,paired,load,scenarios,wide,wide_counts,chat,normalized):
-    for row in points+refs+load+wide+chat:
-        require(row['device'] in UNITS and row['key'] in MODELS,'unapproved system or model')
-    files={'index.html':public_html(points,refs,load,wide_counts,paired,normalized),
-           'measurements.csv':csv_bytes([dict(track=track,**subset(r,METRICS)) for track,rows in
-                         [('primary',points+refs),('higher_load',load+wide),('chat_control',chat)] for r in rows]),
-           'capacity.csv':csv_bytes([dict(track=track,**subset(r,COUNTS)) for track,rows in
-                         [('primary',pairs),('higher_load',wide_counts)] for r in rows])}
-    if paired: files['two-pcs.csv']=csv_bytes([subset(r,PAIR) for r in paired])
-    if normalized: files['prompt-check.csv']=csv_bytes([subset(r,CONTROL) for r in normalized])
+def package(study):
+    points, refs, pairs = study.pcs, study.references, study.estimates
+    load, scenarios, wide, wide_counts = (
+        study.large_gpu,
+        study.fixed_eight,
+        study.large_pc,
+        study.large_counts,
+    )
+    paired, chat, normalized = study.paired, study.chat, study.chat_changes
+    for row in study.single_device:
+        require(row["device"] in UNITS and row["key"] in MODELS, "unapproved system or model")
+    files = {
+        "index.html": public_html(study),
+        "measurements.csv": csv_bytes(
+            [
+                dict(track=track, **subset(r, METRICS))
+                for track, rows in [
+                    ("primary", points + refs),
+                    ("higher_load", load + wide),
+                    ("chat_control", chat),
+                    ("direct_control", study.direct),
+                ]
+                for r in rows
+            ]
+        ),
+        "capacity.csv": csv_bytes(
+            [
+                dict(track=track, **subset(r, COUNTS))
+                for track, rows in [
+                    ("primary", pairs),
+                    ("higher_load", wide_counts),
+                    ("direct_control", study.direct_counts),
+                    ("chat_control", study.chat_counts),
+                ]
+                for r in rows
+            ]
+        ),
+    }
+    if paired:
+        files["two-pcs.csv"] = csv_bytes([subset(r, PAIR) for r in paired])
+    if normalized:
+        files["prompt-check.csv"] = csv_bytes([subset(r, CONTROL) for r in normalized])
     if scenarios:
-        files['higher-load.csv']=csv_bytes([dict(subset(r,'model key gpu gpu_streams gpu_tps streams_per_pc pc_tps hypothetical_pcs total_pc_requests low high'),
-                                              pc=UNITS[r['pc']]) for r in scenarios])
-    files['method.html']=method(points,refs,files)
-    digest=sha256()
-    for name,blob in sorted(files.items()):
+        files["higher-load.csv"] = csv_bytes(
+            [
+                dict(
+                    subset(
+                        r,
+                        "model key gpu gpu_streams gpu_tps streams_per_pc pc_tps hypothetical_pcs total_pc_requests low high",
+                    ),
+                    pc=UNITS[r["pc"]],
+                )
+                for r in scenarios
+            ]
+        )
+    files["method.html"] = method(points, refs, files)
+    digest = sha256()
+    for name, blob in sorted(files.items()):
         assert_private_details_absent(blob.decode())
-        digest.update(name.encode()+b'\0'+blob+b'\0')
-    digest.update((ROOT/'scripts/report.py').read_bytes())
-    slug='decode-'+max(x['date'] for x in points+refs)+'-'+digest.hexdigest()[:12]
-    url=BASE+slug+'/'
+        digest.update(name.encode() + b"\0" + blob + b"\0")
+    digest.update((ROOT / "scripts/report.py").read_bytes())
+    slug = "decode-" + max(x["date"] for x in points + refs) + "-" + digest.hexdigest()[:12]
+    url = BASE + slug + "/"
     with tempfile.TemporaryDirectory() as tmp:
-        target=Path(tmp)/'one-page.pdf'
-        report.build(points,refs,pairs,paired,scenarios,wide_counts,site_url=url,destination=target)
-        files[target.name]=target.read_bytes()
+        target = Path(tmp) / "one-page.pdf"
+        report.build(study, site_url=url, destination=target)
+        files[target.name] = target.read_bytes()
         with pymupdf.open(target) as doc:
-            require(len(doc)==1,'site page count')
-            assert_private_details_absent(doc[0].get_text()+str(doc.metadata))
-            links=doc[0].get_links()
-            require(len(links)==5 and all(x['uri'].startswith(url) and x['uri'][len(url):].split('#')[0] in files
-                                           for x in links),'site PDF links')
+            require(len(doc) == 1, "site page count")
+            assert_private_details_absent(doc[0].get_text() + str(doc.metadata))
+            links = doc[0].get_links()
+            require(
+                len(links) == 5
+                and all(
+                    x["uri"].startswith(url) and x["uri"][len(url) :].split("#")[0] in files
+                    for x in links
+                ),
+                "site PDF links",
+            )
     # Repeatable archive metadata. No deployment action.
-    output=OUT/'website.zip'
-    with ZipFile(output,'w') as z:
-        for name,blob in sorted(files.items()):
-            entry=ZipInfo('frontend/public/docs/'+slug+'/'+name)
-            entry.compress_type=ZIP_DEFLATED
-            entry.create_system=3
-            entry.external_attr=0o100644 << 16
-            z.writestr(entry,blob)
+    output = OUT / "website.zip"
+    with ZipFile(output, "w") as z:
+        for name, blob in sorted(files.items()):
+            entry = ZipInfo("frontend/public/docs/" + slug + "/" + name)
+            entry.compress_type = ZIP_DEFLATED
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            z.writestr(entry, blob)
     with ZipFile(output) as z:
-        require(z.testzip() is None and len(z.namelist())==len(files),'site archive failed validation')
-    meta={'status':'Local preview only. No deployment performed.','directory':slug,'proposed_url':url+'index.html',
-          'files':{k:sha256(v).hexdigest() for k,v in sorted(files.items())}}
-    (OUT/'website.json').write_text(json.dumps(meta,indent=2)+'\n')
-    print('Verified a private site preview with',len(files),'files.')
+        require(z.testzip() is None and len(z.namelist()) == len(files), "site archive failed validation")
+    meta = {
+        "status": "Local preview only. No deployment performed.",
+        "directory": slug,
+        "proposed_url": url + "index.html",
+        "files": {k: sha256(v).hexdigest() for k, v in sorted(files.items())},
+    }
+    (OUT / "website.json").write_text(json.dumps(meta, indent=2) + "\n")
+    print("Verified a private site preview with", len(files), "files.")

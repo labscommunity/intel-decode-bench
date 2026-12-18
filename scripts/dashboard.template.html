@@ -28,7 +28,7 @@
 <div class="eyebrow">Measured decode throughput</div>
 <div id="chart"></div>
 <p id="range" class="sub"></p><p id="one" class="sub"></p>
-<p id="detail" class="sub"></p>
+<p id="detail" class="sub"></p><p id="engine" class="sub" hidden></p>
 <div class="eyebrow" id="fixed-title"></div><p class="sub" id="fixed"></p>
 </section></div>
 <section class="table" id="matrix">
@@ -55,15 +55,15 @@
 </section>
 <section class="table" id="higher" hidden>
 <div class="between"><h2>Higher GPU concurrency</h2><small>Separate workload</small></div>
-<p class="sub">These runs allow up to 64 sequences and 4,096 scheduled tokens per step. The eight prompts repeat with prefix caching disabled. The eight-stream control uses this wider scheduler. These points stay out of the equal-load calculator.</p>
+<p class="sub">These runs allow up to 64 sequences and 4,096 scheduled tokens per step. The eight prompts repeat with prefix caching disabled. The eight-stream control uses this wider scheduler. The calculator above uses the original scheduler.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>8 streams</th><th>16 streams</th><th>32 streams</th><th>64 streams</th><th>64 vs 8</th></tr></thead><tbody id="extra"></tbody></table></div>
-<div class="stack"><h3>PCs needed at higher GPU loads</h3><select id="widePc" class="mini" aria-label="PC for higher load estimates"></select></div>
-<p class="sub">The PC always serves eight requests. The GPU load changes across columns. Each count assumes eight independent requests per PC and linear scaling. The two eight-stream results can differ because the scheduler changed.</p>
+<div class="stack"><h3>PCs serving eight streams each</h3><select id="widePc" class="mini" aria-label="PC for higher load estimates"></select></div>
+<p class="sub">Each PC uses the original eight-stream setup. The GPU load varies across columns. The eight-stream results can differ because the GPU scheduler changed.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>8 on GPU</th><th>16 on GPU</th><th>32 on GPU</th><th>64 on GPU</th><th>PC requests at 64</th></tr></thead><tbody id="sensitivity"></tbody></table></div>
 </section>
 <section class="table" id="wideBoth" hidden>
 <div class="between"><h2>Higher loads on both devices</h2><small>Equal streams per device</small></div>
-<p class="sub">Each PC and each GPU has the same number of concurrent requests in this comparison. The larger scheduler and repeated inputs are common to both. Projected totals assume a queue big enough to keep every PC active.</p>
+<p class="sub">Each PC and each GPU has the same number of concurrent requests in this comparison. Both use the larger scheduler and repeated inputs. The last column shows how many simultaneous requests the projected fleet needs.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Model</th><th>GPU</th><th>Streams</th><th>GPU tok/s</th><th>Alpha tok/s</th><th>PC count</th><th>PC requests</th></tr></thead><tbody id="wideMatches"></tbody></table></div>
 </section>
 <section id="chatChecks" class="table" hidden>
@@ -111,6 +111,12 @@ function refresh(reset=true){
    if(refs.some(r=>r.device===pref))$('reference').value=pref;
  }
  const ref=refs.find(r=>r.device===$('reference').value);
+ const alt=data.directChanges.find(x=>x.device===d&&x.key===k&&x.concurrency===p.concurrency);
+ $('engine').hidden=!alt;
+ if(alt){
+  const extra=ref?' At this load, the direct rate projects to '+Math.ceil(ref.decode_tps/alt.direct_tps)+' PCs to match the GPU.':'';
+  $('engine').textContent='Using the same PC and weights, direct OpenVINO delivered '+fmt(alt.direct_tps)+' tok/s ('+(alt.change_pct>=0?'+':'')+fmt(alt.change_pct)+'% versus Cascadia).'+extra;
+ }
  $('target').readOnly=Boolean(ref);
  if(ref) $('target').value=fmt(ref.decode_tps);
  $('tip').textContent=ref?'Measured on one '+ref.gpu+' using vLLM '+ref.version+' and '+ref.weights+'. Intel uses OpenVINO INT4. Input IDs match. The calculation uses unrounded rates.':'A value you enter is a scenario. Use a rate for the same model and load.';
@@ -118,7 +124,7 @@ function refresh(reset=true){
  const single=ref&&data.references.find(x=>x.key===k&&x.device===ref.device&&x.concurrency===1);
  $('one').hidden=!single;
  if(single){
-  $('one').textContent='For one response, '+single.gpu+' generated '+fmt(single.decode_tps)+' tok/s, '+fmt(single.decode_tps/g[0].decode_tps)+'× this PC’s single-stream rate.';
+  $('one').textContent='For a single response, '+single.gpu+' generated '+fmt(single.decode_tps)+' tok/s, '+fmt(single.decode_tps/g[0].decode_tps)+'× this PC’s single-stream rate.';
   if($('board').value!==ref.device){$('board').value=ref.device;matrix()}
  }
  const frontier=data.fixed[p.run][p.concurrency], best=frontier.at(-1);
@@ -130,7 +136,7 @@ function refresh(reset=true){
  if(p.concurrency>1) $('fixed').textContent=pick?'Using '+pick.pcs+' PC'+(pick.pcs>1?'s':'')+' gives a projected '+fmt(pick.capacity)+' tok/s, with '+pick.streams.join(' + ')+' requests across the selected systems.':'Target out of reach with this request total. '+limit;
  const n=Math.ceil(target/p.decode_tps), lo=Math.ceil((ref?ref.min_tps:target)/p.max_tps), hi=Math.ceil((ref?ref.max_tps:target)/p.min_tps);
  $('estimate').textContent=n.toLocaleString()+' PC'+(n>1?'s':'');
- $('reason').textContent='At '+(n*p.concurrency).toLocaleString()+' simultaneous request'+(n*p.concurrency>1?'s':'')+', projected capacity is '+fmt(n*p.decode_tps)+' tok/s. Across the observed repeats, the estimate is '+(lo===hi?lo:lo+'–'+hi)+' PC'+(hi>1?'s':'')+'.';
+ $('reason').textContent=fmt(target/p.decode_tps)+'× one PC’s measured rate. At '+(n*p.concurrency).toLocaleString()+' simultaneous request'+(n*p.concurrency>1?'s':'')+', projected capacity is '+fmt(n*p.decode_tps)+' tok/s. Across the observed repeats, the estimate is '+(lo===hi?lo:lo+'–'+hi)+' PC'+(hi>1?'s':'')+'.';
  }else{$('estimate').textContent='—';$('reason').textContent='Enter a positive target to divide by the measured median and round up to whole PCs.'}
  for(const tr of document.querySelectorAll('#rows tr,#sizing tr'))tr.classList.toggle('pick',tr.dataset.k===k&&tr.dataset.d===d);
 }

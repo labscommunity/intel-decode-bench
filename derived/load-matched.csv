@@ -1,0 +1,5 @@
+gpu,model,device,streams,reference_tps,pc_tps,raw_ratio,replicas,total_requests,low,high,reference_format,key,pc_run,reference_run
+H100 SXM 80GB,Qwen3 30B-A3B Instruct 2507,alpha,8,939.6727330742143,102.90596212240585,9.131373087562029,10,80,10,10,BF16,qwen30,alpha-qwen30-load,h100-qwen30-load
+H100 SXM 80GB,Qwen3 30B-A3B Instruct 2507,alpha,16,1550.116871459775,154.8741493967337,10.008880613696961,11,176,10,11,BF16,qwen30,alpha-qwen30-load,h100-qwen30-load
+H100 SXM 80GB,Qwen3 30B-A3B Instruct 2507,alpha,32,2630.380170496579,180.45005257509777,14.576776969360514,15,480,15,15,BF16,qwen30,alpha-qwen30-load,h100-qwen30-load
+H100 SXM 80GB,Qwen3 30B-A3B Instruct 2507,alpha,64,4483.225199537271,259.47044924820216,17.278365272527598,18,1152,18,18,BF16,qwen30,alpha-qwen30-load,h100-qwen30-load

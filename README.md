@@ -28,11 +28,10 @@ The PCs run compressed OpenVINO INT4 releases. Cascadia uses the local streaming
 - Download [the calculator](report/capacity.html) as a raw file and open it locally. It works offline and can also evaluate a custom target.
 - [Intel medians](derived/summary.csv), [NVIDIA medians](derived/reference.csv) and [capacity estimates](derived/capacity.csv) cover 1, 2, 4 and 8 streams. The capacity table includes unrounded ratios, observed sensitivity, simultaneous requests needed and the fixed-demand calculation.
 - [Intel cohorts](derived/cohorts.csv) and [NVIDIA cohorts](derived/reference-cohorts.csv) include warm-ups. [Raw evidence](raw) contains engine settings, original timings and outputs. [Workload packets](workloads) hold the prompts and checked input IDs.
-- [Wider GPU queues](derived/load-study.csv) show why eight streams cannot establish peak capacity. With 64 streams on the H100, Qwen3 30B reached 4,483.23 tokens/s. [Holding each PC at eight streams](derived/load-scenarios.csv) gives 44 Alpha replicas and requires 352 active requests. This is a different load from the headline comparison.
+- [Wider queues on both devices](derived/load-matched.csv) show why eight streams cannot establish peak capacity. At 64 streams per device, Qwen3 30B reached **4,483.23 tokens/s on the H100** and **259.47 on Alpha**. That projects to 18 PCs with 1,152 concurrent requests. [Holding each PC at eight streams](derived/load-scenarios.csv) while leaving the H100 at 64 gives 44 Alpha replicas and 352 requests. These are different load scenarios.
 - [Prompt controls](derived/chat-control.csv) and [output checks](derived/output-checks.csv) show what happened when Qwen3 14B continued numeric lists and how the official chat template affected throughput.
 - [Model selection](docs/RESEARCH.md), [protocol](docs/PROTOCOL.md), [CUDA replay](docs/REFERENCE.md), [host checks](docs/HOSTS.md) and [excluded attempts](docs/EXCLUSIONS.md) explain conditions and limits.
 - [Sharing results](intelinside/README.md) covers private previews, individual measurements, the two missing catalog entries and the optional website package. The build does not publish.
-
 
 ## Reading the study
 

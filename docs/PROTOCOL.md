@@ -20,6 +20,12 @@ The [Cascadia loader](https://github.com/labscommunity/cascadia/blob/4f02d54fc7c
 
 These measurements are labeled **OpenVINO direct**. Their clocks exclude HTTP and streamed text delivery. They share a numerator, cohort schedule and timing rule with Cascadia, but the measurement boundaries differ. Compare systems within a model. Do not infer a serving overhead from two different model rows.
 
+## Timing the same model through two Intel interfaces
+
+For Qwen3 30B, time a second run through the direct OpenVINO step API on a PC that already completed a Cascadia run. Use the identical IR revision and input packet. Keep the GPU, 1 GB cache, 16 slots, 1,024 batched tokens, disabled prefix reuse, greedy decoding, request counts and output length unchanged. The two API paths can differ in batching, request submission, scheduling and serialization. Treat their difference as a sensitivity check. It cannot isolate the cost of HTTP or of the clocks alone. Use the streamed results for the primary estimate.
+
+Run `ov/bin/python scripts/direct.py alpha qwen30 --cache 1 --suffix=-engine` in the isolated worker folder. The controller accepts this alternate curve only via `python3 scripts/import_run.py --engine-control STAGING/alpha-qwen30-ov-engine`. The build joins each direct point to the original streamed point on device, model revision, prompt and load before comparing against the reference. The Windows equivalent uses the local Python installation and the Beta label.
+
 ## Prompt equivalence
 
 The [workload packets](../workloads) contain the actual synthetic prompts, the 512 input IDs for each and hashes of both. We fit eight prompt lengths independently for each model. The OpenVINO tokenizer graph, the export's tokenizer JSON and the pinned original source tokenizer JSON must emit identical ID lists on these prompts. The packets can be regenerated with [workloads.py](../scripts/workloads.py) using [its requirements](../config/workload-requirements.txt). Validation compares them to stored prompts and checks server usage. This verifies tokenizer behavior for the test inputs. The Cascadia API does not return its input IDs. A shared model identifier or identical input tokens do not establish identical weight tensors.
@@ -62,9 +68,17 @@ On an idle Alpha, execute `python3 scripts/run.py alpha qwen30 --load-study` fro
 
 ## Two-PC validation
 
-For a physical scale check the controller opens one private SSH forward to a loopback Cascadia worker on each Panther Lake PC. A single monotonic client clock measures both sets of independent completions. This test includes LAN and SSH transport. There is no inter-host clock synchronization assumption. Each PC loads a complete copy. With 1, 2, 4 and 8 requests per PC there are 2, 4, 8 and 16 total requests, balanced between the hosts. The sixteen-stream case adds eight distinct prompts calibrated to the same 512-token length. A 64-token warm-up precedes the five full 256-token cohorts per load. Each stream must still contribute at least 70% of its post-first tokens in the shared interval.
+For a physical scale check the controller opens one private SSH forward to a loopback Cascadia worker on each Panther Lake PC. A single monotonic client clock measures both sets of independent completions. This test includes LAN and SSH transport. There is no inter-host clock synchronization assumption. Each PC loads a complete copy. With 1, 2, 4 and 8 requests per PC there are 2, 4, 8 and 16 total requests, balanced between the hosts. The sixteen-stream case adds eight distinct prompts calibrated to the same 512-token length. Each paired packet extends the original eight prompts. We verified all 16 token sequences with the original tokenizer, export tokenizer and OpenVINO tokenizer graph. One complete PC handles its own half of the requests. A 64-token warm-up precedes the five full 256-token cohorts per load. Each stream must still contribute at least 70% of its post-first tokens in the shared interval.
 
 Compare the median paired rate against the sum of Alpha's and Beta's separately measured medians for that per-device load. Near agreement on two machines cannot validate linear scaling on ten or more. The paired rates stay separate from all single-device and leaderboard rows.
+
+For a fresh test, stage the matching models, scripts and configuration on the two idle workers in the `intel-decode-bench` directory under each account’s home folder. Both workers must already pass their single-device checks. Use a controller with the corresponding individual results and no existing pair directory for the selected model.
+
+~~~sh
+python3 scripts/pair.py qwen30 --alpha LINUX_SSH_ALIAS --beta WINDOWS_SSH_ALIAS
+~~~
+
+Substitute the two trusted local SSH aliases. The controller binds only on loopback, measures the requests and stops its two workers after the final cohort. It checks both worker logs, binaries, model files, completions and per-token clocks before moving a finished capture into `raw/pairs/`. The other supported keys are `qwen14` and `oss20`. Rebuild after each accepted run. The controller and each worker honor their own `PAUSE` file. A worker also stops when the control stream ends or the safety time limit elapses.
 
 ## Prompt sensitivity
 
