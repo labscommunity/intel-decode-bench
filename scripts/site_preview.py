@@ -67,6 +67,9 @@ def public_html(study):
         references=[subset(r, METRICS) for r in refs],
         loadStudy=[subset(r, METRICS) for r in load],
         wideCounts=[subset(r, COUNTS) for r in wide_counts],
+        memoryChanges=[
+            subset(r, "device key concurrency tps_57 tps_85 speedup") for r in study.memory_changes
+        ],
         directChanges=[
             subset(r, "device key concurrency streamed_tps direct_tps change_pct")
             for r in study.direct_changes
@@ -200,6 +203,16 @@ def package(study):
     }
     if paired:
         files["two-pcs.csv"] = csv_bytes([subset(r, PAIR) for r in paired])
+    if study.memory_changes:
+        files["memory-check.csv"] = csv_bytes(
+            [
+                subset(
+                    r,
+                    "device key concurrency requests_per_setting tps_57 min_tps_57 max_tps_57 tps_85 min_tps_85 max_tps_85 speedup median_gap_ms_57 median_gap_ms_85",
+                )
+                for r in study.memory_changes
+            ]
+        )
     if normalized:
         files["prompt-check.csv"] = csv_bytes([subset(r, CONTROL) for r in normalized])
     if scenarios:
@@ -235,8 +248,7 @@ def package(study):
             require(
                 len(links) == 5
                 and all(
-                    x["uri"].startswith(url) and x["uri"][len(url) :].split("#")[0] in files
-                    for x in links
+                    x["uri"].startswith(url) and x["uri"][len(url) :].split("#")[0] in files for x in links
                 ),
                 "site PDF links",
             )

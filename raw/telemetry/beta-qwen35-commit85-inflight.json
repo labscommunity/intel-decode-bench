@@ -1,0 +1,44 @@
+{
+  "device": "beta",
+  "key": "qwen35",
+  "setting_percent": 85,
+  "track": "OpenVINO GenAI",
+  "scope": "Five samples during the first timed eight-stream cohort. Windows GPU Process Memory fields are filtered to the OpenVINO process. Free physical memory is from Win32_OperatingSystem. Samples describe a short interval only.",
+  "samples": [
+    {
+      "utc": "2026-12-18T23:50:08.9640320Z",
+      "free_mib": 9096,
+      "shared_bytes": 20284055552,
+      "local_bytes": 19883171840,
+      "committed_bytes": 20284317696
+    },
+    {
+      "utc": "2026-12-18T23:50:10.4419814Z",
+      "free_mib": 9095,
+      "shared_bytes": 20284055552,
+      "local_bytes": 19361308672,
+      "committed_bytes": 20284317696
+    },
+    {
+      "utc": "2026-12-18T23:50:11.8933323Z",
+      "free_mib": 9097,
+      "shared_bytes": 20284055552,
+      "local_bytes": 20250173440,
+      "committed_bytes": 20284317696
+    },
+    {
+      "utc": "2026-12-18T23:50:13.3485268Z",
+      "free_mib": 9100,
+      "shared_bytes": 20284055552,
+      "local_bytes": 20250173440,
+      "committed_bytes": 20284317696
+    },
+    {
+      "utc": "2026-12-18T23:50:14.8123725Z",
+      "free_mib": 9133,
+      "shared_bytes": 20284055552,
+      "local_bytes": 19762061312,
+      "committed_bytes": 20284317696
+    }
+  ]
+}

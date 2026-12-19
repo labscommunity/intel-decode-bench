@@ -1,0 +1,105 @@
+"""Render a static, accessible comparison in the private repository overview."""
+
+from xml.etree import ElementTree as et
+
+from analyze import ROOT, require
+from report import BLUE, GREEN, INK, LABEL, MUTED, RULE
+
+
+def build(study):
+    points = {
+        (r["key"], r["streams"]): r
+        for r in study.estimates
+        if r["device"] == "alpha" and r["reference_run"].startswith("h100-")
+    }
+    selected = sorted(
+        (r for (_, n), r in points.items() if n == 8),
+        key=lambda r: (r["replicas"], r["key"]),
+    )
+    require(selected, "chart requires a measured eight-stream comparison")
+    height = 175 + 48 * len(selected)
+    chart = et.Element(
+        "svg",
+        {
+            "xmlns": "http://www.w3.org/2000/svg",
+            "width": "960",
+            "height": str(height),
+            "viewBox": f"0 0 960 {height}",
+            "role": "img",
+            "aria-labelledby": "title description",
+            "font-family": "Arial, Helvetica, sans-serif",
+        },
+    )
+    et.SubElement(chart, "title", id="title").text = "Panther Lake PCs to match one H100 SXM"
+    desc = et.SubElement(chart, "desc", id="description")
+    descriptions = []
+
+    def text(group, x, y, message, size=16, color=INK, weight=400, anchor="start"):
+        node = et.SubElement(group, "text", x=str(x), y=str(y), fill=color)
+        node.attrib.update({"font-size": str(size), "font-weight": str(weight), "text-anchor": anchor})
+        node.text = str(message)
+
+    def rect(group, x, y, w, h, color, radius=0):
+        et.SubElement(
+            group, "rect", x=str(x), y=str(y), width=str(w), height=str(h), rx=str(radius), fill=color
+        )
+
+    rect(chart, 0, 0, 960, height, "#ffffff", 12)
+    rect(chart, 0, 0, 960, 5, BLUE)
+    text(chart, 24, 42, "Panther Lake PCs to match one H100 SXM", 27, INK, 700)
+    text(
+        chart,
+        24,
+        70,
+        "One block represents one 32 GB Ubuntu PC. Each PC and the GPU serve eight requests at a time.",
+        17,
+        MUTED,
+    )
+    rect(chart, 18, 89, 924, 38, "#edf4fa", 5)
+    text(chart, 28, 114, "Model", 16, INK, 700)
+    text(chart, 268, 114, "Projected PCs", 16, INK, 700)
+    text(chart, 763, 114, "Fleet requests", 16, INK, 700, "end")
+    text(chart, 928, 114, "One reply¹", 16, INK, 700, "end")
+    maximum = max(p["replicas"] for p in selected)
+    step = min(13.0, 309 / (maximum + (maximum - 1) // 5 * 0.35))
+    for i, p in enumerate(selected):
+        y = 127 + i * 48
+        key = p["key"]
+        solo = points[key, 1]["raw_ratio"]
+        count = p["replicas"]
+        group = et.SubElement(chart, "g", id=key)
+        label = LABEL[key]
+        descriptions.append(
+            f"{label} needs {count} PCs serving {p['total_requests']} independent requests. "
+            f"One reply on the H100 is {solo:.2f} times as fast."
+        )
+        if i:
+            rect(group, 24, y, 910, 1, RULE)
+        if key == "qwen30":
+            text(group, 28, y + 20, "Qwen3 30B-A3B", 17, INK, 700)
+            text(group, 28, y + 38, "Instruct 2507", 14, MUTED)
+        else:
+            text(group, 28, y + 30, label, 17, INK, 600)
+        for j in range(count):
+            unit = et.SubElement(group, "g", {"class": "pc"})
+            x = round(268 + step * (j + (j // 5) * 0.35), 2)
+            w = round(step * 0.79, 2)
+            rect(unit, x, y + 14, w, 20, GREEN, 2)
+            rect(unit, x + w / 2 - 1.2, y + 28, 2.4, 2.4, "#ffffff", 1.2)
+        text(group, 619, y + 31, count, 21, GREEN, 700, "end")
+        text(group, 763, y + 30, p["total_requests"], 18, INK, 500, "end")
+        text(group, 928, y + 30, f"{solo:.2f}×", 18, BLUE, 700, "end")
+    desc.text = " ".join(descriptions)
+    rect(chart, 24, height - 48, 910, 1, RULE)
+    text(
+        chart,
+        26,
+        height - 18,
+        "¹ H100 speed relative to one PC for a single response. PC counts assume linear scaling across independent requests.",
+        15,
+        MUTED,
+    )
+    et.indent(chart)
+    (ROOT / "report/pcs-per-h100.svg").write_text(
+        et.tostring(chart, encoding="unicode") + "\n", encoding="utf-8"
+    )

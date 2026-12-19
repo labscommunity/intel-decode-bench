@@ -6,6 +6,10 @@ With **only eight requests total**, splitting them across eight Alpha PCs projec
 
 [One-page PDF](report/intel-decode.pdf) · [Offline calculator](report/capacity.html) · [All systems and ranges](derived/capacity.csv) · [Site upload guide](intelinside/README.md) · [Site preview ZIP](intelinside/website.zip) · [Primary results ZIP](intelinside/primary-results.zip)
 
+![Projected Panther Lake PCs per H100 at eight requests per device, ranging from ten for Qwen3 30B to twenty-four for gpt-oss-20b. The last column compares one reply.](report/pcs-per-h100.svg)
+
+**Published measurements.** [60 verified results](docs/publications.csv) are live on intelinside.ai. The [remaining 15 curves](intelinside/pending-results.zip) depend on [catalog PR 164](https://github.com/labscommunity/intelinside/pull/164) and site catalog sync. The full website preview remains private.
+
 **We tested two PCs together.** On Qwen3 30B with eight streams each, Alpha and Beta delivered 197.89 tokens/s together, 99.1% of their summed standalone medians. With only eight requests total they delivered 135.69 tokens/s. [The physical test](#two-pcs-serving-together) covers two machines. Larger fleet counts are projections.
 
 ## Panther Lake results on Alpha
@@ -23,7 +27,9 @@ The six rows use the same checkpoint families and exact input IDs. All rates are
 
 The headline model was available on both Panther Lake hosts before testing. The estimates vary substantially with architecture, batch size, OS, runtime and weights. See the [one-pager](report/intel-decode.pdf) for Beta and Lunar Lake. Each device has its own result. We do not average the machines or generalize a single host to its entire generation.
 
-**The two Panther Lake PCs diverged on Qwen3.6 35B.** At eight streams, Beta on Windows delivered 10.89 tokens/s, or a projected 104 PCs, versus Alpha’s 110.68 tokens/s and 11 PCs. All five repeats showed the gap. [Memory observations and token timing](docs/HOSTS.md#why-the-two-35b-results-stay-separate) document this result. The cause remains unresolved.
+**Beta’s 35B slowdown largely disappeared with a larger Windows GPU memory budget.** We raised the setting from 57% to 85% and restarted the idle PC. The measured budget grew from 17.23 to 26.06 GiB. With the same OpenVINO INT4 model, prompts and cache size, single-stream decode rose from 1.40 to **25.16 tok/s**. At eight streams it rose from 10.89 to **103.71 tok/s**, projecting to **11 Beta PCs per H100** instead of 104. The eight-stream estimate needs 88 simultaneous requests across the PCs and 98.45% of their summed rates. Alpha reached 110.68 tok/s with eight streams.
+
+Only the 35B primary result on Beta uses 85%. In a separate control, Qwen3 30B on Beta delivered 97.11 tok/s at 57% and 95.29 at 85% with eight streams. See [all four loads](derived/memory-control.csv) and [the memory diagnostics](docs/HOSTS.md#windows-gpu-memory-and-qwen36-35b). We did not isolate the restart or directly measure individual memory evictions.
 
 ## Other NVIDIA deployments
 
@@ -64,7 +70,7 @@ The [data guide](docs/DATA.md) explains the tables, units and calculations. Its 
 
 - Download [the calculator](report/capacity.html) as a raw file and open it locally. It works offline. Choose a measured GPU or a custom target. Adjust the fraction of throughput retained to allow for routing overhead. For example, Qwen3 30B at 90% of the summed Alpha rates requires 11 PCs to match the eight-stream H100 measurement. This scenario is separate from the measured two-PC result.
 - [Intel medians](derived/summary.csv), [NVIDIA medians](derived/reference.csv) and [capacity estimates](derived/capacity.csv) cover 1, 2, 4 and 8 streams. The capacity table includes unrounded ratios, observed sensitivity, simultaneous requests needed and the fixed-demand calculation.
-- The [run inventory](derived/volume.csv) counts 2,250 primary requests, 3,975 single-device control requests and 450 paired requests. Together these produced 1,708,800 output tokens in 6,675 timed requests. Calibration, warm-ups and failed attempts are excluded.
+- The [run inventory](derived/volume.csv) counts 2,250 primary requests, 4,125 single-device control requests and 450 paired requests. Together these produced 1,747,200 output tokens in 6,825 timed requests. Calibration, warm-ups and failed attempts are excluded.
 - [Intel cohorts](derived/cohorts.csv) and [NVIDIA cohorts](derived/reference-cohorts.csv) include warm-ups. [Raw evidence](raw) contains engine settings, original timings and outputs. [Workload packets](workloads) hold the prompts and checked input IDs.
 - [Direct engine control](derived/engine-control.csv) times the same Qwen3 30B export on Alpha through OpenVINO GenAI. At eight streams it delivered 103.39 tokens/s, up 0.76% from the Cascadia API result. This puts the ratio at 8.993 and the rounded estimate at [nine PCs](derived/engine-capacity.csv). Nine such replicas would have less than 0.1% nominal headroom. Use ten for the streamed comparison.
 - [Prompt controls](derived/chat-control.csv) and [output checks](derived/output-checks.csv) track Qwen3 14B's tendency to continue the numbered list with numbers alone. With the official one-turn chat template, every response contained words. At eight streams Alpha delivered 54.69 tokens/s and the H100 delivered 689.35. Both prompt formats project to [13 Alpha PCs](derived/chat-capacity.csv) for H100. Under chat, GH200 reached 815.04 tokens/s across eight and the estimate moved from 16 to 15 Alphas. Quadro reached 282.91 and still projects to six PCs.
@@ -116,7 +122,7 @@ ov/bin/python scripts/direct.py alpha qwen27 --download
 ov/bin/python scripts/direct.py alpha qwen35 --download
 ~~~
 
-Use the corresponding Python executable on Windows. Only one worker runs at a time. The manifest pins SHA-256 checksums for large files and Git object hashes for small files. Previously staged matching directories are reused. The launcher checks for conflicting workers, low host memory and a `PAUSE` file. GPU allocation limits can still prevent a run. There is no automatic CPU fallback. See [host checks](docs/HOSTS.md) for the additional conditions on the shared Lunar Lake system. That unit requires `config/guard-requirements.txt` and the idle guard in `scripts/run.py`. Capture the entire console log there. A guard stop ends the queue.
+Use the corresponding Python executable on Windows. See [the memory protocol](docs/PROTOCOL.md#windows-memory-comparison) for the 85% retests. Only one worker runs at a time. The manifest pins SHA-256 checksums for large files and Git object hashes for small files. Previously staged matching directories are reused. The launcher checks for conflicting workers, low host memory and a `PAUSE` file. GPU allocation limits can still prevent a run. There is no automatic CPU fallback. See [host checks](docs/HOSTS.md) for the additional conditions on the shared Lunar Lake system. That unit requires `config/guard-requirements.txt` and the idle guard in `scripts/run.py`. Capture the entire console log there. A guard stop ends the queue.
 
 Copy the finished host directory, including `worker.log`, `run.json`, `prompts.json` and `trace.jsonl`, into a separate staging area on the controller. Import with `python3 scripts/import_run.py STAGING/alpha-qwen14` using the actual path. For Lunar Lake supply `--guard-log STAGING/controller.log` as well. Analysis rejects short completions, incomplete cohorts, inconsistent flags, model or prompt mismatches and duplicate primary measurements. Preserve a failed run separately for diagnosis. Rebuild after each successful import.
 

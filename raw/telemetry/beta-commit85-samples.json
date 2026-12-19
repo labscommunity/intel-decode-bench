@@ -1,0 +1,79 @@
+{
+  "device": "beta",
+  "key": "qwen35",
+  "setting_percent": 85,
+  "track": "OpenVINO GenAI",
+  "scope": "Diagnostic only. Ten consecutive GPU Process Memory samples from the worker, with free physical memory. Time spans differ. The 85% series includes teardown. These are not aligned to the same step or used in rate calculations.",
+  "samples": [
+    {
+      "utc": "2026-12-18T23:47:52.4187791Z",
+      "free_mib": 9782,
+      "shared_bytes": 19038752768,
+      "local_bytes": 19038752768,
+      "committed_bytes": 19038752768
+    },
+    {
+      "utc": "2026-12-18T23:47:53.8768728Z",
+      "free_mib": 9847,
+      "shared_bytes": 19699171328,
+      "local_bytes": 19166363648,
+      "committed_bytes": 20256227328
+    },
+    {
+      "utc": "2026-12-18T23:47:55.3376511Z",
+      "free_mib": 9234,
+      "shared_bytes": 20241764352,
+      "local_bytes": 19661115392,
+      "committed_bytes": 20241764352
+    },
+    {
+      "utc": "2026-12-18T23:47:56.7760864Z",
+      "free_mib": 9207,
+      "shared_bytes": 20220751872,
+      "local_bytes": 19113848832,
+      "committed_bytes": 20220751872
+    },
+    {
+      "utc": "2026-12-18T23:47:58.2304603Z",
+      "free_mib": 9057,
+      "shared_bytes": 20378681344,
+      "local_bytes": 19399180288,
+      "committed_bytes": 20378681344
+    },
+    {
+      "utc": "2026-12-18T23:47:59.6957858Z",
+      "free_mib": 9056,
+      "shared_bytes": 20370903040,
+      "local_bytes": 19360600064,
+      "committed_bytes": 20370903040
+    },
+    {
+      "utc": "2026-12-18T23:48:01.1379325Z",
+      "free_mib": 9030,
+      "shared_bytes": 20339884032,
+      "local_bytes": 20029243392,
+      "committed_bytes": 20339884032
+    },
+    {
+      "utc": "2026-12-18T23:48:02.6107909Z",
+      "free_mib": 9033,
+      "shared_bytes": 20249411584,
+      "local_bytes": 19969966080,
+      "committed_bytes": 20283228160
+    },
+    {
+      "utc": "2026-12-18T23:48:04.0645049Z",
+      "free_mib": 9047,
+      "shared_bytes": 20252307456,
+      "local_bytes": 19303739392,
+      "committed_bytes": 20286124032
+    },
+    {
+      "utc": "2026-12-18T23:48:05.4938740Z",
+      "free_mib": 23436,
+      "shared_bytes": 5830324224,
+      "local_bytes": 5808500736,
+      "committed_bytes": 5964738560
+    }
+  ]
+}

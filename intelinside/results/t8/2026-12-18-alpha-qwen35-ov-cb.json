@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
-  "rig": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB DDR5-4800",
+  "rig": "Panther Lake NUC 32 GB Ubuntu 26.04",
   "component": "intel-arc-b390",
   "componentQuantity": 1,
   "model": "qwen3-6-35b-a3b",

@@ -1,0 +1,58 @@
+{
+  "device": "beta",
+  "key": "qwen30",
+  "setting_percent": 85,
+  "track": "Cascadia",
+  "scope": "Seven samples during the first timed eight-stream cohort. Windows GPU Process Memory fields are filtered to the Cascadia worker. Free physical memory is from Win32_OperatingSystem. Samples describe a short interval only.",
+  "samples": [
+    {
+      "utc": "2026-12-18T23:57:39.0890685Z",
+      "free_mib": 11612,
+      "shared_bytes": 17595973632,
+      "local_bytes": 17388748800,
+      "committed_bytes": 17595973632
+    },
+    {
+      "utc": "2026-12-18T23:57:40.5592224Z",
+      "free_mib": 11619,
+      "shared_bytes": 17595973632,
+      "local_bytes": 17545641984,
+      "committed_bytes": 17595973632
+    },
+    {
+      "utc": "2026-12-18T23:57:42.0107661Z",
+      "free_mib": 11649,
+      "shared_bytes": 17595973632,
+      "local_bytes": 17545641984,
+      "committed_bytes": 17595973632
+    },
+    {
+      "utc": "2026-12-18T23:57:43.4754390Z",
+      "free_mib": 11657,
+      "shared_bytes": 17595973632,
+      "local_bytes": 17545641984,
+      "committed_bytes": 17595973632
+    },
+    {
+      "utc": "2026-12-18T23:57:44.9432984Z",
+      "free_mib": 11660,
+      "shared_bytes": 17595973632,
+      "local_bytes": 17545641984,
+      "committed_bytes": 17595973632
+    },
+    {
+      "utc": "2026-12-18T23:57:46.3995225Z",
+      "free_mib": 11664,
+      "shared_bytes": 17595973632,
+      "local_bytes": 17545641984,
+      "committed_bytes": 17595973632
+    },
+    {
+      "utc": "2026-12-18T23:57:47.8378521Z",
+      "free_mib": 11666,
+      "shared_bytes": 17595973632,
+      "local_bytes": 17545641984,
+      "committed_bytes": 17595973632
+    }
+  ]
+}

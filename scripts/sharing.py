@@ -44,9 +44,9 @@ def assert_private_details_absent(s):
         require(flag not in lower, "review site preview for " + flag)
 
 
-def write_archive(output, entries):
+def write_archive(output, entries, *, allow_empty=False):
     """Create a deterministic review archive and compare every extracted byte in memory."""
-    require(entries, "empty review archive")
+    require(allow_empty or entries, "empty review archive")
     with ZipFile(output, "w") as z:
         for path, blob in sorted(entries.items()):
             parts = PurePosixPath(path)

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
+  "rig": "Panther Lake NUC 32 GB",
+  "component": "intel-arc-b390",
+  "componentQuantity": 1,
+  "model": "qwen3-6-35b-a3b",
+  "quant": "int4",
+  "runtime": "openvino-genai",
+  "runtimeVersion": "2026.4.1.0",
+  "runtimeFlags": "ContinuousBatchingPipeline on GPU, 1 GB KV cache, max_num_seqs 16, max_num_batched_tokens 1024, prefix caching off, greedy, text only",
+  "revision": "2026.4.1.0-3408-ab01d1771e4",
+  "outputTokens": 256,
+  "decodeMethod": "engine",
+  "repeats": 5,
+  "promptCache": false,
+  "speculative": "none",
+  "runDate": "2026-12-18",
+  "modelRepo": "OpenVINO/Qwen3.6-35B-A3B-int4-ov",
+  "modelFile": "openvino_language_model.bin",
+  "modelSha256": "e6c2a0540a60e73709699d5ff7de61b9587b6f51ff71bee1164389fd7dbaabb8",
+  "notes": "One Core Ultra X7 358H system, 32 GB DDR5-4800, Windows 11 Pro for Workstations, GPU driver 32.0.101.9033. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision 0403b0e96d49e6a32494dd766c601493e9e0ef87. The file digest identifies the primary weights. Timed per scheduler step with the OpenVINO GenAI API. No HTTP transport. One NUC BOX-358H with two 16 GB DDR5-4800 modules and Windows build 26300.10251. Windows shared GPU memory setting 85% after restart. A separate WDDM probe measured a 26.06 GiB process budget. This sweep used the same 1 GB KV cache as the 57% control.",
+  "points": [
+    {
+      "inputTokens": 512,
+      "concurrency": 1,
+      "decodeTps": 25.16167113755027,
+      "decodeTpsMin": 24.452445028746006,
+      "decodeTpsMax": 25.311751442174263,
+      "ttftMs": 571.785
+    },
+    {
+      "inputTokens": 512,
+      "concurrency": 2,
+      "decodeTps": 33.871912234820286,
+      "decodeTpsMin": 33.33623990483876,
+      "decodeTpsMax": 34.16613396527729,
+      "ttftMs": 796.265,
+      "decodeScope": "total"
+    },
+    {
+      "inputTokens": 512,
+      "concurrency": 4,
+      "decodeTps": 67.06421431655303,
+      "decodeTpsMin": 65.24939647532045,
+      "decodeTpsMax": 68.41799609638825,
+      "ttftMs": 1180.6715,
+      "decodeScope": "total"
+    },
+    {
+      "inputTokens": 512,
+      "concurrency": 8,
+      "decodeTps": 103.70819282844418,
+      "decodeTpsMin": 102.56836183870543,
+      "decodeTpsMax": 104.0369766481545,
+      "ttftMs": 2352.127,
+      "decodeScope": "total"
+    }
+  ]
+}

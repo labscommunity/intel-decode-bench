@@ -10,6 +10,8 @@ higher_load_gpu,h100-qwen14-load,qwen14,h100,20,600,307200,153600
 higher_load_gpu,h100-qwen30-load,qwen30,h100,20,600,307200,153600
 higher_load_pc,alpha-qwen14-load,qwen14,alpha,20,600,307200,153600
 higher_load_pc,alpha-qwen30-load,qwen30,alpha,20,600,307200,153600
+memory_control_57,beta-qwen35-ov,qwen35,beta,20,75,38400,19200
+memory_control_85,beta-qwen30-commit85,qwen30,beta,20,75,38400,19200
 primary_gpu,gh200-gemma12,gemma12,gh200,20,75,38400,19200
 primary_gpu,gh200-oss20,oss20,gh200,20,75,38400,19200
 primary_gpu,gh200-qwen14,qwen14,gh200,20,75,38400,19200
@@ -34,7 +36,7 @@ primary_pc,beta-oss20,oss20,beta,20,75,38400,19200
 primary_pc,beta-qwen14,qwen14,beta,20,75,38400,19200
 primary_pc,beta-qwen27-ov-dynamic,qwen27,beta,20,75,38400,19200
 primary_pc,beta-qwen30,qwen30,beta,20,75,38400,19200
-primary_pc,beta-qwen35-ov,qwen35,beta,20,75,38400,19200
+primary_pc,beta-qwen35-ov-commit85,qwen35,beta,20,75,38400,19200
 primary_pc,lunar-gemma12-ov-fixed3,gemma12,lunar,20,75,38400,19200
 primary_pc,lunar-oss20,oss20,lunar,20,75,38400,19200
 primary_pc,lunar-qwen14,qwen14,lunar,20,75,38400,19200

@@ -1,7 +1,7 @@
 {
-  "name": "Panther Lake Core Ultra X7 358H / Ubuntu / 32 GB DDR5-4800",
+  "name": "Panther Lake NUC 32 GB Ubuntu 26.04",
   "os": "Ubuntu 26.04.1 LTS",
-  "notes": "32 GB DDR5-4800. Graphics driver Intel OpenCL 26.05.37020.3.",
+  "notes": "ASRock Industrial NUC BOX-358H. 32 GB DDR5-4800. Graphics driver Intel OpenCL 26.05.37020.3. Inference used the iGPU.",
   "components": [
     {
       "hardwareId": "intel-core-ultra-x7-358h",
@@ -10,6 +10,10 @@
     {
       "hardwareId": "intel-arc-b390",
       "quantity": 1
+    },
+    {
+      "hardwareId": "ddr5-4800-16gb-sodimm",
+      "quantity": 2
     }
   ]
 }

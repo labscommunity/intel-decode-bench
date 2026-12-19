@@ -23,6 +23,7 @@ def build(study):
         widePc=wide,
         wideCounts=counts,
         directChanges=study.direct_changes,
+        memoryChanges=study.memory_changes,
         hardware={d: HW[d] for d in HW if any(p["device"] == d for p in points)},
         models={k: v["name"] for k, v in MODELS.items() if any(p["key"] == k for p in points)},
         rows=points,

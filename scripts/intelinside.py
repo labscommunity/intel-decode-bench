@@ -1,6 +1,7 @@
 """Export reviewed curves and opt in to a single intelinside.ai submission at a time."""
 
 import argparse
+import csv
 import hashlib
 import http.client
 import json
@@ -36,12 +37,20 @@ def proposal(dev):
             notes=f"{hw['notes']} {hw['processor']}. {hw['ram']}. GPU driver {hw['driver']}.",
             components=[dict(hardwareId=hw["gpuId"], quantity=1)],
         )
-    name = f"{hw['platform']} {hw['processor']} / {hw['os'].split()[0]} / {hw['ram']}"
+    names = {
+        "alpha": "Panther Lake NUC 32 GB Ubuntu 26.04",
+        "beta": "Panther Lake NUC 32 GB",
+        "lunar": "Lunar Lake Core Ultra 7 258V 32 GB Windows 11",
+    }
+    description = "Intel Tiber AI Cloud." if dev == "lunar" else "ASRock Industrial NUC BOX-358H."
+    components = [dict(hardwareId=hw[k], quantity=1) for k in ["cpuId", "gpuId"]]
+    if dev == "alpha":
+        components.append(dict(hardwareId="ddr5-4800-16gb-sodimm", quantity=2))
     return dict(
-        name=name,
+        name=names[dev],
         os=hw["os"],
-        notes=f"{hw['ram']}. Graphics driver {hw['driver']}.",
-        components=[dict(hardwareId=hw[k], quantity=1) for k in ["cpuId", "gpuId"]],
+        notes=f"{description} {hw['ram']}. Graphics driver {hw['driver']}. Inference used the iGPU.",
+        components=components,
     )
 
 
@@ -96,9 +105,17 @@ def to_file(points):
             obj["runtimeFlags"] = obj["runtimeFlags"].replace("1 GB KV cache", "3 GB KV cache")
         elif key in ("gemma12", "qwen27"):
             obj["runtimeFlags"] = obj["runtimeFlags"].replace("1 GB KV cache", "on-demand cache")
-    if device == "beta" and key == "qwen35":
+    if device == "beta" and key != "qwen35":
         obj["notes"] += (
-            " Unusually slow on this 32 GB Windows unit. OpenVINO reported 17.68 GB of GPU memory. This is configuration specific and the cause is unresolved."
+            " This measurement used one NUC BOX-358H with two 16 GB DDR5-4800 modules and Windows "
+            "build 26300.10251. GPU memory settings were left as found."
+        )
+    if device == "beta" and key == "qwen35":
+        require(p["run"] == "beta-qwen35-ov-commit85", "unverified Windows 35B memory setting")
+        obj["notes"] += (
+            " One NUC BOX-358H with two 16 GB DDR5-4800 modules and Windows build 26300.10251. "
+            "Windows shared GPU memory setting 85% after restart. A separate WDDM probe measured a "
+            "26.06 GiB process budget. This sweep used the same 1 GB KV cache as the 57% control."
         )
     if key == "gemma12":
         obj["thinking"] = False
@@ -220,9 +237,7 @@ def api(path, body=None, public=False):
         conn.request(
             "GET" if body is None else "POST",
             "/api/v1" + path,
-            body=None
-            if body is None
-            else json.dumps(body, sort_keys=True, separators=(",", ":")).encode(),
+            body=None if body is None else json.dumps(body, sort_keys=True, separators=(",", ":")).encode(),
             headers=headers,
         )
         r = conn.getresponse()
@@ -235,25 +250,60 @@ def api(path, body=None, public=False):
         conn.close()
 
 
-def owned():
-    api("/me")
+def own_records(kind, **filters):
+    require(kind in {"results", "rigs", "custom-runtimes"}, "unsupported collection")
     cursor = None
+    seen = set()
     while True:
-        params = dict(owner="me", limit=100)
+        params = dict(owner="me", limit=100, **filters)
         if cursor:
             params["cursor"] = cursor
-        page = api("/rigs?" + urlencode(params))
-        yield from page["items"]
+        page = api("/" + kind + "?" + urlencode(params))
+        for item in page["items"]:
+            require(item["id"] not in seen, "duplicate page item, repeat the read-only check")
+            seen.add(item["id"])
+            yield item
         cursor = page.get("nextCursor")
         if not cursor:
             return
 
 
+def owned():
+    api("/me")
+    yield from own_records("rigs")
+
+
+def possible_rigs(rigs, device):
+    """Do not silently create another rig when the label or single-device hardware already fits."""
+    desired = proposal(device)
+    hw = HW[device]
+    matches = []
+    for rig in rigs:
+        if rig["name"].strip().casefold() == desired["name"].casefold():
+            matches.append(rig["id"])
+            continue
+        parts = {x["hardwareId"]: x["quantity"] for x in rig["components"]}
+        if parts.get(hw["gpuId"]) != 1:
+            continue
+        if device not in NVIDIA and parts.get(hw["cpuId"]) != 1:
+            continue
+        os_name = (rig.get("os") or "").casefold()
+        if os_name and (("windows" in os_name) != ("windows" in hw["os"].casefold())):
+            continue
+        if device not in NVIDIA:
+            capacities = re.findall(r"\b(\d+)\s*gi?b\b", rig["name"].casefold())
+            if capacities and hw["ram"].split()[0] not in capacities:
+                continue
+        matches.append(rig["id"])
+    return matches
+
+
 def verify_rig(rig, device):
     desired = proposal(device)
     parts = {x["hardwareId"]: x["quantity"] for x in rig["components"]}
+    needed = [HW[device][key] for key in ("cpuId", "gpuId") if key in HW[device]]
     require(
-        all(parts.get(x["hardwareId"]) == 1 for x in desired["components"]),
+        all(parts.get(hw_id) == 1 for hw_id in needed),
         "wrong CPU/GPU or more than one device",
     )
     require(desired["os"].split()[0].lower() in rig["os"].lower(), "OS mismatch")
@@ -262,6 +312,27 @@ def verify_rig(rig, device):
         or HW[device]["ram"].lower() in (str(rig.get("notes", "")) + " " + rig["name"]).lower(),
         "verify the recorded memory configuration",
     )
+
+
+def overlapping(owned_points, body):
+    """Catch full and partial repeats of this sweep, even after the API retry window."""
+    fields = (
+        "rigId",
+        "modelId",
+        "componentId",
+        "runtimeId",
+        "quant",
+        "inputTokens",
+        "outputTokens",
+        "concurrency",
+        "runDate",
+    )
+
+    def identity(row):
+        return tuple(row.get(key) for key in fields)
+
+    identities = {identity(item) for item in body["items"]}
+    return [str(r["id"]) for r in owned_points if identity(r) in identities]
 
 
 def catalog_gaps(catalog, dev, curve=None):
@@ -308,26 +379,61 @@ def review_files(curves, chosen):
         require(device in ALLOWED and name.startswith(device + "-"), "unexpected curve identifier")
         label = UNITS[device] + name[len(device) :]
         filename = curve["runDate"] + "-" + label + "-cb.json"
-        require(
-            re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+[.]json", filename), "invalid filename"
-        )
+        require(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+[.]json", filename), "invalid filename")
         require(filename not in planned, "duplicate filename")
         assert_private_details_absent(filename + json.dumps(curve))
         planned[filename] = curve
     return planned
 
 
+def confirmed(curves, selected):
+    """Validate the private receipt index without making any external request."""
+    results = set()
+    recorded = set()
+    with (ROOT / "docs/publications.csv").open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            run = row["run"]
+            require(run in selected and run not in recorded, "unexpected or duplicate receipt")
+            curve = curves[run][1]
+            path = OUT / "results/t8" / (curve["runDate"] + "-" + run + "-cb.json")
+            require(
+                hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"], "published file changed"
+            )
+            require(
+                row["model"] == curve["model"] and row["run_date"] == curve["runDate"],
+                "wrong result receipt",
+            )
+            require(
+                re.fullmatch(r"https://www[.]intelinside[.]ai/rigs/[1-9][0-9]*", row["rig"]),
+                "invalid rig receipt",
+            )
+            for count in (1, 2, 4, 8):
+                url = row[f"result_{count}"]
+                require(
+                    url not in results
+                    and re.fullmatch(r"https://www[.]intelinside[.]ai/results/[1-9][0-9]*", url),
+                    "invalid or repeated result receipt",
+                )
+                results.add(url)
+            recorded.add(run)
+    return recorded
+
+
 def primary_archive(study, curves):
-    """All primary results for review with the catalog patch, independent of current availability."""
+    """Prepare the full matrix and a separate subset without verified publications."""
     selected = {p["run"] for p in study.primary}
-    planned = review_files(curves, selected)
-    require(len(planned) == len(selected), "incomplete primary package")
-    entries = {
-        "results/t8/" + filename: (json.dumps(curve, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-        for filename, curve in planned.items()
-    }
-    write_archive(OUT / "primary-results.zip", entries)
-    print(f"Verified {len(entries)} primary curves for review with the catalog patch.")
+    published = confirmed(curves, selected)
+    for name, runs in (("primary", selected), ("pending", selected - published)):
+        planned = review_files(curves, runs)
+        require(len(planned) == len(runs), "incomplete submission package")
+        entries = {
+            "results/t8/" + filename: (json.dumps(curve, indent=2, ensure_ascii=False) + "\n").encode(
+                "utf-8"
+            )
+            for filename, curve in planned.items()
+        }
+        write_archive(OUT / (name + "-results.zip"), entries, allow_empty=name == "pending")
+        print(f"Verified {len(entries)} {name} curves for review.")
 
 
 def stage_available(destination, curves, catalog, chosen):
@@ -360,9 +466,7 @@ def main():
     parser.add_argument("--run", help="one run such as beta-qwen30")
     parser.add_argument("--rig", help="registered rig ID to check and use for this submission")
     parser.add_argument("--check", action="store_true", help="authenticated read-only rig check")
-    parser.add_argument(
-        "--publish", action="store_true", help="publish this one curve to the public site"
-    )
+    parser.add_argument("--publish", action="store_true", help="publish this one curve to the public site")
     parser.add_argument(
         "--register", choices=sorted(ALLOWED), help="explicitly register a missing rig on the public site"
     )
@@ -386,7 +490,8 @@ def main():
         rig = proposal(a.register)
         gaps = catalog_gaps(api("/catalog", public=True), a.register)
         require(not gaps, "rig hardware missing from the live catalog: " + ", ".join(gaps))
-        require(not any(x["name"] == rig["name"] for x in owned()), "rig already registered")
+        candidates = possible_rigs(owned(), a.register)
+        require(not candidates, "review existing rig IDs before registering: " + ", ".join(candidates))
         print("Registered rig", api("/rigs", rig)["id"])
         return
     if a.catalog or a.publish or a.check:
@@ -408,6 +513,11 @@ def main():
         rig = api("/rigs/" + a.rig)
         verify_rig(rig, device)
         body = batch(curve, a.rig)
+        existing = overlapping(own_records("results", rig=a.rig, model=curve["model"]), body)
+        if existing:
+            print("Existing results on this rig, review IDs", ", ".join(existing))
+            if a.publish:
+                raise ValueError("overlapping load points, no results sent")
         print("Target", rig["name"], a.rig, "operation", key_for("/results/batch", body))
         if a.publish:
             result = api("/results/batch", body)

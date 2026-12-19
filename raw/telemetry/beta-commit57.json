@@ -1,0 +1,57 @@
+{
+  "setting_percent": 57,
+  "os": "Windows-11-10.0.26300-SP0",
+  "openvino": "2026.4.1-22982-e213a147257-releases/2026/4",
+  "genai": "2026.4.1.0-3408-ab01d1771e4",
+  "device": "Intel(R) Graphics (iGPU)",
+  "driver": "32.0.101.9033",
+  "openvino_memory_bytes": 17676419072,
+  "shared_segment_bytes": 19306679869,
+  "samples": [
+    {
+      "phase": "idle",
+      "utc": "2026-12-18T23:42:46+00:00",
+      "budget_bytes": 18501373501,
+      "usage_bytes": 17825792,
+      "free_mib": 28298
+    },
+    {
+      "phase": "loaded",
+      "utc": "2026-12-18T23:44:41+00:00",
+      "budget_bytes": 18501373501,
+      "usage_bytes": 1486712832,
+      "free_mib": 8747
+    },
+    {
+      "phase": "after_1",
+      "utc": "2026-12-18T23:45:04+00:00",
+      "budget_bytes": 18501373501,
+      "usage_bytes": 17096925184,
+      "free_mib": 7987,
+      "decode_tps": 1.659713804305501,
+      "output_sha256": [
+        "9ff3b63f8b71ad7186d79a8d7adf000247aca6673e6d5772a8fc8e90ca6e414a"
+      ]
+    },
+    {
+      "phase": "after_8",
+      "utc": "2026-12-18T23:45:30+00:00",
+      "budget_bytes": 18501373501,
+      "usage_bytes": 17142886400,
+      "free_mib": 8108,
+      "decode_tps": 12.598682387800276,
+      "output_sha256": [
+        "058e4685efe1f70959f5e348586817f9210aefdd9c469e84e936ff37cb7a1c04",
+        "6ba2cda915901739f285ca82ea5fd0ce17daf702a052ed47ac310ed5f00e1746",
+        "242af487e9d248e5480a232e265334d6ef690b2cc258d3683570850da1fa5c4e",
+        "036d2642a1f273d28fc6425caadcd280fd88446c57034be449c402ab817124a4",
+        "a994a968e73e573a62b4ded3adf4362c54055ef284624cedd80a542bf7a1f927",
+        "4161487b74af2d5d9f77a1ce9fdd59db19015080ad9829258811e4bb936cef8e",
+        "48cac2097b90f7776a1bac61afd36140ceb2e6e8245b43a38d81f41fa7417fbd",
+        "b1293b9340acde1880dc884497099829ff28280f2dd3b713e1f2480659461bde"
+      ]
+    }
+  ],
+  "revision": "0403b0e96d49e6a32494dd766c601493e9e0ef87",
+  "prompts_sha256": "1bed2e1e84b49714f1634372eccd83439f89201a5a373667fe6811d76e56dadb"
+}

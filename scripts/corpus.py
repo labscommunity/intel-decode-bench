@@ -9,6 +9,7 @@ from collections import defaultdict
 import analyze
 import engine_control
 import load_study
+import memory_control
 import pair
 import prompt_study
 import score_reference
@@ -30,6 +31,8 @@ class Results:
     direct: list
     direct_changes: list
     direct_counts: list
+    windows_controls: list
+    memory_changes: list
 
     @property
     def primary(self):
@@ -49,6 +52,8 @@ def volume(study):
         ("higher_load_pc", study.large_pc),
         ("chat_control", study.chat),
         ("direct_control", study.direct),
+        ("memory_control_57", [p for p in study.windows_controls if p["key"] == "qwen35"]),
+        ("memory_control_85", [p for p in study.windows_controls if p["key"] == "qwen30"]),
         ("two_pcs", study.paired),
     ]:
         for point in collection:
@@ -125,6 +130,7 @@ def collect_study():
     large_pc, large_counts = load_study.score_pc_load(pcs, large_gpu)
     direct, direct_changes, direct_counts = engine_control.engine_study(pcs, refs, ref_trials)
     chat, chat_changes, chat_counts = prompt_study.study(pcs, refs)
+    original, memory_changes = memory_control.compare(pcs)
     study = Results(
         pcs=pcs,
         references=refs,
@@ -140,6 +146,8 @@ def collect_study():
         direct=direct,
         direct_changes=direct_changes,
         direct_counts=direct_counts,
+        windows_controls=original,
+        memory_changes=memory_changes,
     )
     volume(study)
     token_gaps(study.primary)

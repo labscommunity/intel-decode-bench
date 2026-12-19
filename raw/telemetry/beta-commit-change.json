@@ -1,0 +1,28 @@
+{
+  "device": "beta",
+  "key": "SystemPartitionCommitLimitPercentage",
+  "before": 57,
+  "after": 85,
+  "boot_before_utc": "2026-12-18T06:41:06.5000000Z",
+  "boot_after_utc": "2026-12-18T23:46:52.5000000Z",
+  "driver": "32.0.101.9033",
+  "build": "26300.10251",
+  "idle_before_restart": [
+    {
+      "cpu_pct": 5,
+      "gpu_pct": 0,
+      "user_sessions": 0
+    },
+    {
+      "cpu_pct": 12,
+      "gpu_pct": 0,
+      "user_sessions": 0
+    },
+    {
+      "cpu_pct": 4,
+      "gpu_pct": 0,
+      "user_sessions": 0
+    }
+  ],
+  "notes": "Rebooted once after the 57% diagnostic. Verified the new boot time, setting, driver and available memory before retesting. The standing setting after the study is 85%."
+}

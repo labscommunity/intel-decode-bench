@@ -34,7 +34,15 @@ All tables below are in [derived](../derived). Keep independent experiments sepa
 | Does the serving interface matter? | [engine-control.csv](../derived/engine-control.csv), [engine-capacity.csv](../derived/engine-capacity.csv) | Direct OpenVINO on the same Qwen3 30B export |
 | Does the input template matter? | [chat-control.csv](../derived/chat-control.csv), [chat-capacity.csv](../derived/chat-capacity.csv) | Qwen3 14B with the one-turn template and thinking disabled |
 | Were there pauses or unusual outputs? | [token-gaps.csv](../derived/token-gaps.csv), [output-checks.csv](../derived/output-checks.csv) | Gaps between tokens within individual responses, plus text diagnostics for each run |
+| How much did the Windows GPU allowance matter? | [memory-control.csv](../derived/memory-control.csv) | Each row pairs 57% and 85% on the same system, model and concurrency |
+| Which measurements are already public? | [publications.csv](publications.csv) | One verified curve with four live result URLs and a digest of the submitted JSON |
 | How large is the study? | [volume.csv](../derived/volume.csv) | One verified curve. Sum timed requests here to count the study once |
+
+## Windows GPU memory check
+
+The 35B row in the main comparison comes from `beta-qwen35-ov-commit85`. The original [57% capture](../raw/memory-control/beta-qwen35-ov) remains intact. For 30B, we keep the original 57% primary so the two-PC and single-PC comparisons use the same setting. We keep the 85% repeat separate. Each workload has one primary observation and one comparison observation at each load. Account for each only once via the volume table.
+
+The memory table reports the median, minimum and maximum of five cohort rates, the median time to first token, and the distribution of consecutive token gaps within each stream. `speedup` divides the unrounded 85% median by the 57% median. `identical_completions` counts the paired outputs with the same text hash and, when available, the same generated token IDs. The comparison matches each request by load, repetition and prompt index. Both settings use the same 1 GB KV cache. See the [memory observations](HOSTS.md#windows-gpu-memory-and-qwen36-35b) for probe limitations.
 
 ## Field definitions
 

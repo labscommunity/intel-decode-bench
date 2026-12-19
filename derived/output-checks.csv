@@ -10,7 +10,7 @@ intel,beta-oss20,75,66,0,99,1240
 intel,beta-qwen14,75,10,67,0,256
 intel,beta-qwen27-ov-dynamic,75,58,0,148,1370
 intel,beta-qwen30,75,65,0,132,1280
-intel,beta-qwen35-ov,75,63,0,146,1337
+intel,beta-qwen35-ov-commit85,75,64,0,146,1337
 intel,lunar-gemma12-ov-fixed3,75,56,0,117,1265
 intel,lunar-oss20,75,57,1,91,1235
 intel,lunar-qwen14,75,8,62,0,256

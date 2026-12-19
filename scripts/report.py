@@ -231,7 +231,7 @@ def build(study, site_url=None, destination=None):
                 )
         y += h
     line(36, y, 576)
-    note = "Blue totals eight streams. A dash means no verified run."
+    note = "Blue shows 8-stream totals. A dash means no verified run."
     for chat in study.chat_counts:
         if chat["device"] != "alpha" or chat["streams"] != 8:
             continue
@@ -259,7 +259,7 @@ def build(study, site_url=None, destination=None):
     span = (576 - left) / len(refs_order)
     rect(36, top, 540, 34, "#eaf6f2")
     tx(43, top + 15, "Model", 9, "B", INK)
-    tx(43, top + 27, "Whole PCs, rounded up", 7.9, "R", MUTED)
+    tx(43, top + 27, "Linear scaling, rounded up", 7.9, "R", MUTED)
     for j, d in enumerate(refs_order):
         x = left + span * j
         rect(x, top + 5, 0.55, 24, "#b4d6ce")
@@ -301,25 +301,16 @@ def build(study, site_url=None, destination=None):
         y += 18
     line(36, y, 576)
     counts = (
-        "Counts assume linear scaling. For Qwen3 30B at eight streams, the H100 ÷ Alpha median ratio "
-        f"of {eight['raw_ratio']:.2f} rounds up to {eight['replicas']} PCs ({eight['low']}–{eight['high']} across repeats)."
+        f"On 30B at 8 streams, {eight['raw_ratio']:.2f}× "
+        f"rounds up to {eight['replicas']} Alpha PCs ({eight['low']}–{eight['high']} across runs)."
     )
-    control = next(
-        (
-            p
-            for p in study.direct_counts
-            if p["device"] == "alpha"
-            and p["reference_run"] == eight["reference_run"]
-            and p["streams"] == 8
-        ),
-        None,
-    )
-    if control:
+    if study.memory_changes:
+        m = {r["concurrency"]: r for r in study.memory_changes if r["key"] == "qwen35"}
         counts += (
-            f" Direct OpenVINO on Alpha gave {control['pc_tps']:.2f} tok/s, or {control['replicas']} PCs."
+            " Raising Beta’s GPU memory limit to 85% and restarting lifted 35B "
+            f"from {m[1]['tps_57']:.2f} to {m[1]['tps_85']:.2f} tok/s at 1 stream and {m[8]['tps_57']:.2f} to {m[8]['tps_85']:.2f} at 8. "
+            "Other Beta rows use the original 57%."
         )
-    if ("beta", "qwen35", 8) in groups:
-        counts += " Beta’s low 35B rate is unexplained."
     t = para(36, y + 14, 540, counts, 9.15, 11.6, INK)
     y = max(583, t + 20)
     tx(36, y, "How to read the comparison", 11.8, "B")
@@ -327,7 +318,7 @@ def build(study, site_url=None, destination=None):
         36,
         y + 14,
         540,
-        "Alpha (Ubuntu) and Beta (Windows 11) use Core Ultra X7 358H, Arc B390 and 32 GB DDR5-4800 on Panther Lake. Lunar Lake uses Core Ultra 7 258V, Arc 140V and 32 GB LPDDR5X-8533 on Windows 11. GH200 uses Hopper. We tested neither B200 nor GB300.",
+        "Panther Lake PCs Alpha (Ubuntu) and Beta (Windows 11) use Core Ultra X7 358H, Arc B390 and 32 GB DDR5-4800. Lunar Lake uses Ultra 7 258V, Arc 140V and 32 GB LPDDR5X-8533 on Windows 11. B200 and GB300 were unavailable.",
         9.1,
         11.5,
     )
@@ -336,7 +327,7 @@ def build(study, site_url=None, destination=None):
         36,
         t + 15,
         540,
-        "Input IDs match. Intel runs INT4 via Cascadia 0.2.7 with OpenVINO GenAI 2026.4.1 or direct OpenVINO (*). NVIDIA runs "
+        "Input IDs match. Intel uses INT4 via Cascadia 0.2.7 and OpenVINO GenAI 2026.4.1 or direct OpenVINO (*). NVIDIA uses "
         + backend
         + " on CUDA. H100 and GH200 use BF16 or MXFP4 experts for gpt-oss. Quadro uses Qwen’s AWQ INT4.",
         9.1,
@@ -346,7 +337,7 @@ def build(study, site_url=None, destination=None):
         36,
         t + 15,
         540,
-        "We timed five warm, greedy runs per load with 512 input and 256 output tokens per stream. Decode spans the latest first token to the earliest last token. Cascadia uses local streaming. Direct OpenVINO and vLLM use engine steps.",
+        "Five warm greedy runs per load, 512 input and 256 output tokens per request. Decode spans the latest first token to the earliest last token. We timed Cascadia streams and OpenVINO or vLLM engine steps.",
         9.1,
         11.5,
     )

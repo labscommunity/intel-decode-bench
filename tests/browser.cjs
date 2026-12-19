@@ -27,6 +27,13 @@ with open("derived/paired.csv", encoding="utf-8") as f:
                            summed=float(r["projected"]), ratio=float(r["ratio"]))
                       for r in csv.DictReader(f)]))
 `], {encoding: 'utf8'}));
+const memory = JSON.parse(execFileSync(python, ['-c', `
+import csv, json
+with open("derived/memory-control.csv", encoding="utf-8") as f:
+    print(json.dumps([dict(c=int(r["concurrency"]), old=float(r["tps_57"]),
+                           current=float(r["tps_85"]), ratio=float(r["speedup"]))
+                      for r in csv.DictReader(f) if r["key"]=="qwen35"]))
+`], {encoding: 'utf8'}));
 const slug = JSON.parse(readFileSync('intelinside/website.json', 'utf8')).directory;
 const siteMember = 'frontend/public/docs/' + slug + '/index.html';
 const publicPage = execFileSync(python, ['-c', `
@@ -36,7 +43,7 @@ with zipfile.ZipFile("intelinside/website.zip") as archive:
 `, siteMember], {encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
 
 // No importing the calculator's data or helpers. Interact with the rendered DOM.
-function verifyMatrix({points, paired, preview}) {
+function verifyMatrix({points, paired, memory, preview}) {
   const byId = id => document.getElementById(id);
   function same(actual, expected, field) {
     if (actual !== expected) throw new Error(field + ': ' + actual + ' vs ' + expected);
@@ -46,6 +53,16 @@ function verifyMatrix({points, paired, preview}) {
     box.value = value;
     box.dispatchEvent(new Event(event, {bubbles: true}));
     if (event === 'change') same(box.value, value, id);
+  }
+  const panels = [...byId('memBars').children];
+  same(panels.length, memory.length, 'Windows memory comparison count');
+  same(byId('memoryCheck').hidden, false, 'Windows chart');
+  for (const [index, m] of memory.entries()) {
+    const panel = panels[index];
+    same(panel.querySelector('strong').textContent, m.ratio.toFixed(2) + '× faster', 'speedup');
+    const marks = [...panel.querySelectorAll('.memLine')];
+    same(marks[0].lastElementChild.textContent, m.old.toFixed(2), 'original rate');
+    same(marks[1].lastElementChild.textContent, m.current.toFixed(2), 'new rate');
   }
   const rows = [...byId('pairRows').children];
   same(rows.length, paired.length, 'number of measured two-PC points');
@@ -69,6 +86,10 @@ function verifyMatrix({points, paired, preview}) {
          p.replicas.toLocaleString() + (p.replicas === 1 ? ' PC' : ' PCs'), 'PC count');
     same(byId('rate').textContent, p.rate.toFixed(2), 'PC rate');
     same(byId('target').value, p.target.toFixed(2), 'GPU rate');
+    if (p.model === 'qwen35' && p.device === 'beta') {
+      const m = memory.find(row => row.c === p.streams);
+      same(byId('detail').textContent.includes(m.old.toFixed(2) + ' tok/s at 57%'), true, '35B baseline');
+    }
     const together = paired.find(r => r.model === p.model && r.streams === p.streams);
     const showPair = Boolean(together) && ['alpha', 'beta'].includes(p.device);
     same(byId('measuredPair').hidden, !showPair, 'paired systems');
@@ -118,7 +139,7 @@ async function main() {
       });
       if (preview) await page.setContent(publicPage);
       else await page.goto(pathToFileURL(resolve('report/capacity.html')).href);
-      const result = await page.evaluate(verifyMatrix, {points: inputs, paired, preview});
+      const result = await page.evaluate(verifyMatrix, {points: inputs, paired, memory, preview});
       for (const width of [1200, 390, 320]) {
         await page.setViewportSize({width, height: 900});
         assert.ok(await page.evaluate(() =>

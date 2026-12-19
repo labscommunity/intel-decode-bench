@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
-  "rig": "Lunar Lake Core Ultra 7 258V / Windows / 32 GB LPDDR5X-8533",
+  "rig": "Lunar Lake Core Ultra 7 258V 32 GB Windows 11",
   "component": "intel-arc-140v",
   "componentQuantity": 1,
   "model": "qwen3-14b",

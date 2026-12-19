@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/labscommunity/intelinside/main/results/schema.json",
-  "rig": "Panther Lake Core Ultra X7 358H / Windows / 32 GB DDR5-4800",
+  "rig": "Panther Lake NUC 32 GB",
   "component": "intel-arc-b390",
   "componentQuantity": 1,
   "model": "gemma-4-12b",
@@ -18,7 +18,7 @@
   "modelRepo": "OpenVINO/gemma-4-12B-it-int4-ov",
   "modelFile": "openvino_language_model.bin",
   "modelSha256": "7a0af416fb375f25aa9e4d5a4d4240c5e07a0b8c572ae4b096e463607c9a54c6",
-  "notes": "One Core Ultra X7 358H system, 32 GB DDR5-4800, Windows 11 Pro for Workstations, GPU driver 32.0.101.9033. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision 8c01ef52dcdd15d7de6cfc07dcbeafdb4069cbde. The file digest identifies the primary weights. Timed per scheduler step with the OpenVINO GenAI API. No HTTP transport. Gemma one-turn template with thinking disabled.",
+  "notes": "One Core Ultra X7 358H system, 32 GB DDR5-4800, Windows 11 Pro for Workstations, GPU driver 32.0.101.9033. Text completion with 512 input and 256 generated tokens per stream. Each point is the median of five cohorts after a 32-token warm-up. The numerator counts new tokens after the latest first token through the earliest last token. The denominator is this common decode interval. All concurrent rates are totals across active requests. TTFT is the median across requests. OpenVINO IR revision 8c01ef52dcdd15d7de6cfc07dcbeafdb4069cbde. The file digest identifies the primary weights. Timed per scheduler step with the OpenVINO GenAI API. No HTTP transport. This measurement used one NUC BOX-358H with two 16 GB DDR5-4800 modules and Windows build 26300.10251. GPU memory settings were left as found. Gemma one-turn template with thinking disabled.",
   "points": [
     {
       "inputTokens": 512,

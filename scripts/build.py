@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 import dashboard
+import figure
 import jsonschema
 import pymupdf
 import site_preview
@@ -56,6 +57,7 @@ def check_files(study, curves):
         widePc=wide,
         wideCounts=wide_counts,
         directChanges=study.direct_changes,
+        memoryChanges=study.memory_changes,
     ).items():
         require(packet[name] == rows, "dashboard data mismatch for " + name)
     require("/*MEASUREMENTS*/" not in html and "default-src" in html, "dashboard template issue")
@@ -131,7 +133,13 @@ def evidence():
     ]
     files += [
         ROOT / "intelinside" / name
-        for name in ("website.zip", "primary-results.zip", "website.json", "catalog.patch")
+        for name in (
+            "website.zip",
+            "primary-results.zip",
+            "pending-results.zip",
+            "website.json",
+            "catalog.patch",
+        )
     ]
     files += [ROOT / "README.md", ROOT / "intelinside/README.md"]
     for f in files:
@@ -155,6 +163,7 @@ def main():
     curves = intelinside.export(study.single_device)
     dashboard.build(study)
     report.build(study)
+    figure.build(study)
     check_files(study, curves)
     if a.file_schema:
         check_formats(curves, a.file_schema, a.openapi)

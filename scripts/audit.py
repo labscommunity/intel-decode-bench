@@ -77,9 +77,7 @@ def audit_wide(scores):
         # Each new replica may carry any one of the measured loads.
         best = [Fraction(0)]
         for requests in range(1, n + 1):
-            best.append(
-                max(best[requests - c] + scores[host, c][2] for c in (1, 2, 4, 8) if c <= requests)
-            )
+            best.append(max(best[requests - c] + scores[host, c][2] for c in (1, 2, 4, 8) if c <= requests))
         agree(best[n], row["fixed_best_tps"])
         check(str(best[n] >= gpu[2]) == row["fixed_can_match"], "fixed reachability")
         replicas = int(row["fixed_best_pcs"])
@@ -162,6 +160,17 @@ def audit():
             if "max_tps" in row:
                 agree(scores[k][0], row["min_tps"])
                 agree(scores[k][4], row["max_tps"])
+    if (DERIVED / "memory-control.csv").exists():
+        for row in rows("memory-control"):
+            c = int(row["concurrency"])
+            old, new = ((row["run_" + suffix], c) for suffix in ("57", "85"))
+            control, primary = (old, new) if row["key"] == "qwen35" else (new, old)
+            check(control not in seen and primary in seen, "memory control entered primary matrix")
+            seen.add(control)
+            for suffix, key in (("57", old), ("85", new)):
+                for i, field in ((0, "min_tps_"), (2, "tps_"), (4, "max_tps_")):
+                    agree(scores[key][i], row[field + suffix])
+            agree(scores[new][2] / scores[old][2], row["speedup"])
     check(set(scores) == seen, "missing rate in exported tables")
     comparisons = 0
     for source in ["capacity", "load-matched", "engine-capacity", "chat-capacity"]:

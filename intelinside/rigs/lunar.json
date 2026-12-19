@@ -1,7 +1,7 @@
 {
-  "name": "Lunar Lake Core Ultra 7 258V / Windows / 32 GB LPDDR5X-8533",
+  "name": "Lunar Lake Core Ultra 7 258V 32 GB Windows 11",
   "os": "Windows 11 Pro",
-  "notes": "32 GB LPDDR5X-8533. Graphics driver 32.0.101.8626.",
+  "notes": "Intel Tiber AI Cloud. 32 GB LPDDR5X-8533. Graphics driver 32.0.101.8626. Inference used the iGPU.",
   "components": [
     {
       "hardwareId": "intel-core-ultra-7-258v",

@@ -1,7 +1,7 @@
 {
-  "name": "Panther Lake Core Ultra X7 358H / Windows / 32 GB DDR5-4800",
+  "name": "Panther Lake NUC 32 GB",
   "os": "Windows 11 Pro for Workstations",
-  "notes": "32 GB DDR5-4800. Graphics driver 32.0.101.9033.",
+  "notes": "ASRock Industrial NUC BOX-358H. 32 GB DDR5-4800. Graphics driver 32.0.101.9033. Inference used the iGPU.",
   "components": [
     {
       "hardwareId": "intel-core-ultra-x7-358h",

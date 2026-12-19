@@ -10,6 +10,7 @@ from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
+from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import analyze
@@ -85,6 +86,23 @@ class PublicFormats(unittest.TestCase):
                     self.assertEqual(a[k], b[k])
                 self.assertIn(b["device"], ("pc-a", "pc-b", "lunar"))
 
+    def test_repository_figure(self):
+        svg = ElementTree.parse(ROOT / "report/pcs-per-h100.svg").getroot()
+        with (ROOT / "derived/capacity.csv").open() as f:
+            comparisons = {
+                (r["key"], r["streams"]): r
+                for r in csv.DictReader(f)
+                if r["device"] == "alpha" and r["reference_run"].startswith("h100-")
+            }
+        self.assertEqual(len(svg.findall("./{*}g")), len(comparisons) // 4)
+        for row in svg.findall("./{*}g"):
+            key = row.get("id")
+            eight = comparisons[key, "8"]
+            text = [e.text for e in row.findall("./{*}text")]
+            self.assertEqual(len(row.findall("./{*}g[@class='pc']")), int(eight["replicas"]))
+            ratio = float(comparisons[key, "1"]["raw_ratio"])
+            self.assertEqual(text[-3:], [eight["replicas"], eight["total_requests"], f"{ratio:.2f}×"])
+
     def test_primary_review_bundle(self):
         snapshots = {}
         for src in ("summary", "reference"):
@@ -114,7 +132,7 @@ class PublicFormats(unittest.TestCase):
         gpu = base["component"]
         cpu = intelinside.HW["alpha"]["cpuId"]
         catalog = {
-            "hardware": [{"id": cpu, "integrated": [gpu]}, {"id": gpu}],
+            "hardware": [{"id": cpu, "integrated": [gpu]}, {"id": gpu}, {"id": "ddr5-4800-16gb-sodimm"}],
             "models": [{"id": base["model"]}],
             "quants": [{"id": base["quant"]}],
             "runtimes": [{"id": base["runtime"]}],
@@ -174,6 +192,26 @@ class PublicFormats(unittest.TestCase):
         with self.assertRaises(ValueError):
             intelinside.verify_rig(bad, "beta")
 
+    def test_registration_aliases_and_existing_runs(self):
+        windows = dict(intelinside.proposal("beta"), id="20")
+        renamed = dict(windows, name="Workstation NUC 32GB", id="alias")
+        other = dict(intelinside.proposal("alpha"), name="64 GB dev box", id="64")
+        cluster = dict(
+            other, name="Many NUCs", components=[dict(p, quantity=11) for p in other["components"]]
+        )
+        rigs = [windows, renamed, other, cluster]
+        self.assertEqual(intelinside.possible_rigs(rigs, "beta"), ["20", "alias"])
+        self.assertEqual(intelinside.possible_rigs(rigs, "alpha"), [])
+        self.assertEqual(intelinside.possible_rigs(rigs, "lunar"), [])
+        gpu = dict(intelinside.proposal("h100"), name="Hopper", id="gpu")
+        self.assertEqual(intelinside.possible_rigs([gpu], "h100"), ["gpu"])
+        data, _ = analyze.check_run(ROOT / "raw/alpha-oss20")
+        request = intelinside.batch(intelinside.to_file(data), "90")
+        old = dict(request["items"][2], id="226")
+        self.assertEqual(intelinside.overlapping([old], request), ["226"])
+        self.assertEqual(intelinside.overlapping([dict(old, runDate="2026-11-01")], request), [])
+        self.assertEqual(intelinside.overlapping([dict(old, rigId="91")], request), [])
+
     def test_read_only_preflight(self):
         data, _ = analyze.check_run(ROOT / "raw/alpha-oss20")
         curve = intelinside.to_file(data)
@@ -189,6 +227,8 @@ class PublicFormats(unittest.TestCase):
                 return {"items": [{"id": "11"}]}
             if path == "/rigs/11":
                 return intelinside.proposal("alpha")
+            if path.startswith("/results?"):
+                return {"items": []}
             raise AssertionError("unexpected request")
 
         with (
@@ -200,7 +240,7 @@ class PublicFormats(unittest.TestCase):
             patch("sys.stdout", new=io.StringIO()),
         ):
             intelinside.main()
-        self.assertEqual(len(response), 4)
+        self.assertEqual(len(response), 5)
         self.assertTrue(all(r[1] is None for r in response))
         self.assertEqual(response[0], ("/catalog", None, True))
 

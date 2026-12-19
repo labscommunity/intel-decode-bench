@@ -22,10 +22,26 @@ def scrub_log(data):
 
 
 def ingest(
-    source, guard_log=None, reference=False, load_study=False, chat=False, pc_load=False, engine=False
+    source,
+    guard_log=None,
+    reference=False,
+    load_study=False,
+    chat=False,
+    pc_load=False,
+    engine=False,
+    memory=False,
 ):
     folder = ROOT / "raw"
     validator = check_run
+    if memory:
+        from memory_control import BEFORE, CHECK
+
+        if any((reference, load_study, chat, pc_load, engine, guard_log)) or source.name not in {
+            BEFORE,
+            CHECK,
+        }:
+            raise ValueError("unexpected Windows memory control")
+        folder = folder / "memory-control"
     if reference or load_study:
         from score_reference import RAW, validate
 
@@ -80,11 +96,9 @@ if __name__ == "__main__":
     parser.add_argument("--chat-control", action="store_true", help="Qwen3 14B prompt sensitivity")
     parser.add_argument("--pc-load", action="store_true", help="Alpha at 8 to 64 concurrent requests")
     parser.add_argument("--engine-control", action="store_true", help="streamed versus direct OpenVINO")
+    parser.add_argument("--memory-control", action="store_true", help="supplementary Windows sweep")
     args = parser.parse_args()
-    if (
-        sum([bool(args.guard_log), args.reference, args.load_study, args.pc_load, args.engine_control])
-        > 1
-    ):
+    if sum([bool(args.guard_log), args.reference, args.load_study, args.pc_load, args.engine_control]) > 1:
         parser.error("use one measurement track")
     for source in args.sources:
         ingest(
@@ -95,4 +109,5 @@ if __name__ == "__main__":
             args.chat_control,
             args.pc_load,
             args.engine_control,
+            args.memory_control,
         )
