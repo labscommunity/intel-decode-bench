@@ -1,6 +1,6 @@
 # Cascadia on Panther Lake · throughput, hardware cost and sharding
 
-[One-page PDF](report/intel-decode.pdf) · [Two slides](report/panther-lake-slides.pdf) · [PowerPoint](report/panther-lake-slides.pptx) · [Offline calculator](report/capacity.html) · [Handout ZIP](report/cascadia-brief.zip) · [Full device matrix](report/device-matrix.pdf) · [Draft reply to Abdullah](docs/REPLY.md)
+[One-page PDF](report/intel-decode.pdf) · [Two slides](report/panther-lake-slides.pdf) · [PowerPoint](report/panther-lake-slides.pptx) · [Offline calculator](report/capacity.html) · [Handout ZIP](report/cascadia-brief.zip) · [Full device matrix](report/device-matrix.pdf)
 
 **For Qwen3 30B at eight streams per device, ten PCs project to $17,000, saving $8,000 (32%) against the supplied $25,000 H100 price.** Each PC costs an assumed $1,700. This fleet serves 80 independent requests against eight on the H100. The price comparison covers equipment only. At 64 streams per device in the separate load test the estimate rises to 18 PCs and $30,600.
 
