@@ -8,10 +8,10 @@ Nothing in this project publishes on a timer or on a Git push. The private repo 
 
 | System | Owned rig | Published models | Points |
 | --- | --- | --- | ---: |
-| Alpha, 32 GB Ubuntu | [32](https://www.intelinside.ai/rigs/32) | Gemma 12B, gpt-oss 20B, Qwen3.6 27B and 35B | 16 |
-| Beta, 32 GB Windows | [20](https://www.intelinside.ai/rigs/20) | Same four models, including [35B at 85%](https://www.intelinside.ai/results/703) | 16 |
+| Panther Lake Machine 1 (PTL 1), 32 GB Ubuntu | [32](https://www.intelinside.ai/rigs/32) | Gemma 12B, gpt-oss 20B, Qwen3.6 27B and 35B | 16 |
+| Panther Lake Machine 2 (PTL 2), 32 GB Windows 11 | [20](https://www.intelinside.ai/rigs/20) | Same four models, including [35B at 85%](https://www.intelinside.ai/results/703) | 16 |
 | Lunar Lake, 32 GB Windows | [33](https://www.intelinside.ai/rigs/33) | Gemma 12B, gpt-oss 20B and Qwen3.6 27B | 12 |
-| H100 SXM, 80 GB | [34](https://www.intelinside.ai/rigs/34) | Same four models as Alpha | 16 |
+| H100 SXM, 80 GB | [34](https://www.intelinside.ai/rigs/34) | Same four models as PTL 1 | 16 |
 
 The Windows NUC uses the existing rig 20. We checked the owned inventory before adding distinct rigs for the 32 GB Ubuntu machine, Lunar Lake and H100. The Windows 35B control at 57% and the later 30B control at 85% are excluded from leaderboard submissions.
 
@@ -36,7 +36,7 @@ From the project root, use Python 3.11 or newer. This command reads the current 
 python3 scripts/intelinside.py --catalog --stage-ready .work/ready
 ~~~
 
-**Catalog compatibility alone does not establish that a result is new.** This command can select points already live. Open `.work/ready/results/t8/` to review the JSON. The folder contains primary curves with a matching model, hardware, quantization and runtime in the live catalog. The filenames replace lab aliases with PC A and PC B. Add `--include-controls` to include separate prompt, engine and high-load runs. Use a new output directory for each review. If a catalog entry is missing, the command lists it, leaves that curve out and keeps its original in the private archive. Rerun after any approved catalog update. The catalog check does not verify account ownership, rig registration or prior submissions.
+**Catalog compatibility alone does not establish that a result is new.** This command can select points already live. Open `.work/ready/results/t8/` to review the JSON. The folder contains primary curves with a matching model, hardware, quantization and runtime in the live catalog. The filenames use `panther-lake-1` for Ubuntu and `panther-lake-2` for Windows 11. Add `--include-controls` to include separate prompt, engine and high-load runs. Use a new output directory for each review. If a catalog entry is missing, the command lists it, leaves that curve out and keeps its original in the private archive. Rerun after any approved catalog update. The catalog check does not verify account ownership, rig registration or prior submissions.
 
 For a report, calculator and aggregate tables, use [the website package](#share-a-one-page-report-and-calculator). Keep these separate from the leaderboard submissions.
 
@@ -112,7 +112,7 @@ As an alternative, copy only the approved JSON files from the local review folde
 
 ## Share a one-page report and calculator
 
-The API accepts individual device results. To share the comparison itself, `scripts/build.py` also prepares [website.zip](website.zip) and the [file digests and proposed URL](website.json). These are a **private preview**. There is no network write. This optional package contains a separately rendered PDF, an interactive calculator, comparison tables, methodology, sources and aggregate CSVs. It labels the two Panther Lake machines PC A and PC B. It omits the private GitHub link, lab aliases, service information, local paths, prompts, outputs and token traces.
+The API accepts individual device results. To share the comparison itself, `scripts/build.py` also prepares [website.zip](website.zip) and the [file digests and proposed URL](website.json). These are a **private preview**. There is no network write. This optional package contains a separately rendered PDF, an interactive calculator, comparison tables, methodology, sources and aggregate CSVs. The preview uses Panther Lake Machine 1 (Ubuntu) and Panther Lake Machine 2 (Windows 11), abbreviated PTL 1 and PTL 2 in compact tables. It omits the private GitHub link, lab aliases, service information, local paths, prompts, outputs and token traces.
 
 Review the package before any public release. To test it in a separate, clean intelinside checkout, unpack at the checkout root. The archive contains only the versioned subdirectory underneath `frontend/public/docs/`. That directory is served as static files under the site's [current routing configuration](https://github.com/labscommunity/intelinside/blob/main/frontend/vercel.json).
 

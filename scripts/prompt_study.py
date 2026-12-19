@@ -4,7 +4,7 @@ import json
 import re
 import statistics
 
-from analyze import HW, ROOT, check_run, csv_write, require
+from analyze import HW, ROOT, check_run, csv_write, machine_name, require
 from score_reference import matched, validate
 
 
@@ -30,7 +30,14 @@ def study(pcs, refs):
     profile = []
     for folder in ("", "reference", "chat-control", "load-study", "pc-load", "engine-control", "pairs"):
         for trace in sorted((ROOT / "raw" / folder).glob("*/trace.jsonl")):
-            profile.append(dict(track=folder or "intel", **check_output(trace)))
+            device = (
+                "alpha+beta"
+                if folder == "pairs"
+                else json.loads(trace.with_name("run.json").read_text())["device"]
+            )
+            profile.append(
+                dict(machine=machine_name(device), track=folder or "intel", **check_output(trace))
+            )
     csv_write(ROOT / "derived/output-checks.csv", profile)
     samples = []
     cohorts = []
@@ -48,9 +55,7 @@ def study(pcs, refs):
             (base,) = [
                 p
                 for p in pcs + refs
-                if p["device"] == dev
-                and p["key"] == "qwen14"
-                and p["concurrency"] == point["concurrency"]
+                if p["device"] == dev and p["key"] == "qwen14" and p["concurrency"] == point["concurrency"]
             ]
             require(
                 base["revision"] == point["revision"]

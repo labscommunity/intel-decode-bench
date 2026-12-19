@@ -1,4 +1,4 @@
-"""Measure Alpha and Beta concurrently through two private, loopback-only SSH forwards."""
+"""Measure Panther Lake Machines 1 and 2 concurrently through two private, loopback-only SSH forwards."""
 
 import argparse
 import base64
@@ -236,8 +236,7 @@ def verify(folder, points):
                 wall_tps=m["wall_tps"],
                 common_seconds=seconds,
                 shared_tokens=sum(m["counts"]),
-                first_token_skew_ms=(m["start_us"] - min(s["token_us"][0] for s in row["streams"]))
-                / 1000,
+                first_token_skew_ms=(m["start_us"] - min(s["token_us"][0] for s in row["streams"])) / 1000,
                 min_overlap=min(m["counts"]) / (row["cap"] - 1),
             )
         )
@@ -280,8 +279,8 @@ def scores(points):
         summaries += s
         trials += t
     if summaries:
-        csv_write(ROOT / "derived/paired.csv", summaries)
-        csv_write(ROOT / "derived/paired-cohorts.csv", trials)
+        csv_write(ROOT / "derived/paired.csv", summaries, device="+".join(HOSTS))
+        csv_write(ROOT / "derived/paired-cohorts.csv", trials, device="+".join(HOSTS))
     else:
         require(
             not any((ROOT / "derived" / f).exists() for f in ("paired.csv", "paired-cohorts.csv")),
@@ -383,6 +382,6 @@ def acquire(a):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("key", choices=PAIR_KEYS)
-    p.add_argument("--alpha", required=True, help="Linux SSH alias")
-    p.add_argument("--beta", required=True, help="Windows SSH alias")
+    p.add_argument("--alpha", required=True, help="SSH alias for Panther Lake Machine 1 (Ubuntu)")
+    p.add_argument("--beta", required=True, help="SSH alias for Panther Lake Machine 2 (Windows 11)")
     acquire(p.parse_args())

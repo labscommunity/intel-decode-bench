@@ -54,6 +54,15 @@ function verifyMatrix({points, paired, memory, preview}) {
     box.dispatchEvent(new Event(event, {bubbles: true}));
     if (event === 'change') same(box.value, value, id);
   }
+  const names = {
+    alpha: {label: 'Panther Lake 1', title: 'Panther Lake Machine 1 (PTL 1)', os: 'Ubuntu'},
+    beta: {label: 'Panther Lake 2', title: 'Panther Lake Machine 2 (PTL 2)', os: 'Windows 11'},
+    lunar: {label: 'Lunar Lake', title: 'Lunar Lake', os: 'Windows 11'},
+  };
+  same(byId('pairLabel').textContent, 'Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11)', 'paired names');
+  same(byId('memoryTitle').textContent, 'Qwen3.6 35B on Panther Lake 2 · Windows 11', 'retest machine');
+  same(byId('wideRate').textContent, 'Panther Lake 1 tok/s', 'high load machine');
+  same(/\b(Alpha|Beta|PC A|PC B)\b/.test(document.body.innerText), false, 'old label');
   const panels = [...byId('memBars').children];
   same(panels.length, memory.length, 'Windows memory comparison count');
   same(byId('memoryCheck').hidden, false, 'Windows chart');
@@ -75,12 +84,18 @@ function verifyMatrix({points, paired, memory, preview}) {
   }
   let checks = 0;
   for (const p of points) {
-    const aliases = {alpha: 'pc-a', beta: 'pc-b'};
+    const aliases = {alpha: 'panther-lake-1', beta: 'panther-lake-2'};
     const device = preview ? (aliases[p.device] || p.device) : p.device;
     set('model', p.model, 'change');
     set('pc', device, 'change');
     document.querySelector('input[name="load"][value="' + p.streams + '"]').click();
     set('reference', p.gpu, 'change');
+    const {label, title, os} = names[p.device];
+    same(byId('pc').selectedOptions[0].textContent, label + ' · ' + os, 'name and OS');
+    same(byId('machine').textContent, title, 'machine name and abbreviation');
+    same(byId('scenario').textContent.replace(/\s+/g, ' ').includes(label), true, 'estimate');
+    const wideOption = [...byId('widePc').options].find(o => o.value === device);
+    same(wideOption.textContent, label + ' · ' + os, 'higher load selector');
     same(byId('board').value, p.gpu, 'board');
     same(byId('estimate').textContent,
          p.replicas.toLocaleString() + (p.replicas === 1 ? ' PC' : ' PCs'), 'PC count');
@@ -100,6 +115,7 @@ function verifyMatrix({points, paired, memory, preview}) {
     }
     const row = [...byId('sizing').children].find(r =>
       r.dataset.k === p.model && r.dataset.d === device);
+    same(row.cells[1].textContent, label, 'machine in grid');
     same(row.children[3 + Math.log2(p.streams)].textContent, String(p.replicas), 'grid');
     if (p.streams > 1) {
       const fixed = byId('fixed').textContent;

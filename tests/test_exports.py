@@ -12,6 +12,8 @@ from unittest.mock import patch
 from zipfile import ZipFile
 from xml.etree import ElementTree
 
+import pymupdf
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import analyze
 import score_reference
@@ -23,6 +25,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PublicFormats(unittest.TestCase):
+    def test_machine_labels_in_both_briefs(self):
+        with ZipFile(ROOT / "intelinside/website.zip") as z:
+            (preview,) = [z.read(path) for path in z.namelist() if path.endswith("/one-page.pdf")]
+        for pdf in ((ROOT / "report/intel-decode.pdf").read_bytes(), preview):
+            with pymupdf.open(stream=pdf, filetype="pdf") as doc:
+                self.assertEqual(len(doc), 1)
+                text = " ".join(doc[0].get_text().split())
+                self.assertIn("Panther Lake Machine 1 (PTL 1) · Ubuntu", text)
+                self.assertIn("Panther Lake Machine 2 (PTL 2) · Windows 11", text)
+                self.assertNotRegex(text, r"\b(Alpha|Beta|PC A|PC B)\b")
+
+    def test_machine_labels_keep_device_keys(self):
+        names = {"alpha": "Panther Lake 1 (Ubuntu)", "beta": "Panther Lake 2 (Windows 11)"}
+        names["alpha+beta"] = names["alpha"] + " + " + names["beta"]
+        for path in (ROOT / "derived").glob("*.csv"):
+            with path.open(encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    self.assertTrue(row["machine"], path)
+                    device = row.get("device") or row.get("pc")
+                    if device in names:
+                        self.assertEqual(row["machine"], names[device], path)
+        for row in json.loads((ROOT / "derived/summary.json").read_text()):
+            if row["device"] in names:
+                self.assertEqual(row["machine"], names[row["device"]])
+
     def test_name_and_path_redaction(self):
         sample = (
             "node_id=12345 /home/example/models/IR /home/example/intel-decode-bench/t "
@@ -73,6 +100,7 @@ class PublicFormats(unittest.TestCase):
             self.assertEqual(len(data), len([c for c in cap if c["track"] == "primary"]))
             for a, b in zip(data, cap):
                 for k in (
+                    "machine",
                     "gpu",
                     "model",
                     "streams",
@@ -84,10 +112,11 @@ class PublicFormats(unittest.TestCase):
                     "high",
                 ):
                     self.assertEqual(a[k], b[k])
-                self.assertIn(b["device"], ("pc-a", "pc-b", "lunar"))
+                self.assertIn(b["device"], ("panther-lake-1", "panther-lake-2", "lunar"))
 
     def test_repository_figure(self):
         svg = ElementTree.parse(ROOT / "report/pcs-per-h100.svg").getroot()
+        self.assertIn("Panther Lake Machine 1 (PTL 1) · Ubuntu", "".join(svg.itertext()))
         with (ROOT / "derived/capacity.csv").open() as f:
             comparisons = {
                 (r["key"], r["streams"]): r
@@ -144,7 +173,7 @@ class PublicFormats(unittest.TestCase):
             dst = Path(temp) / "draft"
             self.assertEqual(intelinside.stage_available(dst, curves, catalog, set(curves)), 1)
             (file,) = list(dst.rglob("*.json"))
-            self.assertIn("pc-a-oss20", file.name)
+            self.assertIn("panther-lake-1-oss20", file.name)
             self.assertNotIn("alpha", file.name + file.read_text().lower())
             self.assertEqual(json.loads(file.read_text()), base)
             with self.assertRaises(FileExistsError):

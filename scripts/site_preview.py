@@ -9,14 +9,13 @@ from hashlib import sha256
 from pathlib import Path
 
 import pymupdf
-from analyze import HW, MODELS, ROOT, require
+from analyze import HW, MODELS, ROOT, machine_name, require
 
 import report
 from sharing import UNITS, assert_private_details_absent, write_archive
 
 OUT = ROOT / "intelinside"
 BASE = "https://www.intelinside.ai/docs/"
-DISPLAY = {"alpha": "PC A", "beta": "PC B", "lunar": "Lunar Lake"}
 METRICS = "device key runtime model source source_revision artifact_repo revision activation_dtype date concurrency repeats input_tokens output_tokens decode_tps min_tps max_tps per_stream_share wall_tps median_ttft_ms p95_ttft_ms requests generated_tokens gpu weights version vs_internal_eight kv_cache_gb"
 COUNTS = "gpu model device streams reference_tps pc_tps raw_ratio replicas total_requests ideal_fleet_tps required_fraction low high reference_format pc_format reference_runtime pc_runtime fixed_demand_pcs fixed_demand_tps fixed_allocation"
 PAIR = "key per_pc total_concurrency repeats requests generated_tokens paired_tps min_tps max_tps projected ratio"
@@ -30,7 +29,11 @@ def subset(row, fields):
     return obj
 
 
-def csv_bytes(rows):
+def csv_bytes(rows, *, device=None):
+    original = {slug: key for key, slug in UNITS.items()}
+    rows = [
+        {"machine": machine_name(device or original[row.get("device") or row["pc"]]), **row} for row in rows
+    ]
     keys = list(dict.fromkeys(k for row in rows for k in row))
     buffer = io.StringIO(newline="")
     w = csv.DictWriter(buffer, fieldnames=keys, lineterminator="\n")
@@ -82,8 +85,9 @@ def public_html(study):
         dev = row["device"]
         item["run"] = item["device"] + "-" + row["key"]
         if item["device"] not in content["hardware"]:
-            settings = subset(HW[dev], "platform processor ram os gpu driver")
-            settings["label"] = DISPLAY[dev]
+            settings = subset(
+                HW[dev], "label full_label short_label os_label platform processor ram os gpu driver"
+            )
             content["hardware"][item["device"]] = settings
         content["rows"].append(item)
         group = [r for r in points if r["run"] == row["run"]]
@@ -95,15 +99,10 @@ def public_html(study):
         '<a href="method.html">Method and sources</a> &nbsp; · &nbsp; '
         '<a href="measurements.csv">Measurements</a> &nbsp; · &nbsp; <a href="capacity.csv">PC counts</a></nav>'
     )
-    template = (
-        template.replace("Private study  /  ", "Measured  /  ")
-        .replace("Private • Offline • No data leaves this file", "Calculations run in your browser")
-        .replace("Alpha tok/s", "PC A tok/s")
-        .replace("Alpha + Beta", "PC A + PC B")
+    template = template.replace("Private study  /  ", "Measured  /  ").replace(
+        "Private • Offline • No data leaves this file", "Calculations run in your browser"
     )
-    template = template.replace("systems('alpha')", "systems('pc-a')").replace(
-        "</header>", "</header>" + nav
-    )
+    template = template.replace("</header>", "</header>" + nav)
     return template.replace(
         "/*MEASUREMENTS*/",
         json.dumps(content, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
@@ -145,7 +144,7 @@ def method(points, refs, files, pairs):
     for d, hw in {**HW, **gpu_meta}.items():
         if not any(p["device"] == d for p in points + refs):
             continue
-        label = DISPLAY.get(d, hw["platform"])
+        label = hw.get("full_label", hw["platform"])
         platforms.append(
             "<li>"
             + html.escape(
@@ -202,7 +201,7 @@ def package(study):
         ),
     }
     if paired:
-        files["two-pcs.csv"] = csv_bytes([subset(r, PAIR) for r in paired])
+        files["two-pcs.csv"] = csv_bytes([subset(r, PAIR) for r in paired], device="alpha+beta")
     if study.memory_changes:
         files["memory-check.csv"] = csv_bytes(
             [

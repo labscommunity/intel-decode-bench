@@ -2,7 +2,7 @@
 
 from xml.etree import ElementTree as et
 
-from analyze import ROOT, require
+from analyze import HW, ROOT, require
 from report import BLUE, GREEN, INK, LABEL, MUTED, RULE
 
 
@@ -32,6 +32,8 @@ def build(study):
     )
     et.SubElement(chart, "title", id="title").text = "Panther Lake PCs to match one H100 SXM"
     desc = et.SubElement(chart, "desc", id="description")
+    host = HW["alpha"]
+    machine = f"{host['full_label']} ({host['short_label']})"
     descriptions = []
 
     def text(group, x, y, message, size=16, color=INK, weight=400, anchor="start"):
@@ -51,7 +53,7 @@ def build(study):
         chart,
         24,
         70,
-        "One block represents one 32 GB Ubuntu PC. Each PC and the GPU serve eight requests at a time.",
+        f"{machine} · {host['os_label']} · 32 GB   /   One block per PC, eight requests per device",
         17,
         MUTED,
     )
@@ -89,7 +91,7 @@ def build(study):
         text(group, 619, y + 31, count, 21, GREEN, 700, "end")
         text(group, 763, y + 30, p["total_requests"], 18, INK, 500, "end")
         text(group, 928, y + 30, f"{solo:.2f}×", 18, BLUE, 700, "end")
-    desc.text = " ".join(descriptions)
+    desc.text = f"{machine} runs {host['os_label']}. " + " ".join(descriptions)
     rect(chart, 24, height - 48, 910, 1, RULE)
     text(
         chart,

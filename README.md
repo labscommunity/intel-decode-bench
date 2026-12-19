@@ -1,22 +1,29 @@
 # Intel decode throughput
 
-We estimate that **10 Panther Lake PCs** can match the aggregate decode throughput of one H100 SXM on Qwen3 30B-A3B Instruct 2507 at eight streams per device. The GPU decoded 929.80 tokens/s. One Ubuntu test PC, Alpha, delivered 102.61. The ratio of the unrounded medians is 9.06. Rounding up gives 10 fully busy replicas serving 80 independent requests. Across the five observed repeats the estimate ranges from 9 to 10. Ten deliver a projected 1,026.08 tokens/s. They must sustain at least 90.62% of that sum to reach the H100 rate.
+| Test PC | Short name | Operating system |
+| --- | --- | --- |
+| Panther Lake Machine 1 | **PTL 1** | Ubuntu 26.04.1 LTS |
+| Panther Lake Machine 2 | **PTL 2** | Windows 11 Pro for Workstations |
 
-With **only eight requests total**, splitting them across eight Alpha PCs projects to at most 264.46 tokens/s at the tested loads. For **one answer**, the H100 generated 217.62 tokens/s and Alpha 33.06. Adding independent replicas does not shorten that answer. Across the six models, the best split of only eight requests among Alpha PCs reached 8.3% to 28.4% of the corresponding eight-stream H100 rate.
+Both PCs use a Core Ultra X7 358H, Arc B390 graphics and 32 GB of DDR5-4800. Each machine has its own measurements.
+
+We estimate that **10 Panther Lake PCs** can match the aggregate decode throughput of one H100 SXM on Qwen3 30B-A3B Instruct 2507 at eight streams per device. The GPU decoded 929.80 tokens/s. PTL 1 delivered 102.61 tokens/s. The ratio of the unrounded medians is 9.06. Rounding up gives 10 fully busy replicas serving 80 independent requests. Across the five observed repeats the estimate ranges from 9 to 10. Ten deliver a projected 1,026.08 tokens/s. They must sustain at least 90.62% of that sum to reach the H100 rate.
+
+With **only eight requests total**, splitting them across eight PTL 1 replicas projects to at most 264.46 tokens/s at the tested loads. For **one answer**, the H100 generated 217.62 tokens/s and PTL 1 delivered 33.06 tokens/s. Adding independent replicas does not shorten that answer. Across the six models, the best split of only eight requests among PTL 1 replicas reached 8.3% to 28.4% of the corresponding eight-stream H100 rate.
 
 [One-page PDF](report/intel-decode.pdf) · [Offline calculator](report/capacity.html) · [All systems and ranges](derived/capacity.csv) · [Site upload guide](intelinside/README.md) · [Site preview ZIP](intelinside/website.zip) · [Primary results ZIP](intelinside/primary-results.zip)
 
-![Projected Panther Lake PCs per H100 at eight requests per device, ranging from ten for Qwen3 30B to twenty-four for gpt-oss-20b. The last column compares one reply.](report/pcs-per-h100.svg)
+![Projected replicas of Panther Lake Machine 1 (Ubuntu) per H100 at eight requests per device, ranging from ten for Qwen3 30B to twenty-four for gpt-oss-20b. The last column compares one reply.](report/pcs-per-h100.svg)
 
 **Published measurements.** [60 verified results](docs/publications.csv) are live on intelinside.ai. The [remaining 15 curves](intelinside/pending-results.zip) depend on [catalog PR 164](https://github.com/labscommunity/intelinside/pull/164) and site catalog sync. The full website preview remains private.
 
-**We tested two PCs together.** On Qwen3 30B with eight streams each, Alpha and Beta delivered 197.89 tokens/s together, 99.1% of their summed standalone medians. With only eight requests total they delivered 135.69 tokens/s. [The physical test](#two-pcs-serving-together) covers two machines. Larger fleet counts are projections.
+**We tested two PCs together.** On Qwen3 30B with eight streams each, PTL 1 and PTL 2 delivered 197.89 tokens/s together, 99.1% of their summed standalone medians. With only eight requests total they delivered 135.69 tokens/s. [The physical test](#two-pcs-serving-together) covers two machines. Larger fleet counts are projections.
 
-## Panther Lake results on Alpha
+## Panther Lake Machine 1 on Ubuntu
 
-The six rows use the same checkpoint families and exact input IDs. All rates are median decode tokens/s. Concurrent rates sum all eight streams on one device. Both PC-count columns assume eight independent requests per device. Alpha uses a Core Ultra X7 358H, Arc B390 graphics and 32 GB DDR5-4800.
+The six rows use the same checkpoint families and exact input IDs. All rates are median decode tokens/s. Concurrent rates sum all eight streams on one device. Both PC-count columns assume eight independent requests per device.
 
-| Model | Alpha 1 | H100 1 | GH200 1 | Alpha 8 | H100 8 | GH200 8 | PCs per H100 | PCs per GH200 |
+| Model | PTL 1 · 1 stream | H100 · 1 | GH200 · 1 | PTL 1 · 8 streams | H100 · 8 | GH200 · 8 | PCs per H100 | PCs per GH200 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Gemma 4 12B IT | 8.62 | 95.87 | 107.50 | 60.16 | 724.00 | 817.25 | 13 | 14 |
 | Qwen3 14B | 7.15 | 89.21 | 105.31 | 53.69 | 689.97 | 814.76 | 13 | 16 |
@@ -25,17 +32,19 @@ The six rows use the same checkpoint families and exact input IDs. All rates are
 | Qwen3 30B-A3B Instruct 2507 | 33.06 | 217.62 | 233.72 | 102.61 | 929.80 | 1,052.17 | 10 | 11 |
 | Qwen3.6 35B-A3B | 30.78 | 259.11 | 284.07 | 110.68 | 1,123.10 | 1,247.30 | 11 | 12 |
 
-The headline model was available on both Panther Lake hosts before testing. The estimates vary substantially with architecture, batch size, OS, runtime and weights. See the [one-pager](report/intel-decode.pdf) for Beta and Lunar Lake. Each device has its own result. We do not average the machines or generalize a single host to its entire generation.
+The headline model was available on both Panther Lake hosts before testing. The estimates vary substantially with architecture, batch size, OS, runtime and weights. See the [one-pager](report/intel-decode.pdf) for PTL 2 and Lunar Lake. Each device has its own result. We do not average the machines or generalize a single host to its entire generation.
 
-**Beta’s 35B slowdown largely disappeared with a larger Windows GPU memory budget.** We raised the setting from 57% to 85% and restarted the idle PC. The measured budget grew from 17.23 to 26.06 GiB. With the same OpenVINO INT4 model, prompts and cache size, single-stream decode rose from 1.40 to **25.16 tok/s**. At eight streams it rose from 10.89 to **103.71 tok/s**, projecting to **11 Beta PCs per H100** instead of 104. The eight-stream estimate needs 88 simultaneous requests across the PCs and 98.45% of their summed rates. Alpha reached 110.68 tok/s with eight streams.
+## Panther Lake Machine 2 on Windows 11
 
-Only the 35B primary result on Beta uses 85%. In a separate control, Qwen3 30B on Beta delivered 97.11 tok/s at 57% and 95.29 at 85% with eight streams. See [all four loads](derived/memory-control.csv) and [the memory diagnostics](docs/HOSTS.md#windows-gpu-memory-and-qwen36-35b). We did not isolate the restart or directly measure individual memory evictions.
+**Raising the Windows GPU memory budget largely resolved the 35B slowdown on PTL 2.** We raised the setting from 57% to 85% and restarted the idle PC. The measured budget grew from 17.23 to 26.06 GiB. With the same OpenVINO INT4 model, prompts and cache size, single-stream decode rose from 1.40 to **25.16 tok/s**. At eight streams it rose from 10.89 to **103.71 tok/s**, projecting to **11 PTL 2 replicas per H100** instead of 104. The eight-stream estimate needs 88 simultaneous requests across the PCs and 98.45% of their summed rates. PTL 1 reached 110.68 tok/s with eight streams.
+
+Only the 35B primary result on PTL 2 uses 85%. In a separate control, Qwen3 30B on PTL 2 delivered 97.11 tok/s at 57% and 95.29 at 85% with eight streams. See [all four loads](derived/memory-control.csv) and [the memory diagnostics](docs/HOSTS.md#windows-gpu-memory-and-qwen36-35b). We did not isolate the restart or directly measure individual memory evictions.
 
 ## Other NVIDIA deployments
 
-At eight streams each, the **GH200 96 GB** produced 1,052.17 tokens/s on Qwen3 30B. Alpha would need 11 fully loaded replicas with 88 simultaneous requests. The GH200 delivered 233.72 tokens/s to a single response. Across the six releases this GH200 guest was 3.8% to 18.5% faster than the H100 at eight streams. [The selection notes](docs/RESEARCH.md#which-instance-to-use-for-a-repeat) cover the host differences and the next Blackwell comparison.
+At eight streams each, the **GH200 96 GB** produced 1,052.17 tokens/s on Qwen3 30B. Matching that rate would take 11 fully loaded PTL 1 replicas with 88 simultaneous requests. The GH200 delivered 233.72 tokens/s to a single response. Across the six releases this GH200 guest was 3.8% to 18.5% faster than the H100 at eight streams. [The selection notes](docs/RESEARCH.md#which-instance-to-use-for-a-repeat) cover the host differences and the next Blackwell comparison.
 
-The older **Quadro RTX 6000 24 GB** was tested only on Qwen3 14B, using the official AWQ INT4 release and FP16 activations. It reached 50.19 tokens/s at one stream and 284.02 at eight. Matching the latter projects to six Alphas serving 48 requests. The H100 and GH200 each ran the larger BF16 weights for this model. Their measured eight-stream rates of 689.97 and 814.76 tokens/s project to 13 and 16 Alphas respectively.
+The older **Quadro RTX 6000 24 GB** was tested only on Qwen3 14B, using the official AWQ INT4 release and FP16 activations. It reached 50.19 tokens/s at one stream and 284.02 at eight. Matching the latter projects to six PTL 1 replicas serving 48 requests. The H100 and GH200 each ran the larger BF16 weights for this model. Their measured eight-stream rates of 689.97 and 814.76 tokens/s project to 13 and 16 PTL 1 replicas respectively.
 
 The PCs run compressed OpenVINO INT4 releases. Cascadia uses the local streaming API. Split exports use direct OpenVINO GenAI. H100 and GH200 run the corresponding source releases through vLLM on CUDA with BF16 weights or, for gpt-oss-20b, MXFP4 expert weights. We checked tokenizer equivalence for all 48 primary prompts and replayed the exact token ID arrays on NVIDIA. Precision and timing boundaries can affect the comparison. No quality, cost or power equivalence is implied. B200 was unavailable. Lambda’s single-GPU list did not include GB300. The study makes no estimate for either. See [model and hardware selection](docs/RESEARCH.md).
 
@@ -43,7 +52,7 @@ The PCs run compressed OpenVINO INT4 releases. Cascadia uses the local streaming
 
 With 64 active requests per device on the larger scheduler, the GPU and PC curves separate further. The last two columns use the same ceiling rule as the primary test.
 
-| Model | Alpha tok/s | H100 tok/s | GH200 tok/s | PCs per H100 | PCs per GH200 |
+| Model | PTL 1 tok/s | H100 tok/s | GH200 tok/s | PCs per H100 | PCs per GH200 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Qwen3 14B | 263.84 | 4,533.38 | 5,289.09 | 18 | 21 |
 | Qwen3 30B-A3B Instruct 2507 | 259.47 | 4,483.23 | 5,166.82 | 18 | 20 |
@@ -52,7 +61,7 @@ For Qwen3 30B, these counts require 1,152 and 1,280 simultaneous PC requests res
 
 ## Two PCs serving together
 
-One client sent distinct prompts to Alpha and Beta over the local network and timed both hosts with one clock. Rates are median decode tokens/s. The last column compares the measured 16-request batch with the sum of the two standalone eight-stream medians. Values slightly over 100% can reflect run-to-run variation.
+One client sent distinct prompts to PTL 1 and PTL 2 over the local network and timed both hosts with one clock. Rates are median decode tokens/s. The last column compares the measured 16-request batch with the sum of the two standalone eight-stream medians. Values slightly over 100% can reflect run-to-run variation.
 
 | Model | 4 per PC, 8 total | 8 per PC, 16 total | Sum at 8 per PC | Measured / sum |
 | --- | ---: | ---: | ---: | ---: |
@@ -66,14 +75,14 @@ See the [paired medians](derived/paired.csv) and [all paired cohorts](derived/pa
 
 ## Evidence and tools
 
-The [data guide](docs/DATA.md) explains the tables, units and calculations. Its [mixed-load example](docs/DATA.md#how-much-simultaneous-work-would-fill-the-gap) shows why ten Alpha PCs at 70 simultaneous requests could just reach the H100 target under ideal conditions. A 1% loss from that sum would erase the margin.
+The [data guide](docs/DATA.md) explains the tables, units and calculations. Its [mixed-load example](docs/DATA.md#how-much-simultaneous-work-would-fill-the-gap) shows why ten PTL 1 replicas at 70 simultaneous requests could just reach the H100 target under ideal conditions. A 1% loss from that sum would erase the margin.
 
-- Download [the calculator](report/capacity.html) as a raw file and open it locally. It works offline. Choose a measured GPU or a custom target. Adjust the fraction of throughput retained to allow for routing overhead. For example, Qwen3 30B at 90% of the summed Alpha rates requires 11 PCs to match the eight-stream H100 measurement. This scenario is separate from the measured two-PC result.
+- Download [the calculator](report/capacity.html) as a raw file and open it locally. It works offline. Choose a measured GPU or a custom target. Adjust the fraction of throughput retained to allow for routing overhead. For example, Qwen3 30B at 90% of the summed PTL 1 rates requires 11 PCs to match the eight-stream H100 measurement. This scenario is separate from the measured two-PC result.
 - [Intel medians](derived/summary.csv), [NVIDIA medians](derived/reference.csv) and [capacity estimates](derived/capacity.csv) cover 1, 2, 4 and 8 streams. The capacity table includes unrounded ratios, observed sensitivity, simultaneous requests needed and the fixed-demand calculation.
 - The [run inventory](derived/volume.csv) counts 2,250 primary requests, 4,125 single-device control requests and 450 paired requests. Together these produced 1,747,200 output tokens in 6,825 timed requests. Calibration, warm-ups and failed attempts are excluded.
 - [Intel cohorts](derived/cohorts.csv) and [NVIDIA cohorts](derived/reference-cohorts.csv) include warm-ups. [Raw evidence](raw) contains engine settings, original timings and outputs. [Workload packets](workloads) hold the prompts and checked input IDs.
-- [Direct engine control](derived/engine-control.csv) times the same Qwen3 30B export on Alpha through OpenVINO GenAI. At eight streams it delivered 103.39 tokens/s, up 0.76% from the Cascadia API result. This puts the ratio at 8.993 and the rounded estimate at [nine PCs](derived/engine-capacity.csv). Nine such replicas would have less than 0.1% nominal headroom. Use ten for the streamed comparison.
-- [Prompt controls](derived/chat-control.csv) and [output checks](derived/output-checks.csv) track Qwen3 14B's tendency to continue the numbered list with numbers alone. With the official one-turn chat template, every response contained words. At eight streams Alpha delivered 54.69 tokens/s and the H100 delivered 689.35. Both prompt formats project to [13 Alpha PCs](derived/chat-capacity.csv) for H100. Under chat, GH200 reached 815.04 tokens/s across eight and the estimate moved from 16 to 15 Alphas. Quadro reached 282.91 and still projects to six PCs.
+- [Direct engine control](derived/engine-control.csv) times the same Qwen3 30B export on PTL 1 through OpenVINO GenAI. At eight streams it delivered 103.39 tokens/s, up 0.76% from the Cascadia API result. This puts the ratio at 8.993 and the rounded estimate at [nine PCs](derived/engine-capacity.csv). Nine such replicas would have less than 0.1% nominal headroom. Use ten for the streamed comparison.
+- [Prompt controls](derived/chat-control.csv) and [output checks](derived/output-checks.csv) track Qwen3 14B's tendency to continue the numbered list with numbers alone. With the official one-turn chat template, every response contained words. At eight streams PTL 1 delivered 54.69 tokens/s and the H100 delivered 689.35. Both prompt formats project to [13 PTL 1 replicas](derived/chat-capacity.csv) for H100. Under chat, GH200 reached 815.04 tokens/s across eight and the estimate moved from 16 to 15 PTL 1 replicas. Quadro reached 282.91 and still projects to six PCs.
 - [Model selection](docs/RESEARCH.md), [protocol](docs/PROTOCOL.md), [CUDA replay](docs/REFERENCE.md), [host checks](docs/HOSTS.md) and [excluded attempts](docs/EXCLUSIONS.md) explain conditions and limits.
 - [Sharing results](intelinside/README.md) covers private previews, individual measurements, the four missing catalog entries and the optional website package. The build does not publish.
 
@@ -103,7 +112,7 @@ For an optional browser test, use Node with Playwright 1.63.0 and Chromium. Run 
 
 ## Run on a benchmark machine
 
-Use a clean host-specific folder containing just `config/` and `scripts/`. The committed `raw/` tree is the evidence archive. The runners refuse to overwrite a prior run. The example assumes the machine is the configured Linux Alpha system and the operator has checked for other use.
+Use a clean host-specific folder containing just `config/` and `scripts/`. The committed `raw/` tree is the evidence archive. The runners refuse to overwrite a prior run. The examples use PTL 1 (Ubuntu) and its runner key `alpha`. Check that the machine is idle before testing.
 
 ~~~sh
 python3 scripts/stage.py runtime
@@ -112,7 +121,7 @@ python3 scripts/run.py alpha oss20 --download
 python3 scripts/run.py alpha qwen30 --download
 ~~~
 
-On Windows, use the local Python executable and the `beta` system label. For split exports, install the pinned OpenVINO packages in a dedicated Python 3.12 environment on the worker and run these commands.
+For PTL 2 (Windows 11), use the local Python executable and the runner key `beta`. For split exports, install the pinned OpenVINO packages in a dedicated Python 3.12 environment on the worker and run these commands.
 
 ~~~sh
 python3 -m venv ov

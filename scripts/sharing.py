@@ -6,8 +6,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from analyze import require
 
 UNITS = {
-    "alpha": "pc-a",
-    "beta": "pc-b",
+    "alpha": "panther-lake-1",
+    "beta": "panther-lake-2",
     "lunar": "lunar",
     "h100": "h100",
     "b200": "b200",

@@ -1,45 +1,45 @@
-track,run,requests,distinct_outputs,no_latin_words,median_distinct_latin_words,median_characters
-intel,alpha-gemma12-ov-dynamic,75,56,0,117,1265
-intel,alpha-oss20,75,58,0,90,1211
-intel,alpha-qwen14,75,4,73,0,256
-intel,alpha-qwen27-ov-dynamic,75,59,0,148,1376
-intel,alpha-qwen30,75,57,0,133,1287
-intel,alpha-qwen35-ov,75,64,0,146,1337
-intel,beta-gemma12-ov-fixed3,75,56,0,117,1265
-intel,beta-oss20,75,66,0,99,1240
-intel,beta-qwen14,75,10,67,0,256
-intel,beta-qwen27-ov-dynamic,75,58,0,148,1370
-intel,beta-qwen30,75,65,0,132,1280
-intel,beta-qwen35-ov-commit85,75,64,0,146,1337
-intel,lunar-gemma12-ov-fixed3,75,56,0,117,1265
-intel,lunar-oss20,75,57,1,91,1235
-intel,lunar-qwen14,75,8,62,0,256
-intel,lunar-qwen27-ov-dynamic,75,59,0,146,1375
-intel,lunar-qwen30,75,59,0,132,1290
-reference,gh200-gemma12,75,52,0,122,1202
-reference,gh200-oss20,75,63,0,104,1283
-reference,gh200-qwen14,75,1,75,0,256
-reference,gh200-qwen27,75,50,0,143,1337
-reference,gh200-qwen30,75,48,0,133,1259
-reference,gh200-qwen35,75,73,0,146,1300
-reference,h100-gemma12,75,56,0,122,1213
-reference,h100-oss20,75,54,0,103,1281
-reference,h100-qwen14,75,1,75,0,256
-reference,h100-qwen27,75,57,0,142,1347
-reference,h100-qwen30,75,42,0,133,1259
-reference,h100-qwen35,75,73,0,146,1294
-reference,rtx6000-qwen14,75,1,75,0,256
-chat-control,alpha-qwen14-chat,75,61,0,127,1323
-chat-control,gh200-qwen14-chat,75,55,0,125,1314
-chat-control,h100-qwen14-chat,75,47,0,125,1317
-chat-control,rtx6000-qwen14-chat,75,23,0,121,1286
-load-study,gh200-qwen14-load,600,1,600,0.0,256.0
-load-study,gh200-qwen30-load,600,100,0,135.0,1271.0
-load-study,h100-qwen14-load,600,1,600,0.0,256.0
-load-study,h100-qwen30-load,600,100,0,135.0,1271.0
-pc-load,alpha-qwen14-load,600,28,572,0.0,256.0
-pc-load,alpha-qwen30-load,600,451,0,134.0,1294.0
-engine-control,alpha-qwen30-ov-engine,75,63,0,132,1287
-pairs,oss20,150,119,0,96.0,1234.0
-pairs,qwen14,150,21,128,0.0,256.0
-pairs,qwen30,150,96,0,132.0,1287.0
+machine,track,run,requests,distinct_outputs,no_latin_words,median_distinct_latin_words,median_characters
+Panther Lake 1 (Ubuntu),intel,alpha-gemma12-ov-dynamic,75,56,0,117,1265
+Panther Lake 1 (Ubuntu),intel,alpha-oss20,75,58,0,90,1211
+Panther Lake 1 (Ubuntu),intel,alpha-qwen14,75,4,73,0,256
+Panther Lake 1 (Ubuntu),intel,alpha-qwen27-ov-dynamic,75,59,0,148,1376
+Panther Lake 1 (Ubuntu),intel,alpha-qwen30,75,57,0,133,1287
+Panther Lake 1 (Ubuntu),intel,alpha-qwen35-ov,75,64,0,146,1337
+Panther Lake 2 (Windows 11),intel,beta-gemma12-ov-fixed3,75,56,0,117,1265
+Panther Lake 2 (Windows 11),intel,beta-oss20,75,66,0,99,1240
+Panther Lake 2 (Windows 11),intel,beta-qwen14,75,10,67,0,256
+Panther Lake 2 (Windows 11),intel,beta-qwen27-ov-dynamic,75,58,0,148,1370
+Panther Lake 2 (Windows 11),intel,beta-qwen30,75,65,0,132,1280
+Panther Lake 2 (Windows 11),intel,beta-qwen35-ov-commit85,75,64,0,146,1337
+Lunar Lake (Windows 11),intel,lunar-gemma12-ov-fixed3,75,56,0,117,1265
+Lunar Lake (Windows 11),intel,lunar-oss20,75,57,1,91,1235
+Lunar Lake (Windows 11),intel,lunar-qwen14,75,8,62,0,256
+Lunar Lake (Windows 11),intel,lunar-qwen27-ov-dynamic,75,59,0,146,1375
+Lunar Lake (Windows 11),intel,lunar-qwen30,75,59,0,132,1290
+GH200 96GB,reference,gh200-gemma12,75,52,0,122,1202
+GH200 96GB,reference,gh200-oss20,75,63,0,104,1283
+GH200 96GB,reference,gh200-qwen14,75,1,75,0,256
+GH200 96GB,reference,gh200-qwen27,75,50,0,143,1337
+GH200 96GB,reference,gh200-qwen30,75,48,0,133,1259
+GH200 96GB,reference,gh200-qwen35,75,73,0,146,1300
+H100 SXM 80GB,reference,h100-gemma12,75,56,0,122,1213
+H100 SXM 80GB,reference,h100-oss20,75,54,0,103,1281
+H100 SXM 80GB,reference,h100-qwen14,75,1,75,0,256
+H100 SXM 80GB,reference,h100-qwen27,75,57,0,142,1347
+H100 SXM 80GB,reference,h100-qwen30,75,42,0,133,1259
+H100 SXM 80GB,reference,h100-qwen35,75,73,0,146,1294
+Quadro RTX 6000 24GB,reference,rtx6000-qwen14,75,1,75,0,256
+Panther Lake 1 (Ubuntu),chat-control,alpha-qwen14-chat,75,61,0,127,1323
+GH200 96GB,chat-control,gh200-qwen14-chat,75,55,0,125,1314
+H100 SXM 80GB,chat-control,h100-qwen14-chat,75,47,0,125,1317
+Quadro RTX 6000 24GB,chat-control,rtx6000-qwen14-chat,75,23,0,121,1286
+GH200 96GB,load-study,gh200-qwen14-load,600,1,600,0.0,256.0
+GH200 96GB,load-study,gh200-qwen30-load,600,100,0,135.0,1271.0
+H100 SXM 80GB,load-study,h100-qwen14-load,600,1,600,0.0,256.0
+H100 SXM 80GB,load-study,h100-qwen30-load,600,100,0,135.0,1271.0
+Panther Lake 1 (Ubuntu),pc-load,alpha-qwen14-load,600,28,572,0.0,256.0
+Panther Lake 1 (Ubuntu),pc-load,alpha-qwen30-load,600,451,0,134.0,1294.0
+Panther Lake 1 (Ubuntu),engine-control,alpha-qwen30-ov-engine,75,63,0,132,1287
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),pairs,oss20,150,119,0,96.0,1234.0
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),pairs,qwen14,150,21,128,0.0,256.0
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),pairs,qwen30,150,96,0,132.0,1287.0

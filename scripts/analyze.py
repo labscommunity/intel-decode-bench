@@ -16,8 +16,18 @@ from stage import ENGINE, MODELS, ROOT
 from workloads import read as workload
 
 HW = json.loads((ROOT / "config/hardware.json").read_text())
+GPU_LABELS = {
+    key: hw["gpu"] for key, hw in json.loads((ROOT / "config/reference-hardware.json").read_text()).items()
+}
 GRID = (1, 2, 4, 8)
 REPEATS = 5
+
+
+def machine_name(device):
+    """Keep raw recording keys stable and give readers a machine name and OS."""
+    if device in GPU_LABELS:
+        return GPU_LABELS[device]
+    return " + ".join(f"{HW[k]['label']} ({HW[k]['os_label']})" for k in device.split("+"))
 
 
 def require(test, what):
@@ -73,9 +83,7 @@ def validate_cohort(row, model, grid=GRID, warm=32, assignment=None):
 def check_run(path, chat=False, pc_load=False, engine=False):
     info = json.loads((path / "run.json").read_text())
     key = info["model_key"]
-    require(
-        info.get("chat_control", False) == chat and (not chat or key == "qwen14"), "wrong prompt study"
-    )
+    require(info.get("chat_control", False) == chat and (not chat or key == "qwen14"), "wrong prompt study")
     model = MODELS[key]
     dev = info["device"]
     require(dev in HW, "unknown hardware")
@@ -107,9 +115,7 @@ def check_run(path, chat=False, pc_load=False, engine=False):
     window = None
     if dev == "lunar":
         window = check_guard((path / "guard.log").read_text(), path.name)
-        require(
-            window[1] <= datetime.fromisoformat(info["utc"]) <= window[2], "worker outside idle window"
-        )
+        require(window[1] <= datetime.fromisoformat(info["utc"]) <= window[2], "worker outside idle window")
     require(
         info["revision"] == model["revision"]
         and info["files"] == {k: s.get("sha256", s.get("git")) for k, s in model["files"].items()},
@@ -217,15 +223,14 @@ def summarize(path, info, runtime, model_id, window=None, grid=GRID, warm=32, ch
     packet = workload(key, chat)
     require(prompts == packet["prompts"], "prompt replay mismatch")
     rows = [json.loads(line) for line in (path / "trace.jsonl").read_text().splitlines()]
-    expected = [
-        (r, c) for r in range(-1, REPEATS) for c in (grid if r == -1 or r % 2 == 0 else grid[::-1])
-    ]
+    expected = [(r, c) for r in range(-1, REPEATS) for c in (grid if r == -1 or r % 2 == 0 else grid[::-1])]
     require([(r["rep"], r["c"]) for r in rows] == expected, "incomplete or duplicate cohort")
     validate_timeline(rows, info, window)
     series = defaultdict(list)
     cohorts = []
     base = dict(
         device=dev,
+        machine=machine_name(dev),
         key=key,
         runtime=runtime,
         model=model["name"],
@@ -296,7 +301,10 @@ def summarize(path, info, runtime, model_id, window=None, grid=GRID, warm=32, ch
     return points, cohorts
 
 
-def csv_write(file, rows):
+def csv_write(file, rows, *, device=None):
+    # Add a readable first column to exports without changing any join keys.
+    if device or "device" in rows[0] or "pc" in rows[0]:
+        rows = [{"machine": machine_name(device or row.get("device") or row["pc"]), **row} for row in rows]
     with file.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()

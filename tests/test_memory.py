@@ -91,8 +91,8 @@ class WindowsStudy(unittest.TestCase):
             for name, data in expected.items():
                 self.assertEqual(todo.read(name), data)
             for name in all_runs.namelist():
-                self.assertNotIn("pc-b-qwen35-ov-cb", name)
-                self.assertNotIn("pc-b-qwen30-commit85", name)
+                self.assertNotIn("panther-lake-2-qwen35-ov-cb", name)
+                self.assertNotIn("panther-lake-2-qwen30-commit85", name)
 
 
 if __name__ == "__main__":

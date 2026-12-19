@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from analyze import MODELS, ROOT
+from analyze import HW, MODELS, ROOT
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -42,16 +42,6 @@ def build(study, site_url=None, destination=None):
         else "Private device measurements at one to 64 streams"
     )
 
-    def display(s):
-        if not site_url:
-            return s
-        return (
-            s.replace("Alpha PCs", "PC A replicas")
-            .replace("one Alpha PC", "PC A")
-            .replace("Alpha", "PC A")
-            .replace("Beta", "PC B")
-        )
-
     def line(x1, y, x2, color=RULE, width=0.6):
         c.setLineWidth(width)
         c.setStrokeColor(HexColor(color))
@@ -62,7 +52,6 @@ def build(study, site_url=None, destination=None):
         c.rect(x, 792 - y - h, w, h, fill=1, stroke=0)
 
     def tx(x, y, s, size=10, font="R", col=INK, align="left", maxw=None):
-        s = display(s)
         if maxw and pdfmetrics.stringWidth(s, font, size) > maxw + 0.1:
             raise ValueError((s, pdfmetrics.stringWidth(s, font, size), maxw))
         c.setFillColor(HexColor(col))
@@ -73,7 +62,7 @@ def build(study, site_url=None, destination=None):
 
     def para(x, y, w, s, sz=9.5, lh=12.2, col=MUTED):
         row = ""
-        for word in display(s).split():
+        for word in s.split():
             trial = (row + " " + word).strip()
             if pdfmetrics.stringWidth(trial, "R", sz) > w:
                 tx(x, y, row, sz, "R", col)
@@ -97,9 +86,7 @@ def build(study, site_url=None, destination=None):
     refs_order = [d for d in ("h100", "gh200", "b200", "rtx6000") if any(p["device"] == d for p in refs)]
     hosts = ["alpha", "beta", "lunar"]
     names = {
-        "alpha": "Alpha",
-        "beta": "Beta",
-        "lunar": "Lunar Lake",
+        **{d: HW[d]["short_label"] for d in hosts},
         "h100": "H100 SXM",
         "b200": "B200 SXM",
         "gh200": "GH200",
@@ -132,29 +119,26 @@ def build(study, site_url=None, destination=None):
     line(36, 37, 576)
     title = "How many Intel PCs match one " + ("H100?" if refs_order == ["h100"] else "NVIDIA GPU?")
     tx(35, 69, title, 26.5 if len(refs_order) == 1 else 24, "B", INK, maxw=542)
-    tx(
-        36,
-        89,
-        LABEL[focus] + "    /    Panther Lake    /    Eight requests per device",
-        10.7,
-        "S",
-        MUTED,
-        maxw=538,
-    )
+    first_pc, second_pc = names["alpha"], names["beta"]
+    for x, dev in [(36, "alpha"), (307, "beta")]:
+        hw = HW[dev]
+        heading = f"{hw['full_label']} ({hw['short_label']})  ·  {hw['os_label']}"
+        tx(x, 89, heading, 10.4, "S", MUTED, maxw=269)
     rect(36, 101, 540, 71, INK)
+    tx(51, 116, LABEL[focus] + "   /   Eight requests per device", 9.65, "S", "#d3e6f1", maxw=510)
     for x, val, desc, col in [
         (51, f"{eight['reference_tps']:.2f}", "tok/s on one " + names[gpu], "#ffffff"),
-        (226, f"{eight['pc_tps']:.2f}", "tok/s on one Alpha PC", "#ffffff"),
+        (226, f"{eight['pc_tps']:.2f}", "tok/s on " + HW["alpha"]["label"], "#ffffff"),
         (398, f"{eight['replicas']} PCs", f"projected at {eight['total_requests']} requests", "#78f1d1"),
     ]:
-        tx(x, 137, val, 27.4, "B", col, maxw=153)
-        tx(x, 157, desc, 9.3, "S", "#d3e6f1", maxw=164)
+        tx(x, 144, val, 25.2, "B", col, maxw=153)
+        tx(x, 161, desc, 9.3, "S", "#d3e6f1", maxw=164)
     for x in [209, 381]:
-        rect(x, 114, 0.6, 45, "#496271")
+        rect(x, 125, 0.6, 37, "#496271")
     tx(
         36,
         188,
-        f"One {names[gpu]} decoded a single response {one['raw_ratio']:.2f}× as fast as Alpha. Adding PCs only helps separate requests.",
+        f"One {names[gpu]} decoded a single response {one['raw_ratio']:.2f}× as fast as {first_pc}. Extra PCs serve separate requests.",
         9.7,
         "S",
         INK,
@@ -170,7 +154,7 @@ def build(study, site_url=None, destination=None):
             36,
             201,
             fixed_summary
-            + f" With eight total, the best Alpha split projects to {eight['fixed_demand_tps']:.2f} tok/s.",
+            + f" With eight requests total, {first_pc} replicas reach at most {eight['fixed_demand_tps']:.2f} tok/s.",
             9.0,
             "R",
             MUTED,
@@ -203,7 +187,7 @@ def build(study, site_url=None, destination=None):
     for j, d in enumerate(devices):
         x = first + width * j
         rect(x, 235, 0.5, 22, RULE)
-        heading = {"alpha": "Alpha / Ubuntu", "beta": "Beta / Windows"}.get(d, names[d])
+        heading = {"alpha": f"{first_pc} / Ubuntu", "beta": f"{second_pc} / Win 11"}.get(d, names[d])
         tx(x + width / 2, 243, heading, 8.5 if len(devices) >= 6 else 9.1, "B", INK, "center", width - 4)
         pair_columns(x, width, 255)
     y = 262
@@ -231,14 +215,14 @@ def build(study, site_url=None, destination=None):
                 )
         y += h
     line(36, y, 576)
-    note = "Blue shows 8-stream totals. A dash means no verified run."
+    note = "Blue shows 8-stream totals. A dash means no result."
     for chat in study.chat_counts:
         if chat["device"] != "alpha" or chat["streams"] != 8:
             continue
         ref = chat["reference_run"].split("-", 1)[0]
         base = ratios[ref, "alpha", "qwen14", 8]
         if base["replicas"] != chat["replicas"]:
-            note += f" 14B often listed numbers. Chat moved Alpha’s {names[ref]} count from {base['replicas']} to {chat['replicas']}."
+            note += f" 14B often listed numbers. Chat moved the {first_pc} count for {names[ref]} from {base['replicas']} to {chat['replicas']}."
             break
     else:
         note += " Qwen3 14B often produced numeric lists. See the separate chat check."
@@ -300,16 +284,17 @@ def build(study, site_url=None, destination=None):
                 )
         y += 18
     line(36, y, 576)
+    focus_name = "Qwen3 30B" if focus == "qwen30" else model_label(focus)
     counts = (
-        f"On 30B at 8 streams, {eight['raw_ratio']:.2f}× "
-        f"rounds up to {eight['replicas']} Alpha PCs ({eight['low']}–{eight['high']} across runs)."
+        f"For {first_pc} vs {names[gpu]} on {focus_name} at 8 streams, {eight['raw_ratio']:.2f}× "
+        f"rounds up to {eight['replicas']} PCs ({eight['low']}–{eight['high']} across runs)."
     )
     if study.memory_changes:
         m = {r["concurrency"]: r for r in study.memory_changes if r["key"] == "qwen35"}
         counts += (
-            " Raising Beta’s GPU memory limit to 85% and restarting lifted 35B "
+            f" Raising {second_pc}’s GPU memory limit to 85% and restarting lifted 35B "
             f"from {m[1]['tps_57']:.2f} to {m[1]['tps_85']:.2f} tok/s at 1 stream and {m[8]['tps_57']:.2f} to {m[8]['tps_85']:.2f} at 8. "
-            "Other Beta rows use the original 57%."
+            f"Other {second_pc} rows use 57%."
         )
     t = para(36, y + 14, 540, counts, 9.15, 11.6, INK)
     y = max(583, t + 20)
@@ -318,7 +303,7 @@ def build(study, site_url=None, destination=None):
         36,
         y + 14,
         540,
-        "Panther Lake PCs Alpha (Ubuntu) and Beta (Windows 11) use Core Ultra X7 358H, Arc B390 and 32 GB DDR5-4800. Lunar Lake uses Ultra 7 258V, Arc 140V and 32 GB LPDDR5X-8533 on Windows 11. B200 and GB300 were unavailable.",
+        "Both Panther Lake PCs use a Core Ultra X7 358H, Arc B390 and 32 GB DDR5-4800. Lunar Lake uses Ultra 7 258V, Arc 140V and 32 GB LPDDR5X-8533 on Windows 11. B200 and GB300 were unavailable.",
         9.1,
         11.5,
     )
@@ -370,7 +355,7 @@ def build(study, site_url=None, destination=None):
         rect(36, 711, 540, 35, TINT)
         # Include both measured Hopper targets when the high-load control is available.
         if equal:
-            headline = f"Qwen3 30B, 64 streams each · Alpha {equal['pc_tps']:.2f} tok/s"
+            headline = f"{focus_name}, 64 streams each · {first_pc} at {equal['pc_tps']:.2f} tok/s"
             for d in ("h100", "gh200"):
                 other = next(
                     (
@@ -386,10 +371,10 @@ def build(study, site_url=None, destination=None):
                 if other:
                     headline += f" · {d.upper()} {other['reference_tps']:,.2f} ({other['replicas']} PCs)"
         else:
-            headline = f"Qwen3 30B, 64 GPU streams · {names[gpu]} {wide['gpu_tps']:,.2f} tok/s. That projects to {wide['hypothetical_pcs']} Alpha PCs at eight streams each."
+            headline = f"{focus_name}, 64 GPU streams · {names[gpu]} {wide['gpu_tps']:,.2f} tok/s. That projects to {wide['hypothetical_pcs']} replicas of {first_pc} at eight streams each."
         tx(43, 724, headline, 8.85, "S", BLUE, maxw=526)
         if dual:
-            detail = f"Qwen3 30B, eight streams each · Alpha and Beta delivered {dual['paired_tps']:.2f} tok/s together, {dual['ratio'] * 100:.1f}% of their standalone sum."
+            detail = f"{focus_name}, eight streams each · {first_pc} and {second_pc} delivered {dual['paired_tps']:.2f} tok/s together, {dual['ratio'] * 100:.1f}% of their standalone sum."
         else:
             detail = "The 64-stream test used a larger scheduler and repeated the eight prompts with prefix reuse off. Peak capacity is unknown."
         tx(43, 738, detail, 8.65, "R", INK, maxw=526)

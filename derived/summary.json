@@ -1,6 +1,7 @@
 [
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -30,6 +31,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -59,6 +61,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -88,6 +91,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -117,6 +121,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -146,6 +151,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -175,6 +181,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -204,6 +211,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -233,6 +241,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -262,6 +271,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -291,6 +301,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -320,6 +331,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -349,6 +361,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -378,6 +391,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -407,6 +421,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -436,6 +451,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -465,6 +481,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -494,6 +511,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -523,6 +541,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -552,6 +571,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -581,6 +601,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen35",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 35B-A3B",
@@ -610,6 +631,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen35",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 35B-A3B",
@@ -639,6 +661,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen35",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 35B-A3B",
@@ -668,6 +691,7 @@
   },
   {
     "device": "alpha",
+    "machine": "Panther Lake 1 (Ubuntu)",
     "key": "qwen35",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 35B-A3B",
@@ -697,6 +721,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -726,6 +751,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -755,6 +781,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -784,6 +811,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -813,6 +841,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -842,6 +871,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -871,6 +901,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -900,6 +931,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -929,6 +961,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -958,6 +991,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -987,6 +1021,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -1016,6 +1051,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -1045,6 +1081,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -1074,6 +1111,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -1103,6 +1141,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -1132,6 +1171,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -1161,6 +1201,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -1190,6 +1231,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -1219,6 +1261,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -1248,6 +1291,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -1277,6 +1321,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen35",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 35B-A3B",
@@ -1306,6 +1351,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen35",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 35B-A3B",
@@ -1335,6 +1381,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen35",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 35B-A3B",
@@ -1364,6 +1411,7 @@
   },
   {
     "device": "beta",
+    "machine": "Panther Lake 2 (Windows 11)",
     "key": "qwen35",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 35B-A3B",
@@ -1393,6 +1441,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -1422,6 +1471,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -1451,6 +1501,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -1480,6 +1531,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "gemma12",
     "runtime": "openvino-genai",
     "model": "Gemma 4 12B IT",
@@ -1509,6 +1561,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -1538,6 +1591,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -1567,6 +1621,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -1596,6 +1651,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "oss20",
     "runtime": "cascadia",
     "model": "gpt-oss-20b",
@@ -1625,6 +1681,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -1654,6 +1711,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -1683,6 +1741,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -1712,6 +1771,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen14",
     "runtime": "cascadia",
     "model": "Qwen3 14B",
@@ -1741,6 +1801,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -1770,6 +1831,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -1799,6 +1861,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -1828,6 +1891,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen27",
     "runtime": "openvino-genai",
     "model": "Qwen3.6 27B",
@@ -1857,6 +1921,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -1886,6 +1951,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -1915,6 +1981,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",
@@ -1944,6 +2011,7 @@
   },
   {
     "device": "lunar",
+    "machine": "Lunar Lake (Windows 11)",
     "key": "qwen30",
     "runtime": "cascadia",
     "model": "Qwen3 30B-A3B Instruct 2507",

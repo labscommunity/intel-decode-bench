@@ -1,6 +1,9 @@
 {
   "alpha": {
-    "label": "Alpha",
+    "label": "Panther Lake 1",
+    "full_label": "Panther Lake Machine 1",
+    "short_label": "PTL 1",
+    "os_label": "Ubuntu",
     "platform": "Panther Lake",
     "processor": "Core Ultra X7 358H",
     "gpu": "Arc B390",
@@ -14,7 +17,10 @@
     "pci_device": "8086:b08f"
   },
   "beta": {
-    "label": "Beta",
+    "label": "Panther Lake 2",
+    "full_label": "Panther Lake Machine 2",
+    "short_label": "PTL 2",
+    "os_label": "Windows 11",
     "platform": "Panther Lake",
     "processor": "Core Ultra X7 358H",
     "gpu": "Arc B390",
@@ -23,12 +29,15 @@
     "ram": "32 GB DDR5-4800",
     "os": "Windows 11 Pro for Workstations",
     "driver": "32.0.101.9033",
-    "notes": "NUC BOX-358H. OS build 26300.10251. GPU PCI device 0xb08f. Two 16 GiB modules configured for 4800 MT/s. No changes to power or GPU memory settings.",
+    "notes": "NUC BOX-358H. OS build 26300.10251. GPU PCI device 0xb08f. Two 16 GiB modules configured for 4800 MT/s. Windows shared GPU memory was 57% initially and 85% after the restart. The 35B primary run uses 85%. Other primary runs use 57%.",
     "openvino_device_name": "Intel(R) Graphics (iGPU)",
     "pci_device": "8086:b08f"
   },
   "lunar": {
     "label": "Lunar Lake",
+    "full_label": "Lunar Lake",
+    "short_label": "Lunar Lake",
+    "os_label": "Windows 11",
     "platform": "Lunar Lake",
     "processor": "Core Ultra 7 258V",
     "gpu": "Arc 140V",

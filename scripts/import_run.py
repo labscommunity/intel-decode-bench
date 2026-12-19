@@ -94,7 +94,11 @@ if __name__ == "__main__":
         "--load-study", action="store_true", help="validate separate 8 to 64 stream CUDA captures"
     )
     parser.add_argument("--chat-control", action="store_true", help="Qwen3 14B prompt sensitivity")
-    parser.add_argument("--pc-load", action="store_true", help="Alpha at 8 to 64 concurrent requests")
+    parser.add_argument(
+        "--pc-load",
+        action="store_true",
+        help="Panther Lake Machine 1 (Ubuntu) at 8 to 64 concurrent requests",
+    )
     parser.add_argument("--engine-control", action="store_true", help="streamed versus direct OpenVINO")
     parser.add_argument("--memory-control", action="store_true", help="supplementary Windows sweep")
     args = parser.parse_args()

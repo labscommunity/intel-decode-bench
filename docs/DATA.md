@@ -2,17 +2,26 @@
 
 For a quick answer, open the [one-page comparison](../report/intel-decode.pdf). For a particular workload, open the [calculator](../report/capacity.html) locally or filter [capacity.csv](../derived/capacity.csv) by `key`, `device`, `gpu` and `streams`. All rates use generated tokens per second.
 
+## Machine names
+
+| Test PC | Short name | OS | Device ID in the archive | ID in the site preview |
+| --- | --- | --- | --- | --- |
+| Panther Lake Machine 1 | PTL 1 | Ubuntu | `alpha` | `panther-lake-1` |
+| Panther Lake Machine 2 | PTL 2 | Windows 11 | `beta` | `panther-lake-2` |
+
+Use the `machine` column to read the Intel CSVs. For joins, keep using the original `device`, `pc` and `run` fields. In the paired files, `alpha_tps` and `isolated_alpha` refer to PTL 1, and `beta_tps` and `isolated_beta` refer to PTL 2.
+
 ## Read one comparison
 
-For `qwen30`, `alpha`, `H100 SXM 80GB` and `8`, the two unrounded medians give a ratio of 9.06. A fleet of nine at the measured median supplies 923.48 tokens/s, just below 929.80. Ten could supply 1,026.08 tokens/s if fully utilized. The fleet must retain 90.62% of this sum to reach the H100. The calculator can vary that assumption.
+For `qwen30`, PTL 1 (`alpha`), `H100 SXM 80GB` and `8`, the two unrounded medians give a ratio of 9.06. A fleet of nine at the measured median supplies 923.48 tokens/s, just below 929.80. Ten could supply 1,026.08 tokens/s if fully utilized. The fleet must retain 90.62% of this sum to reach the H100. The calculator can vary that assumption.
 
 This estimate gives eight streams to the GPU and **eight to each PC**. That means 80 requests on ten PCs. For only eight requests in all, even the fastest tested split would provide just 264.46 tokens/s. At one stream the two measured rates are 33.06 and 217.62. A count of seven at one stream describes the summed capacity to handle seven different answers. It cannot accelerate any one answer.
 
 ### How much simultaneous work would fill the gap?
 
-Eighty requests would keep all ten PCs at the eight-stream load. A mix of lighter and heavier loads can reach the GPU target with fewer requests under ideal conditions. For this example we hold the number of Alpha replicas fixed, restrict each PC to the measured 1, 2, 4 or 8 streams, and add the medians without routing loss. The [calculation](../tests/test_reference.py) checks every distinct allocation on those hosts.
+Eighty requests would keep all ten PCs at the eight-stream load. A mix of lighter and heavier loads can reach the GPU target with fewer requests under ideal conditions. For this example we hold the number of PTL 1 replicas fixed, restrict each PC to the measured 1, 2, 4 or 8 streams, and add the medians without routing loss. The [calculation](../tests/test_reference.py) checks every distinct allocation on those hosts.
 
-| Qwen3 30B target at eight streams | Alpha PCs | Fewest simultaneous requests on this grid | Allocation | Projected tok/s | Best with fewer requests |
+| Qwen3 30B target at eight streams | PTL 1 replicas | Fewest simultaneous requests on this grid | Allocation | Projected tok/s | Best with fewer requests |
 | --- | ---: | ---: | --- | ---: | ---: |
 | H100 SXM, 929.80 tok/s | 10 | 70 | Eight PCs at 8, one at 4 and one at 2 | 938.79 | 927.96 |
 | GH200, 1,052.17 tok/s | 11 | 80 | Nine PCs at 8 and two at 4 | 1,063.27 | 1,041.40 |

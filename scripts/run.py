@@ -201,12 +201,12 @@ if __name__ == "__main__":
     pa.add_argument("--suffix", default="")
     pa.add_argument("--chat-control", action="store_true", help="Qwen3 14B prompt sensitivity check")
     pa.add_argument(
-        "--load-study", action="store_true", help="8 to 64 requests on the dedicated Alpha unit"
+        "--load-study", action="store_true", help="8 to 64 requests on Panther Lake Machine 1 (Ubuntu)"
     )
     args = pa.parse_args()
     if args.load_study:
         if args.device != "alpha" or args.key not in LOAD_CACHE or args.chat_control:
-            pa.error("larger queues require an Alpha Qwen3 control")
+            pa.error("larger queues require a Qwen3 control on Panther Lake Machine 1 (Ubuntu)")
         args.suffix = "-load" + args.suffix
         args.grid = ",".join(str(c) for c in LOAD_GRID)
         args.cache = LOAD_CACHE[args.key]
