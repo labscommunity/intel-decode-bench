@@ -7,6 +7,7 @@ from bisect import bisect_right
 from collections import defaultdict
 from fractions import Fraction
 from pathlib import Path
+from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "derived"
@@ -93,6 +94,146 @@ def audit_wide(scores):
     }
     check(seen == expected, "missing higher-load projections")
     return len(seen)
+
+
+def audit_costs(scores):
+    """Reprice whole machines using exact timestamp ratios, including the larger queue tests."""
+    prices = json.loads((ROOT / "config/prices.json").read_bytes())
+    catalog = {}
+    for tag, table in [("primary", "capacity"), ("higher_load", "load-matched")]:
+        for r in rows(table):
+            if r["device"] not in ("alpha", "beta") or not r["reference_run"].startswith("h100-"):
+                continue
+            key = (tag, r["device"], r["key"], int(r["streams"]))
+            check(key not in catalog, "duplicate price source")
+            catalog[key] = r
+    presented = set()
+    for row in rows("hardware-costs"):
+        n = int(row["streams_per_device"])
+        seed = (row["track"], row["device"], row["key"], n)
+        orig = catalog[seed]
+        pc = scores[orig["pc_run"], n][2]
+        gpu = scores[orig["reference_run"], n][2]
+        pct = int(row["throughput_retained_pct"])
+        check((seed, pct) not in presented, "duplicate price")
+        presented.add((seed, pct))
+        total = math.ceil(gpu * 100 / (pc * pct))
+        budget = prices["h100_usd"]
+        unit = prices["ptl_32gb_usd"]
+        delta = budget - total * unit
+        check((total - 1) * pc * pct < 100 * gpu <= total * pc * pct, "cost threshold")
+        agree(row["pc_tps"], pc)
+        agree(row["reference_tps"], gpu)
+        for k, v in dict(
+            pc_count=total,
+            fleet_usd=total * unit,
+            h100_usd=budget,
+            pc_usd=unit,
+            savings_usd=delta,
+            break_even_per_pc_usd=budget // total,
+            fleet_requests=n * total,
+        ).items():
+            check(int(row[k]) == v, "cost row " + k)
+        agree(row["savings_pct"], round(delta * 100 / budget, 4))
+    check(presented == {(s, p) for s in catalog for p in (90, 100)}, "incomplete price coverage")
+    return len(presented)
+
+
+def audit_shards():
+    folder = ROOT / "raw/sharding"
+    hardware = json.loads((ROOT / "config/prices.json").read_text())
+    observed = {}
+    output_text = {}
+    for f in sorted(folder.glob("*/events.jsonl")):
+        run = f.parent.name
+        for obj in map(json.loads, f.read_bytes().splitlines()):
+            if obj["rep"] < 0:
+                continue
+            (s,) = obj["streams"]
+            tokens = s["token_us"]
+            check(len(tokens) == 256 and tokens == sorted(tokens), "split clocks")
+            seq = (run, obj["rep"])
+            check(seq not in observed, "duplicate split request")
+            observed[seq] = Fraction(255000000, tokens[-1] - tokens[0])
+            output_text[seq] = s["output"]
+    exported = set()
+    for r in rows("sharding-trials"):
+        key = r["run"], int(r["rep"])
+        agree(r["decode_tps"], observed[key])
+        check(key not in exported, "duplicate split trial")
+        exported.add(key)
+    check(exported == set(observed) and len(observed) == 80, "split trial inventory")
+    ecg = json.loads((folder / "archive/ecg.json").read_bytes())["records"]
+    phases = json.loads((folder / "archive/inkling.json").read_text(), parse_float=Fraction)["phases"]
+    checked = set()
+    layouts = {}
+    series = {}
+    for r in rows("sharding"):
+        run = r["run"]
+        unit_cost = hardware[f"ptl_{r['gb_per_pc']}gb_usd"]
+        check(int(r["layout_usd"]) == int(r["pcs"]) * unit_cost, "incorrect layout budget")
+        check(run not in checked, "duplicate series")
+        checked.add(run)
+        if run in ecg:
+            rates = [Fraction(str(q["decode_tok_s"])) for q in ecg[run]["trials"]]
+        elif r["series"] == "Inkling":
+            rates = []
+            for p in phases:
+                if p["streams"] == int(r["streams"]):
+                    count = sum(x["tokens"] for x in p["cohorts"])
+                    dt = sum(x["elapsed_s"] for x in p["cohorts"])
+                    rates.append(count / dt)
+        else:
+            rates = [observed[run, j] for j in range(5)]
+        rates.sort()
+        center = (rates[len(rates) // 2] + rates[(len(rates) - 1) // 2]) / 2
+        if r["series"] in ("Lab", "One PC"):
+            key = r["model"], int(r["pcs"])
+            check(key not in layouts, "duplicate placement")
+            layouts[key] = (rates[0], center, rates[-1])
+            series[key] = run
+        for field, num in [("decode_tps", center), ("min_tps", min(rates)), ("max_tps", max(rates))]:
+            agree(r[field], num)
+        check(len(rates) == int(r["repeats"]), "sharding sample count")
+    check(
+        checked == set(ecg) | {"inkling-1", "inkling-8", "inkling-88"} | {r for r, _ in observed},
+        "sharding series inventory",
+    )
+    names = set()
+    for row in rows("placement-comparison"):
+        model = row["model"]
+        check(model not in names and row["tested_pcs"] == "2", "placement inventory")
+        names.add(model)
+        two = layouts[model, 2]
+        one = layouts.get((model, 1))
+        check(int(row["min_32gb_pcs"]) == (1 if one else 2), "placement count")
+        for field, scores in (("single_pc", one), ("split", two)):
+            for i, suffix in enumerate(["_min_tps", "_tps", "_max_tps"]):
+                if scores:
+                    agree(row[field + suffix], scores[i])
+                else:
+                    check(row[field + suffix] == "", "unknown throughput reported")
+        shared = []
+        if one:
+            agree(row["change_pct"], 100 * (two[1] / one[1] - 1))
+            a, b = series[model, 1], series[model, 2]
+            shared = [i for i in range(5) if output_text[a, i] == output_text[b, i]]
+            check(
+                row["paired_prompts"] == "5" and int(row["identical_responses"]) == len(shared),
+                "incorrect output comparison",
+            )
+        else:
+            check(row["change_pct"] == "" and "70B" in model, "unknown speedup")
+            check(not row["paired_prompts"] and not row["identical_responses"], "unpaired output claim")
+        if shared:
+            solo, pair = (median(observed[run, i] for i in shared) for run in (a, b))
+            agree(row["same_text_single_pc_tps"], solo)
+            agree(row["same_text_split_tps"], pair)
+            agree(row["same_text_change_pct"], 100 * (pair / solo - 1))
+        else:
+            check(not any(v for k, v in row.items() if k.startswith("same_text_")), "no paired texts")
+    check(len(names) == 7 and len(layouts) == 13, "incomplete placement comparisons")
+    return len(observed)
 
 
 def audit():
@@ -192,6 +333,9 @@ def audit():
             if "fixed_demand_pcs" in row:
                 audit_fixed(row, scores, gpu[2])
             comparisons += 1
+    print(
+        f"Checked {audit_costs(scores)} price scenarios and {audit_shards()} supplementary placement requests."
+    )
     wide = audit_wide(scores)
     print(f"Checked {wide} larger GPU queue scenarios against every measured load split.")
     print(

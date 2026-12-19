@@ -1,0 +1,17 @@
+BENCH_STAGE {"rank": 0, "exe_sha256": "c46cf661dd230755d59fd746adb8dafd64fd929b3dbeb0b5d2dcd71749c33e42", "flags": ["worker", "--rank", "0", "--total", "1", "--model", "oss20-one", "--engine", "ov-runtime", "--device", "GPU", "--listen", "[address]:19274", "--api", "[address]:19273"]}
+2026-12-19T18:19:28.067090Z  INFO cascadia_cli: cascadia worker starting engine=OvRuntime rank=0 total=1 device=GPU model=oss20-one
+2026-12-19T18:19:45.957647Z  INFO cascadia_runner: load progress compiling stage 0 on GPU
+2026-12-19T18:19:46.236783Z  INFO cascadia_runner: runner ready
+2026-12-19T18:19:46.600158Z  INFO cascadia_engine_openvino::runtime: task active (ov-runtime) task=cmpl-314f6d87f2d446169fdd7adb0bca73da prompt_tokens=512 warm_prefix=0
+2026-12-19T18:19:48.912265Z  INFO cascadia_engine_openvino::runtime: ov-runtime task done task=cmpl-314f6d87f2d446169fdd7adb0bca73da tokens=32 elapsed_s=2.312083356 tok_s=13.840331455593073 prefill_ms=611 decode_tok_s=18.23068875612103 alpha_ms=2305 wire_ms=0 other_ms=7
+2026-12-19T18:19:48.920920Z  INFO cascadia_engine_openvino::runtime: task active (ov-runtime) task=cmpl-e39bac615e3f4e34a38f00abe086bad2 prompt_tokens=512 warm_prefix=0
+2026-12-19T18:20:03.547662Z  INFO cascadia_engine_openvino::runtime: ov-runtime task done task=cmpl-e39bac615e3f4e34a38f00abe086bad2 tokens=256 elapsed_s=14.6267333 tok_s=17.502199209443436 prefill_ms=353 decode_tok_s=17.865878353341486 alpha_ms=14567 wire_ms=0 other_ms=59
+2026-12-19T18:20:03.555049Z  INFO cascadia_engine_openvino::runtime: task active (ov-runtime) task=cmpl-32e9d66b886147b1941239be54cff183 prompt_tokens=512 warm_prefix=0
+2026-12-19T18:20:18.147545Z  INFO cascadia_engine_openvino::runtime: ov-runtime task done task=cmpl-32e9d66b886147b1941239be54cff183 tokens=256 elapsed_s=14.592487006 tok_s=17.54327414475273 prefill_ms=407 decode_tok_s=17.97714082734177 alpha_ms=14534 wire_ms=0 other_ms=58
+2026-12-19T18:20:18.156593Z  INFO cascadia_engine_openvino::runtime: task active (ov-runtime) task=cmpl-832a7e06b7f8444fab597cf42320a2c2 prompt_tokens=512 warm_prefix=0
+2026-12-19T18:20:32.749971Z  INFO cascadia_engine_openvino::runtime: ov-runtime task done task=cmpl-832a7e06b7f8444fab597cf42320a2c2 tokens=256 elapsed_s=14.593369581 tok_s=17.542213165991633 prefill_ms=413 decode_tok_s=17.983407011202583 alpha_ms=14534 wire_ms=0 other_ms=59
+2026-12-19T18:20:32.757426Z  INFO cascadia_engine_openvino::runtime: task active (ov-runtime) task=cmpl-e11ee7bd0ca14622a3bab61eb1193439 prompt_tokens=512 warm_prefix=0
+2026-12-19T18:20:47.341803Z  INFO cascadia_engine_openvino::runtime: ov-runtime task done task=cmpl-e11ee7bd0ca14622a3bab61eb1193439 tokens=256 elapsed_s=14.584368303 tok_s=17.553039986472427 prefill_ms=406 decode_tok_s=17.98568252112784 alpha_ms=14527 wire_ms=0 other_ms=57
+2026-12-19T18:20:47.350677Z  INFO cascadia_engine_openvino::runtime: task active (ov-runtime) task=cmpl-98779a8f57784527aa999795fbc3a5c1 prompt_tokens=512 warm_prefix=0
+2026-12-19T18:21:01.963291Z  INFO cascadia_engine_openvino::runtime: ov-runtime task done task=cmpl-98779a8f57784527aa999795fbc3a5c1 tokens=256 elapsed_s=14.612605638 tok_s=17.519120569043032 prefill_ms=414 decode_tok_s=17.959964605330025 alpha_ms=14552 wire_ms=0 other_ms=60
+BENCH_STOP

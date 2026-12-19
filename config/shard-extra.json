@@ -1,0 +1,42 @@
+{
+  "llama70": {
+    "name": "Llama 3.3 70B Instruct",
+    "repo": "Morteza89/llama-3.3-70b-instruct-int4-ov",
+    "revision": "08bbdee58f6e9744b4b6efd523cfbd45e4f224a6",
+    "source": "meta-llama/Llama-3.3-70B-Instruct",
+    "files": {
+      "LICENSE": {
+        "bytes": 7909,
+        "git": "2c97b69e3c309cbaa55bf7e4a4c48b8c18ff8276"
+      },
+      "NOTICE": {
+        "bytes": 116,
+        "git": "0052f357e2c82e938516b7b243087afa1497c54a"
+      },
+      "config.json": {
+        "bytes": 896,
+        "git": "34f9bf99ec4b3c35f0e9425dd0b895fac24d21f2"
+      },
+      "generation_config.json": {
+        "bytes": 183,
+        "git": "7c9c2224cd391437f7236b3f36305dd39a63ab0a"
+      },
+      "openvino_model.bin": {
+        "bytes": 37669847117,
+        "sha256": "c563ee0e5c0ae1b2f7a86a1f5cd461ad048946a95b4dd3bb520d8fe25cabe1f8"
+      },
+      "openvino_model.xml": {
+        "bytes": 7381100,
+        "git": "b9008510dda6c67a0eafd53d582de65322464fb9"
+      },
+      "tokenizer.json": {
+        "bytes": 17209920,
+        "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+      },
+      "tokenizer_config.json": {
+        "bytes": 379,
+        "git": "ba1e2f36407ccc42055c21a313078b88fda86379"
+      }
+    }
+  }
+}

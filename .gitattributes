@@ -5,4 +5,5 @@
 *.log text eol=lf
 *.csv text eol=lf
 *.pdf binary
+*.pptx binary
 *.zip binary

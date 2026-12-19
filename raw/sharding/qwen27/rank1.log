@@ -1,0 +1,8 @@
+BENCH_STAGE {"rank": 1, "exe_sha256": "815c7e7fdf4e2a343f68f6b559120839fb26001440bf43ab41d98f6d13646ee2", "flags": ["worker", "--rank", "1", "--total", "2", "--model", "qwen27", "--engine", "qwen35", "--device", "GPU", "--listen", "[address]:19275"]}
+2026-12-19T16:59:03.806485Z  INFO cascadia_cli: cascadia worker starting engine=Qwen36Moe rank=1 total=2 device=GPU model=qwen27
+2026-12-19T16:59:05.326069Z  INFO cascadia_transport: ActivationServer accepted connection peer=[address]:52152
+BENCH_LINK 1
+2026-12-19T16:59:25.228876Z  INFO cascadia_runner: load progress compiling stage1 (layers 32..63) on GPU
+2026-12-19T16:59:25.229021Z  INFO cascadia_runner: runner ready
+2026-12-19T16:59:25.361627Z  INFO cascadia_engine_openvino::qwen36: qwen36 pipeline handshake ok capture_v2=0
+BENCH_STOP

@@ -1,0 +1,17 @@
+Verified gemma12 18 files 8c01ef52dcdd15d7de6cfc07dcbeafdb4069cbde
+Verified qwen27 22 files 423882015f31bcc8a376400ba2f9f5a4d53ab4c5
+Verified qwen35 23 files 0403b0e96d49e6a32494dd766c601493e9e0ef87
+Verified qwen14 14 files f66026cfbcb3dac3e26d24f208a6bb79ab4b0754
+Verified oss20 13 files 720be2cec117d8578e5c47e747c32b658c8facca
+Verified qwen30 16 files 9268a085a48d496cce87d569f008975258bb70df
+LICENSE verified
+NOTICE verified
+config.json verified
+generation_config.json verified
+openvino_model.bin verified
+openvino_model.xml verified
+tokenizer.json verified
+tokenizer_config.json verified
+b88351ea5799ae42b4e5d5f9005a50b3023005b7256532dfd9ee553e2f5ade33  tools/qwen36_surgery/export_qwen36_moe.py
+7f756905f728a8a14eea60ffbb30aa1382de0068ec7d77081745583de7efab06  tools/gemma4_surgery/export_gemma4_text.py
+7b084bd7ca2cffb2492275e413ca221d6a658cd9f7ea283a958881446f0abeae  tools/gemma4_surgery/gemma12.py

@@ -1,0 +1,13 @@
+BENCH_STAGE {"rank": 0, "exe_sha256": "c46cf661dd230755d59fd746adb8dafd64fd929b3dbeb0b5d2dcd71749c33e42", "flags": ["worker", "--rank", "0", "--total", "1", "--model", "qwen35", "--engine", "qwen35", "--device", "GPU", "--listen", "[address]:19274", "--prefix-cache-gb", "0", "--api", "[address]:19273"]}
+2026-12-19T18:08:01.044001Z  INFO cascadia_cli: cascadia worker starting engine=Qwen36Moe rank=0 total=1 device=GPU model=qwen35
+2026-12-19T18:08:19.621146Z  INFO cascadia_runner: load progress compiling text-embeddings IR
+2026-12-19T18:08:19.621196Z  INFO cascadia_runner: load progress compiling stage0 (layers 0..19) on GPU
+2026-12-19T18:08:19.621197Z  INFO cascadia_runner: load progress compiling stage1 (layers 20..39) on GPU
+2026-12-19T18:08:21.303464Z  INFO cascadia_runner: runner ready
+2026-12-19T18:08:25.369165Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-ebb1f245deb84ccfa4982a64a7472d9c prompt_tokens=517 warm_prefix=0 tokens=32 elapsed_s=3.811900884 tok_s=8.394761819310725 reset_s=0.001912652 recreate=false
+2026-12-19T18:08:37.892993Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-718b88205b2f4cd2beb4679af41c89cd prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=12.513824476 tok_s=20.45737500082225 reset_s=0.001465073 recreate=false
+2026-12-19T18:08:50.180617Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-6347831be3b1465b8e27222397627cad prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=12.27666787 tok_s=20.852563799137787 reset_s=0.001356375 recreate=false
+2026-12-19T18:09:02.496739Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-ab8bef220618498d9b8c7274497bf34a prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=12.304480925 tok_s=20.805428653220492 reset_s=0.00153446 recreate=false
+2026-12-19T18:09:14.726445Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-f90e3e93ad874c07a0600adbf4c32c72 prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=12.219150483 tok_s=20.950719966675443 reset_s=0.001516988 recreate=false
+2026-12-19T18:09:27.120465Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-1d8fdcc8cb1a432f877adbb4f93cc70f prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=12.384399378 tok_s=20.671167990170417 reset_s=0.00140344 recreate=false
+BENCH_STOP

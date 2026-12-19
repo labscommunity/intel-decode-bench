@@ -4,6 +4,8 @@ import json
 
 from analyze import HW, MODELS, ROOT
 from compare import fixed_curve
+from pricing import PRICES
+import shard_results
 
 
 def build(study):
@@ -15,6 +17,8 @@ def build(study):
         group = [q for q in points if q["run"] == p["run"]]
         cases.setdefault(p["run"], {})[p["concurrency"]] = fixed_curve(group, p["concurrency"])
     dataset = dict(
+        prices=PRICES,
+        splits=shard_results.collect()[0],
         fixed=cases,
         references=refs,
         loadStudy=higher,

@@ -1,0 +1,20 @@
+BENCH_STAGE {"rank": 0, "exe_sha256": "c46cf661dd230755d59fd746adb8dafd64fd929b3dbeb0b5d2dcd71749c33e42", "flags": ["worker", "--rank", "0", "--total", "2", "--model", "qwen35", "--engine", "qwen35", "--device", "GPU", "--listen", "[address]:19274", "--next", "[address]:19275", "--api", "[address]:19273"]}
+2026-12-19T17:26:15.680591Z  INFO cascadia_cli: cascadia worker starting engine=Qwen36Moe rank=0 total=2 device=GPU model=qwen35
+BENCH_LINK 0
+2026-12-19T17:26:30.504262Z  INFO cascadia_runner: load progress compiling text-embeddings IR
+2026-12-19T17:26:30.504264Z  INFO cascadia_runner: load progress compiling stage0 (layers 0..19) on GPU
+2026-12-19T17:27:09.083255Z  INFO cascadia_engine_openvino::qwen36: qwen36 pipeline handshake ok capture_v2=0
+2026-12-19T17:27:09.083322Z  INFO cascadia_runner: runner ready
+2026-12-19T17:27:16.564002Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-f7df5311e4304eb9a5e3f76267cd4ae6 prompt_tokens=517 warm_prefix=0 tokens=32 elapsed_s=7.097068705 tok_s=4.508903792555295 reset_s=0.001952426 recreate=false
+2026-12-19T17:27:16.564098Z  INFO cascadia_engine_openvino::qwen36: qwen36 pipeline decode wire histogram task=cmpl-f7df5311e4304eb9a5e3f76267cd4ae6 frames=32 p50_ms=3.7715940000000003 p95_ms=4.533267000000006 max_ms=4.6970269999999985
+2026-12-19T17:27:34.920904Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-ec338a175d18421ca9cfb8931af1e16d prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=18.336255228 tok_s=13.96141124874181 reset_s=0.001773443 recreate=false
+2026-12-19T17:27:34.920961Z  INFO cascadia_engine_openvino::qwen36: qwen36 pipeline decode wire histogram task=cmpl-ec338a175d18421ca9cfb8931af1e16d frames=256 p50_ms=4.0263279999999995 p95_ms=4.757368999999997 max_ms=7.303230999999997
+2026-12-19T17:27:55.595255Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-ed63a705d27c402cb928d326ede7c32d prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=20.65484562 tok_s=12.39418607671007 reset_s=0.001592468 recreate=false
+2026-12-19T17:27:55.595303Z  INFO cascadia_engine_openvino::qwen36: qwen36 pipeline decode wire histogram task=cmpl-ed63a705d27c402cb928d326ede7c32d frames=256 p50_ms=4.139362999999996 p95_ms=4.846865999999977 max_ms=5.139154999999999
+2026-12-19T17:28:14.434557Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-398550cc36084cf7b2d809b442d823a1 prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=18.81888293 tok_s=13.603357911956573 reset_s=0.001875746 recreate=false
+2026-12-19T17:28:14.434655Z  INFO cascadia_engine_openvino::qwen36: qwen36 pipeline decode wire histogram task=cmpl-398550cc36084cf7b2d809b442d823a1 frames=256 p50_ms=4.044730999999999 p95_ms=4.796015000000004 max_ms=4.978335000000001
+2026-12-19T17:28:35.965661Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-13631ba356bd44bc827790e508260514 prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=21.511036736 tok_s=11.900867593776582 reset_s=0.002077258 recreate=false
+2026-12-19T17:28:35.965725Z  INFO cascadia_engine_openvino::qwen36: qwen36 pipeline decode wire histogram task=cmpl-13631ba356bd44bc827790e508260514 frames=256 p50_ms=4.091991999999998 p95_ms=4.748759 max_ms=5.005204999999997
+2026-12-19T17:28:54.372447Z  INFO cascadia_engine_openvino::qwen36: qwen36 task done task=cmpl-fb695faa454d4fcd838423ca36742f73 prompt_tokens=517 warm_prefix=0 tokens=256 elapsed_s=18.386729379 tok_s=13.923085216688118 reset_s=0.002130708 recreate=false
+2026-12-19T17:28:54.372535Z  INFO cascadia_engine_openvino::qwen36: qwen36 pipeline decode wire histogram task=cmpl-fb695faa454d4fcd838423ca36742f73 frames=256 p50_ms=4.050746000000004 p95_ms=4.711965000000006 max_ms=5.0850089999999994
+BENCH_STOP

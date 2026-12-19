@@ -1,0 +1,6 @@
+BENCH_STAGE {"rank": 1, "exe_sha256": "815c7e7fdf4e2a343f68f6b559120839fb26001440bf43ab41d98f6d13646ee2", "flags": ["worker", "--rank", "1", "--total", "2", "--model", "gemma12-r2", "--engine", "ov-runtime", "--device", "GPU", "--listen", "[address]:19275"]}
+2026-12-19T16:47:11.989678Z  INFO cascadia_cli: cascadia worker starting engine=OvRuntime rank=1 total=2 device=GPU model=gemma12-r2
+2026-12-19T16:47:12.991135Z  INFO cascadia_transport: ActivationServer accepted connection peer=[address]:52006
+2026-12-19T16:47:15.026642Z  INFO cascadia_runner: load progress compiling stage 1 on GPU
+2026-12-19T16:47:15.026811Z  INFO cascadia_runner: runner ready
+BENCH_STOP

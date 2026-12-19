@@ -12,6 +12,8 @@ import pymupdf
 from analyze import HW, MODELS, ROOT, machine_name, require
 
 import report
+import pricing
+import shard_results
 from sharing import UNITS, assert_private_details_absent, write_archive
 
 OUT = ROOT / "intelinside"
@@ -32,7 +34,10 @@ def subset(row, fields):
 def csv_bytes(rows, *, device=None):
     original = {slug: key for key, slug in UNITS.items()}
     rows = [
-        {"machine": machine_name(device or original[row.get("device") or row["pc"]]), **row} for row in rows
+        row
+        if "machine" in row
+        else {"machine": machine_name(device or original[row.get("device") or row["pc"]]), **row}
+        for row in rows
     ]
     keys = list(dict.fromkeys(k for row in rows for k in row))
     buffer = io.StringIO(newline="")
@@ -63,6 +68,8 @@ def public_html(study):
     from compare import fixed_curve
 
     content = dict(
+        prices=pricing.PRICES,
+        splits=shard_results.collect()[0],
         models={k: MODELS[k]["name"] for k in MODELS if any(p["key"] == k for p in points)},
         hardware={},
         rows=[],
@@ -97,9 +104,11 @@ def public_html(study):
     nav = (
         '<nav aria-label="Study files"><a href="one-page.pdf">One-page PDF</a> &nbsp; · &nbsp; '
         '<a href="method.html">Method and sources</a> &nbsp; · &nbsp; '
+        '<a href="device-matrix.pdf">Device matrix</a> &nbsp; · &nbsp; '
+        '<a href="hardware-costs.csv">Costs</a> &nbsp; · &nbsp; <a href="sharding.csv">Sharding</a> &nbsp; · &nbsp; '
         '<a href="measurements.csv">Measurements</a> &nbsp; · &nbsp; <a href="capacity.csv">PC counts</a></nav>'
     )
-    template = template.replace("Private study  /  ", "Measured  /  ").replace(
+    template = template.replace("Private study  /  ", "Updated  /  ").replace(
         "Private • Offline • No data leaves this file", "Calculations run in your browser"
     )
     template = template.replace("</header>", "</header>" + nav)
@@ -154,8 +163,17 @@ def method(points, refs, files, pairs):
             )
             + "</li>"
         )
+    parts = "".join(
+        f'<li><a href="{html.escape(p["url"])}">{html.escape(p["part"])}</a> · '
+        f"${p['price_cents'] / 100:,.2f}</li>"
+        for p in pricing.PRICES["components"]
+    )
     return (
         method_text.replace("<!--MODELS-->", links)
+        .replace("<!--PARTS-->", parts)
+        .replace("<!--RAM64-->", html.escape(pricing.PRICES["ram_64gb"]["url"]))
+        .replace("<!--ECG-->", shard_results.ECG_URL)
+        .replace("<!--INKLING-->", shard_results.INK_URL)
         .replace("<!--DEVICES-->", "".join(platforms))
         .replace("<!--FILES-->", tables)
         .encode()
@@ -175,6 +193,9 @@ def package(study):
         require(row["device"] in UNITS and row["key"] in MODELS, "unapproved system or model")
     files = {
         "index.html": public_html(study),
+        "hardware-costs.csv": csv_bytes(pricing.safe_rows(study)),
+        "sharding.csv": csv_bytes(shard_results.collect()[0]),
+        "placement-comparison.csv": csv_bytes(shard_results.placements(shard_results.collect()[0])),
         "measurements.csv": csv_bytes(
             [
                 dict(track=track, **subset(r, METRICS))
@@ -233,10 +254,32 @@ def package(study):
         assert_private_details_absent(blob.decode())
         digest.update(name.encode() + b"\0" + blob + b"\0")
     digest.update((ROOT / "scripts/report.py").read_bytes())
-    slug = "decode-" + max(x["date"] for x in points + refs) + "-" + digest.hexdigest()[:12]
+    digest.update((ROOT / "scripts/brief.py").read_bytes())
+    files["one-page.pdf"] = (ROOT / "report/intel-decode.pdf").read_bytes()
+    digest.update(files["one-page.pdf"])
+    slug = "decode-" + pricing.PRICES["as_of"] + "-" + digest.hexdigest()[:12]
     url = BASE + slug + "/"
     with tempfile.TemporaryDirectory() as tmp:
-        target = Path(tmp) / "one-page.pdf"
+        target = Path(tmp) / "device-matrix.pdf"
+        report.build(study, site_url="./", destination=target)
+        with pymupdf.open(target) as doc:
+            check_pdf_layout(doc[0])
+            assert_private_details_absent(doc[0].get_text() + str(doc.metadata))
+        # This version has only local cross-links. The proposed site URL stays out of the handout.
+        deliver = {
+            **files,
+            target.name: target.read_bytes(),
+            **{
+                n: (ROOT / "report" / n).read_bytes()
+                for n in [
+                    "panther-lake-slides.pptx",
+                    "panther-lake-slides.pdf",
+                    "pcs-per-h100.svg",
+                    "sharding.svg",
+                ]
+            },
+        }
+        write_archive(ROOT / "report/cascadia-brief.zip", deliver)
         report.build(study, site_url=url, destination=target)
         files[target.name] = target.read_bytes()
         with pymupdf.open(target) as doc:

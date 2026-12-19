@@ -8,10 +8,14 @@ from collections import Counter
 from pathlib import Path
 
 import dashboard
+import brief
 import figure
 import jsonschema
+import pricing
 import pymupdf
+import shard_results
 import site_preview
+import slides
 from analyze import ROOT, require
 from corpus import collect_study
 
@@ -49,6 +53,8 @@ def check_files(study, curves):
     data = html.split("const data=", 1)[1].split(";\nconst $=", 1)[0]
     packet = json.loads(data)
     for name, rows in dict(
+        prices=pricing.PRICES,
+        splits=shard_results.collect()[0],
         rows=points,
         references=refs,
         loadStudy=load,
@@ -78,7 +84,7 @@ def check_files(study, curves):
         ):
             require(marker not in path.read_text(), "unexpected detail in site file")
     require(actual == sorted(expected), "stale leaderboard file, inspect results/t8")
-    with pymupdf.open(ROOT / "report/intel-decode.pdf") as pdf:
+    with pymupdf.open(ROOT / "report/device-matrix.pdf") as pdf:
         require(len(pdf) == 1, "expected a single PDF page")
         page = pdf[0]
         site_preview.check_pdf_layout(page)
@@ -143,7 +149,7 @@ def evidence():
     ]
     files += [ROOT / "README.md", ROOT / "intelinside/README.md"]
     for f in files:
-        if f.suffix.lower() not in (".ttf", ".pdf", ".zip"):
+        if f.suffix.lower() not in (".ttf", ".pdf", ".pptx", ".zip"):
             require(b"\r\n" not in f.read_bytes(), "use LF for Git evidence before hashing " + str(f))
     lines = [
         hashlib.sha256(f.read_bytes()).hexdigest() + "  " + f.relative_to(ROOT).as_posix()
@@ -160,11 +166,16 @@ def main():
     if bool(a.file_schema) != bool(a.openapi):
         parser.error("supply both local schema files")
     study = collect_study()
+    pricing.save(study)
+    shard_results.save()
     curves = intelinside.export(study.single_device)
     dashboard.build(study)
     report.build(study)
+    brief.build(study)
+    slides.build(study)
     figure.build(study)
     check_files(study, curves)
+    brief.check(study)
     if a.file_schema:
         check_formats(curves, a.file_schema, a.openapi)
     intelinside.primary_archive(study, curves)

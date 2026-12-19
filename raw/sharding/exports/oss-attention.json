@@ -1,0 +1,36 @@
+{
+  "openvino": "2026.4.1-22982-e213a147257-releases/2026/4",
+  "gpu": "Intel(R) Graphics [0xb08f] (iGPU)",
+  "seed": 20261219,
+  "reference": "CPU FP32 original six-input SDPA",
+  "checks": [
+    {
+      "query": 8,
+      "keys": 8,
+      "window": 8,
+      "cpu_max_abs": 0.0,
+      "gpu_max_abs": 0.002828359603881836
+    },
+    {
+      "query": 39,
+      "keys": 150,
+      "window": 128,
+      "cpu_max_abs": 0.0,
+      "gpu_max_abs": 0.0017483234405517578
+    },
+    {
+      "query": 1,
+      "keys": 513,
+      "window": 513,
+      "cpu_max_abs": 5.662441253662109e-07,
+      "gpu_max_abs": 0.00030460208654403687
+    },
+    {
+      "query": 1,
+      "keys": 768,
+      "window": 128,
+      "cpu_max_abs": 1.7881393432617188e-07,
+      "gpu_max_abs": 0.0008192956447601318
+    }
+  ]
+}

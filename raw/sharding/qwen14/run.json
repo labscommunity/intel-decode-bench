@@ -1,0 +1,16 @@
+{
+  "key": "qwen14",
+  "engine": "ov-runtime",
+  "model": "qwen14",
+  "utc": "2026-12-19T17:46:00+00:00",
+  "stages": 2,
+  "transport": "peer",
+  "ir_revision": "f66026cfbcb3dac3e26d24f208a6bb79ab4b0754",
+  "input_ids_sha256": "56a93f73b5a7db5c28ca0d6401dc2940b65ce5cf64642af78ea7770c0ffffdb5",
+  "prompt_sha256": "fb8ac3619c339a1c3db4d031f9b7fd4d4b91a833f7b1758b2fa2db3aef5edbd5",
+  "source_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "log_sha256": {
+    "rank0": "926e2ee2d8e6a405bce9ba153241caf9943fc2d8c560d61277c9ac1d53efd28a",
+    "rank1": "3566679450e1ce3a4b349a7b7ac5d10e8db3e8ae1ea487f5cff5db36dfc54c9c"
+  }
+}

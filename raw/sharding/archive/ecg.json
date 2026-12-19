@@ -1,0 +1,203 @@
+{
+  "commit": "b1a610596b2a57aa3e58982e64b789169e054f7f",
+  "records": {
+    "one35": {
+      "path": "results/B5-alpha-whole-gpu-commit85/bench.jsonl",
+      "source_sha256": "b1a6ddc243dd72a1305e3dff53c15fd41bb7161ce7fa5d1c1e6b61df5676d70e",
+      "pcs": 1,
+      "model": "q36-35b",
+      "trials": [
+        {
+          "ts": 1794443196.4023736,
+          "wall_s": 8.4375,
+          "ttft_s": 0.81,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 33.431
+        },
+        {
+          "ts": 1794443225.760709,
+          "wall_s": 8.4994,
+          "ttft_s": 0.7681,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 32.983
+        },
+        {
+          "ts": 1794443248.654837,
+          "wall_s": 8.4567,
+          "ttft_s": 0.7667,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 33.16
+        },
+        {
+          "ts": 1794448874.9731011,
+          "wall_s": 8.4195,
+          "ttft_s": 0.7396,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 33.203
+        },
+        {
+          "ts": 1794448903.9793432,
+          "wall_s": 8.4101,
+          "ttft_s": 0.731,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 33.207
+        },
+        {
+          "ts": 1794448926.7326646,
+          "wall_s": 8.4883,
+          "ttft_s": 0.7312,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 32.873
+        }
+      ],
+      "layers": [
+        40
+      ]
+    },
+    "two35": {
+      "path": "results/C1-2nuc-2shard/bench.jsonl",
+      "source_sha256": "941baa632027432c5a4c061dd3b27ae752f14c20f86712e8beccc03d5f5bc5ed",
+      "pcs": 2,
+      "model": "q36-35b",
+      "trials": [
+        {
+          "ts": 1794391956.553414,
+          "wall_s": 16.9989,
+          "ttft_s": 3.538,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 18.944
+        },
+        {
+          "ts": 1794392076.9258635,
+          "wall_s": 16.1624,
+          "ttft_s": 3.4658,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 20.084
+        },
+        {
+          "ts": 1794392163.3091612,
+          "wall_s": 16.7927,
+          "ttft_s": 4.6811,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 21.054
+        }
+      ],
+      "layers": [
+        20,
+        20
+      ]
+    },
+    "three35": {
+      "path": "results/C2-3nuc-3shard/bench.jsonl",
+      "source_sha256": "6888ce8e56ffa49015022e737ffca81ea63849971e60c70c362b340abab000d8",
+      "pcs": 3,
+      "model": "q36-35b",
+      "trials": [
+        {
+          "ts": 1794392844.440365,
+          "wall_s": 18.2342,
+          "ttft_s": 3.3763,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 17.163
+        },
+        {
+          "ts": 1794393016.174791,
+          "wall_s": 17.8504,
+          "ttft_s": 3.4831,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 17.749
+        },
+        {
+          "ts": 1794393119.0072927,
+          "wall_s": 17.6229,
+          "ttft_s": 4.3071,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 19.15
+        }
+      ],
+      "layers": [
+        13,
+        13,
+        14
+      ]
+    },
+    "three122": {
+      "path": "results/D4k-122b-3stage-3nuc-clean-keepalive2/bench.jsonl",
+      "source_sha256": "f8eac092b1158a91a99d67f922df0e67a247362ee7a784920f9fabf940865913",
+      "pcs": 3,
+      "model": "q35-122b",
+      "trials": [
+        {
+          "ts": 1794595872.3616672,
+          "wall_s": 29.126,
+          "ttft_s": 4.9343,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 10.541
+        },
+        {
+          "ts": 1794596059.9581563,
+          "wall_s": 29.0571,
+          "ttft_s": 4.9542,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 10.58
+        },
+        {
+          "ts": 1794596196.442372,
+          "wall_s": 29.192,
+          "ttft_s": 4.9074,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 10.501
+        }
+      ],
+      "layers": [
+        16,
+        16,
+        16
+      ]
+    },
+    "without122": {
+      "path": "results/K9-122b-3nuc-clean-nokeepalive/bench.jsonl",
+      "source_sha256": "14e81c7348a775e465a49af44a923323243f48b46f0286ae1ece3ce052c86844",
+      "pcs": 3,
+      "model": "q35-122b",
+      "trials": [
+        {
+          "ts": 1794597717.7389805,
+          "wall_s": 98.3642,
+          "ttft_s": 6.7484,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 2.783
+        },
+        {
+          "ts": 1794598093.6211593,
+          "wall_s": 109.287,
+          "ttft_s": 7.096,
+          "prompt_tokens": 975,
+          "completion_tokens": 256,
+          "decode_tok_s": 2.495
+        }
+      ],
+      "layers": [
+        16,
+        16,
+        16
+      ]
+    }
+  }
+}

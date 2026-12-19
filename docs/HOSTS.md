@@ -50,3 +50,7 @@ The direct OpenVINO runs use `scripts/lunar_direct.py` on the same node. Its par
 The guarded direct runs completed Gemma 4 12B with a 3 GB cache and Qwen3.6 27B with on-demand blocks. Through the final check at 22:09 UTC, the inspected model server had unchanged byte counters, zero established inference connections and no logged-in user. The controller verified all 24 files from six attempts by SHA-256 before removing the two remaining scratch exports and compiled caches, freeing another 47.58 GB. After the private GitHub copy was verified, we compared the captured file hashes again and removed the temporary study folder on the shared system. Both resident processes remained running.
 
 To reproduce the smaller split model run on an inspected, idle system use `python scripts/lunar_direct.py gemma12 --download` from the isolated folder with the pinned OpenVINO, tokenization and monitoring packages installed. The Lunar Lake guard depends on this node's precise NPU server setup. If the preflight fails, leave the host alone.
+
+## Two-stage run on December 19
+
+We reused the two idle lab NUCs. PTL 1 owned the first stage with no other render clients at preflight. PTL 2 had no interactive user, zero sampled GPU usage and the existing 85% Windows GPU memory setting. No reboot or settings change was required. We left the third PC’s demo services alone. A local controller ran only one model at a time and never scheduled another rental. See the [stage protocol](SHARDING_PROTOCOL.md) for pause checks, memory guards, session cleanup and the relay control.

@@ -1,16 +1,20 @@
 {
   "status": "Local preview only. No deployment performed.",
-  "directory": "decode-2026-12-18-d9c7b8647b15",
-  "proposed_url": "https://www.intelinside.ai/docs/decode-2026-12-18-d9c7b8647b15/index.html",
+  "directory": "decode-2026-12-19-b3632b1159b9",
+  "proposed_url": "https://www.intelinside.ai/docs/decode-2026-12-19-b3632b1159b9/index.html",
   "files": {
     "capacity.csv": "ff5073cb3dbeb607a71c4b07b14156c1720f8b28a813e16ab495bcd78d1fb535",
+    "device-matrix.pdf": "afd7810a7ede27072c1e2d1271048274f7eeeea2a861e4fd05a1f325c7690adb",
+    "hardware-costs.csv": "997e1fe7f85fccba6f029daa903a91653d147d036024b6108f8dd4cad586ac20",
     "higher-load.csv": "b25dd61a452abe73700e24b4d175badcc55ee60868b034c7be7ceaf357798664",
-    "index.html": "ce745d4f940e55afcdf802a1f7fce202c98a8d96c8916719e5e6a583bfbbc4d9",
+    "index.html": "90c9b5a4f700edb6e830031f8c57d8d378fe722d659076ecd985fb23aede0a98",
     "measurements.csv": "a8e81bfb1bce19a1af1e7ff08071fd4539684d033d367df389dc184674de8ab9",
     "memory-check.csv": "a0d1dddf3d39b054ba403ab8d212dcc0d4ea50925defce5e06abdfb09e87c7e1",
-    "method.html": "49464ca9cecfe779423710820149b2532517e0600825164eb43d7e6ad0a1ddea",
-    "one-page.pdf": "acaf07ae724a0d898820b5ce90c6841afa5e56644fda71b2123ab7ebbe1e64bd",
+    "method.html": "c7eb6a6b7e047f21074ba215c7c5c3a3c833436be7aa9ba142d836633a7c6876",
+    "one-page.pdf": "cdb7ddb10ed8c66c273a2a68832ab6e6220dd26d13cf9f497aae870116877118",
+    "placement-comparison.csv": "62f7a4e6c7b59362f120e39cd4f8150cbe5747b8f1d325682147c17a77d35897",
     "prompt-check.csv": "3558fdf1ae6ec8b218200ce6e2bc42769906f1bfe29c02b2c69dbdd1be91203a",
+    "sharding.csv": "10967c9ccb1373886c1a2c7a2c4ed508664a29a820e77bc9378e020b49292c79",
     "two-pcs.csv": "b2459df88363bfb1ff59e8d9218ae9f02fc3b00bf59388a21f5d93cb40ab64f6"
   }
 }

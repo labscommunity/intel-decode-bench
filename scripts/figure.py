@@ -3,10 +3,12 @@
 from xml.etree import ElementTree as et
 
 from analyze import HW, ROOT, require
+from pricing import PRICES, primary
 from report import BLUE, GREEN, INK, LABEL, MUTED, RULE
 
 
 def build(study):
+    costs = {r["key"]: r for r in primary(study)}
     points = {
         (r["key"], r["streams"]): r
         for r in study.estimates
@@ -17,7 +19,7 @@ def build(study):
         key=lambda r: (r["replicas"], r["key"]),
     )
     require(selected, "chart requires a measured eight-stream comparison")
-    height = 175 + 48 * len(selected)
+    height = 204 + 48 * len(selected)
     chart = et.Element(
         "svg",
         {
@@ -59,11 +61,13 @@ def build(study):
     )
     rect(chart, 18, 89, 924, 38, "#edf4fa", 5)
     text(chart, 28, 114, "Model", 16, INK, 700)
-    text(chart, 268, 114, "Projected PCs", 16, INK, 700)
-    text(chart, 763, 114, "Fleet requests", 16, INK, 700, "end")
-    text(chart, 928, 114, "One reply¹", 16, INK, 700, "end")
+    text(chart, 233, 114, "Projected PCs", 16, INK, 700)
+    text(chart, 525, 114, "Requests", 15, INK, 700, "end")
+    text(chart, 653, 114, "Fleet cost", 15, INK, 700, "end")
+    text(chart, 820, 114, "vs. H100", 15, INK, 700, "end")
+    text(chart, 932, 114, "H100 speed¹", 15, INK, 700, "end")
     maximum = max(p["replicas"] for p in selected)
-    step = min(13.0, 309 / (maximum + (maximum - 1) // 5 * 0.35))
+    step = min(10.0, 179 / (maximum + (maximum - 1) // 5 * 0.35))
     for i, p in enumerate(selected):
         y = 127 + i * 48
         key = p["key"]
@@ -71,9 +75,12 @@ def build(study):
         count = p["replicas"]
         group = et.SubElement(chart, "g", id=key)
         label = LABEL[key]
+        budget = costs[key]
+        delta = budget["savings_usd"]
+        comparison = f"${abs(delta):,} " + ("less" if delta > 0 else "more" if delta < 0 else "difference")
         descriptions.append(
             f"{label} needs {count} PCs serving {p['total_requests']} independent requests. "
-            f"One reply on the H100 is {solo:.2f} times as fast."
+            f"Budget ${budget['fleet_usd']:,}, {comparison} than an H100. One reply on the H100 is {solo:.2f} times as fast."
         )
         if i:
             rect(group, 24, y, 910, 1, RULE)
@@ -84,20 +91,30 @@ def build(study):
             text(group, 28, y + 30, label, 17, INK, 600)
         for j in range(count):
             unit = et.SubElement(group, "g", {"class": "pc"})
-            x = round(268 + step * (j + (j // 5) * 0.35), 2)
+            x = round(233 + step * (j + (j // 5) * 0.35), 2)
             w = round(step * 0.79, 2)
             rect(unit, x, y + 14, w, 20, GREEN, 2)
             rect(unit, x + w / 2 - 1.2, y + 28, 2.4, 2.4, "#ffffff", 1.2)
-        text(group, 619, y + 31, count, 21, GREEN, 700, "end")
-        text(group, 763, y + 30, p["total_requests"], 18, INK, 500, "end")
-        text(group, 928, y + 30, f"{solo:.2f}×", 18, BLUE, 700, "end")
+        text(group, 653, y + 30, f"${budget['fleet_usd']:,}", 17, INK, 600, "end")
+        text(group, 820, y + 30, comparison, 17, GREEN if delta >= 0 else "#a44612", 700, "end")
+        text(group, 449, y + 31, count, 21, GREEN, 700, "end")
+        text(group, 525, y + 30, p["total_requests"], 18, INK, 500, "end")
+        text(group, 932, y + 30, f"{solo:.2f}×", 18, BLUE, 700, "end")
     desc.text = f"{machine} runs {host['os_label']}. " + " ".join(descriptions)
-    rect(chart, 24, height - 48, 910, 1, RULE)
+    rect(chart, 24, height - 77, 910, 1, RULE)
     text(
         chart,
         26,
-        height - 18,
-        "¹ H100 speed relative to one PC for a single response. PC counts assume linear scaling across independent requests.",
+        height - 49,
+        f"Hardware only · ${PRICES['ptl_32gb_usd']:,} per PC vs. ${PRICES['h100_usd']:,} for one H100. All PCs run separate copies. Fleet rates assume linear scaling.",
+        15,
+        MUTED,
+    )
+    text(
+        chart,
+        26,
+        height - 22,
+        "¹ H100 speed relative to one PC for a single response. Adding copies increases capacity for independent requests.",
         15,
         MUTED,
     )

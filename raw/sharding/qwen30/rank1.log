@@ -1,0 +1,7 @@
+BENCH_STAGE {"rank": 1, "exe_sha256": "815c7e7fdf4e2a343f68f6b559120839fb26001440bf43ab41d98f6d13646ee2", "flags": ["worker", "--rank", "1", "--total", "2", "--model", "qwen30", "--engine", "ov-runtime", "--device", "GPU", "--listen", "[address]:19275"]}
+2026-12-19T17:28:58.198374Z  INFO cascadia_cli: cascadia worker starting engine=OvRuntime rank=1 total=2 device=GPU model=qwen30
+2026-12-19T17:28:59.725853Z  INFO cascadia_transport: ActivationServer accepted connection peer=[address]:52387
+BENCH_LINK 1
+2026-12-19T17:29:53.917355Z  INFO cascadia_runner: load progress compiling stage 1 on GPU
+2026-12-19T17:29:53.917535Z  INFO cascadia_runner: runner ready
+BENCH_STOP

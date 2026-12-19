@@ -1,0 +1,188 @@
+{
+  "commit": "6493ed8d917d195b36589811d7322855ddf17bdb",
+  "pcs": 11,
+  "nominal_gb": 64,
+  "generated_per_request": 128,
+  "phases": [
+    {
+      "path": "reproduction/evidence/requests/046_final_performance/mixed_a_c001.jsonl.gz",
+      "source_sha256": "f770587695493b1487d1dded61be32021c3da7d79866efca304f19314a22444d",
+      "streams": 1,
+      "requests": 12,
+      "min_prompt": 25,
+      "max_prompt": 48,
+      "cohorts": [
+        {
+          "elapsed_s": 24.96949791908264,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 17.97340989112854,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 14.306602954864502,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 23.929625034332275,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 35.727890968322754,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 33.77263617515564,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 17.24397373199463,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 20.763628005981445,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 24.768666982650757,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 27.493019104003906,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 15.875405073165894,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 11.62881088256836,
+          "tokens": 127
+        }
+      ]
+    },
+    {
+      "path": "reproduction/evidence/requests/046_final_performance/mixed_b_c001.jsonl.gz",
+      "source_sha256": "b001c9cc4adbe0bd6eb58bd092601e45e833d8f28856286f9ed7beb24ddc6a81",
+      "streams": 1,
+      "requests": 12,
+      "min_prompt": 25,
+      "max_prompt": 48,
+      "cohorts": [
+        {
+          "elapsed_s": 8.640618085861206,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 15.775851011276245,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 12.61809515953064,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 11.592717170715332,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 10.895027875900269,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 14.671117067337036,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 13.253464937210083,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 12.545249223709106,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 10.867141008377075,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 13.153557062149048,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 13.754640102386475,
+          "tokens": 127
+        },
+        {
+          "elapsed_s": 11.01690125465393,
+          "tokens": 127
+        }
+      ]
+    },
+    {
+      "path": "reproduction/evidence/requests/046_final_performance/mixed_a_c008.jsonl.gz",
+      "source_sha256": "17f80e55c2de6c3ef67a5b608f03fb9264b734ec88169dae8651a2fa3eda1eda",
+      "streams": 8,
+      "requests": 16,
+      "min_prompt": 25,
+      "max_prompt": 48,
+      "cohorts": [
+        {
+          "elapsed_s": 52.77592182159424,
+          "tokens": 985
+        },
+        {
+          "elapsed_s": 53.00742697715759,
+          "tokens": 985
+        }
+      ]
+    },
+    {
+      "path": "reproduction/evidence/requests/046_final_performance/mixed_b_c008.jsonl.gz",
+      "source_sha256": "49ceda7b11d40ab150195e62a489b4e72df52e7b5d2ff5f8f47a52cfd135fb27",
+      "streams": 8,
+      "requests": 16,
+      "min_prompt": 25,
+      "max_prompt": 48,
+      "cohorts": [
+        {
+          "elapsed_s": 53.54064989089966,
+          "tokens": 993
+        },
+        {
+          "elapsed_s": 52.97850966453552,
+          "tokens": 985
+        }
+      ]
+    },
+    {
+      "path": "reproduction/evidence/requests/046_final_performance/mixed_a_c088.jsonl.gz",
+      "source_sha256": "a0947b2bc7e2ba71b7ff1534aac2be0b84f8e04383fda053946e5f853e27f0ad",
+      "streams": 88,
+      "requests": 88,
+      "min_prompt": 23,
+      "max_prompt": 48,
+      "cohorts": [
+        {
+          "elapsed_s": 145.0539300441742,
+          "tokens": 8538
+        }
+      ]
+    },
+    {
+      "path": "reproduction/evidence/requests/046_final_performance/mixed_b_c088.jsonl.gz",
+      "source_sha256": "5a210228552f16be5f5dde01a867043ea38c79d11d15a3f25fdab6f865b1ddba",
+      "streams": 88,
+      "requests": 88,
+      "min_prompt": 23,
+      "max_prompt": 48,
+      "cohorts": [
+        {
+          "elapsed_s": 138.5470588207245,
+          "tokens": 8550
+        }
+      ]
+    }
+  ]
+}

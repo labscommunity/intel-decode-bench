@@ -1,0 +1,16 @@
+{
+  "key": "llama70",
+  "engine": "ov-runtime",
+  "model": "llama70",
+  "utc": "2026-12-19T17:32:06+00:00",
+  "stages": 2,
+  "transport": "peer",
+  "ir_revision": "08bbdee58f6e9744b4b6efd523cfbd45e4f224a6",
+  "input_ids_sha256": "bac50574a05bc209821f07853867bbe5ed411e4f534e5d493644c67b9c543747",
+  "prompt_sha256": "e58721c46056498f056daaec68b09fe971c82960a84263610963e950ecd90e85",
+  "source_revision": null,
+  "log_sha256": {
+    "rank0": "7c049c6bb672109909cef85704fbe83250d4ef5f86db968f9f0f16c6d65b1d5d",
+    "rank1": "9f5ec098119ba69997a9d5a05d94de52f5cd980d8665fd2563ba93e584bd615f"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "qwen27",
+  "engine": "qwen35",
+  "model": "qwen27",
+  "utc": "2026-12-19T18:11:00+00:00",
+  "stages": 1,
+  "transport": "local",
+  "ir_revision": "423882015f31bcc8a376400ba2f9f5a4d53ab4c5",
+  "input_ids_sha256": "fb9134c60c1c02e27b23e4ad737c44a0e46d0bb8dd39fff2308ed2f85cbe70a1",
+  "prompt_sha256": "1bed2e1e84b49714f1634372eccd83439f89201a5a373667fe6811d76e56dadb",
+  "source_revision": "1cda14dd71a3f47115850eb790f416f165da1cb5",
+  "log_sha256": {
+    "rank0": "9e4bb798047b271c73a26ac3ea33f1703f48df38eb4391a8b7b436be6892b1d9"
+  }
+}

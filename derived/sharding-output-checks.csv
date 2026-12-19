@@ -1,0 +1,17 @@
+machine,run,requests,distinct_outputs,no_latin_words,median_distinct_latin_words,median_characters
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),gemma12,5,5,0,125,1268
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen14,5,2,5,0,256
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),oss20,5,5,0,90,1243
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen27,5,5,0,153,1389
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen30,5,5,0,127,1294
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen35,5,5,0,152,1423
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),llama70,5,5,0,55,1229
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),gemma12-relay,5,5,0,125,1268
+Panther Lake 1 (Ubuntu),gemma12-local,5,5,0,125,1268
+Panther Lake 1 (Ubuntu),qwen14-local,5,2,5,0,256
+Panther Lake 1 (Ubuntu),oss20-local,5,5,0,90,1202
+Panther Lake 1 (Ubuntu),qwen27-local,5,5,0,153,1389
+Panther Lake 1 (Ubuntu),qwen30-local,5,5,0,127,1294
+Panther Lake 1 (Ubuntu),qwen35-local,5,5,0,152,1423
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen14-chat,5,5,0,125,1337
+Panther Lake 1 (Ubuntu),qwen14-chat-local,5,5,0,125,1337

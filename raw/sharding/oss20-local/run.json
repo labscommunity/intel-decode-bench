@@ -1,0 +1,15 @@
+{
+  "key": "oss20",
+  "engine": "ov-runtime",
+  "model": "oss20-one",
+  "utc": "2026-12-19T18:19:46+00:00",
+  "stages": 1,
+  "transport": "local",
+  "ir_revision": "720be2cec117d8578e5c47e747c32b658c8facca",
+  "input_ids_sha256": "09aad610a9a624991a18f9da0db7027cba2400d496943c59943047d872ccb091",
+  "prompt_sha256": "afe1efa9bab0905f61c092bd29afc61d62ffaa3d52cdac4a23222d3e5d0d6e5b",
+  "source_revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "log_sha256": {
+    "rank0": "6d3fadb9ff122f8819eb6dbff7bcaf8a6b5351e0aa7a91c47405dedf181fb7bb"
+  }
+}

@@ -1,389 +1,404 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="463" viewBox="0 0 960 463" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="492" viewBox="0 0 960 492" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
   <title id="title">Panther Lake PCs to match one H100 SXM</title>
-  <desc id="description">Panther Lake Machine 1 (PTL 1) runs Ubuntu. Qwen3 30B-A3B Instruct 2507 needs 10 PCs serving 80 independent requests. One reply on the H100 is 6.58 times as fast. Qwen3.6 35B-A3B needs 11 PCs serving 88 independent requests. One reply on the H100 is 8.42 times as fast. Qwen3.6 27B needs 12 PCs serving 96 independent requests. One reply on the H100 is 11.18 times as fast. Gemma 4 12B IT needs 13 PCs serving 104 independent requests. One reply on the H100 is 11.12 times as fast. Qwen3 14B needs 13 PCs serving 104 independent requests. One reply on the H100 is 12.48 times as fast. gpt-oss-20b needs 24 PCs serving 192 independent requests. One reply on the H100 is 12.57 times as fast.</desc>
-  <rect x="0" y="0" width="960" height="463" rx="12" fill="#ffffff" />
+  <desc id="description">Panther Lake Machine 1 (PTL 1) runs Ubuntu. Qwen3 30B-A3B Instruct 2507 needs 10 PCs serving 80 independent requests. Budget $17,000, $8,000 less than an H100. One reply on the H100 is 6.58 times as fast. Qwen3.6 35B-A3B needs 11 PCs serving 88 independent requests. Budget $18,700, $6,300 less than an H100. One reply on the H100 is 8.42 times as fast. Qwen3.6 27B needs 12 PCs serving 96 independent requests. Budget $20,400, $4,600 less than an H100. One reply on the H100 is 11.18 times as fast. Gemma 4 12B IT needs 13 PCs serving 104 independent requests. Budget $22,100, $2,900 less than an H100. One reply on the H100 is 11.12 times as fast. Qwen3 14B needs 13 PCs serving 104 independent requests. Budget $22,100, $2,900 less than an H100. One reply on the H100 is 12.48 times as fast. gpt-oss-20b needs 24 PCs serving 192 independent requests. Budget $40,800, $15,800 more than an H100. One reply on the H100 is 12.57 times as fast.</desc>
+  <rect x="0" y="0" width="960" height="492" rx="12" fill="#ffffff" />
   <rect x="0" y="0" width="960" height="5" rx="0" fill="#064dc0" />
   <text x="24" y="42" fill="#102a3b" font-size="27" font-weight="700" text-anchor="start">Panther Lake PCs to match one H100 SXM</text>
   <text x="24" y="70" fill="#415c6a" font-size="17" font-weight="400" text-anchor="start">Panther Lake Machine 1 (PTL 1) · Ubuntu · 32 GB   /   One block per PC, eight requests per device</text>
   <rect x="18" y="89" width="924" height="38" rx="5" fill="#edf4fa" />
   <text x="28" y="114" fill="#102a3b" font-size="16" font-weight="700" text-anchor="start">Model</text>
-  <text x="268" y="114" fill="#102a3b" font-size="16" font-weight="700" text-anchor="start">Projected PCs</text>
-  <text x="763" y="114" fill="#102a3b" font-size="16" font-weight="700" text-anchor="end">Fleet requests</text>
-  <text x="928" y="114" fill="#102a3b" font-size="16" font-weight="700" text-anchor="end">One reply¹</text>
+  <text x="233" y="114" fill="#102a3b" font-size="16" font-weight="700" text-anchor="start">Projected PCs</text>
+  <text x="525" y="114" fill="#102a3b" font-size="15" font-weight="700" text-anchor="end">Requests</text>
+  <text x="653" y="114" fill="#102a3b" font-size="15" font-weight="700" text-anchor="end">Fleet cost</text>
+  <text x="820" y="114" fill="#102a3b" font-size="15" font-weight="700" text-anchor="end">vs. H100</text>
+  <text x="932" y="114" fill="#102a3b" font-size="15" font-weight="700" text-anchor="end">H100 speed¹</text>
   <g id="qwen30">
     <text x="28" y="147" fill="#102a3b" font-size="17" font-weight="700" text-anchor="start">Qwen3 30B-A3B</text>
     <text x="28" y="165" fill="#415c6a" font-size="14" font-weight="400" text-anchor="start">Instruct 2507</text>
     <g class="pc">
-      <rect x="268.0" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="271.605" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="233.0" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="234.585" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="280.17" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="283.77500000000003" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="240.05" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="241.63500000000002" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="292.33" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="295.935" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="247.09" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="248.675" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="304.5" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="308.105" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="254.14" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="255.72500000000002" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="316.66" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="320.26500000000004" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="261.19" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="262.77500000000003" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="333.08" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="336.685" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="270.7" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="272.285" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="345.25" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="348.855" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="277.75" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="279.33500000000004" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="357.42" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="361.02500000000003" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="284.8" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="286.38500000000005" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="369.58" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="373.185" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="291.84" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="293.425" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="381.75" y="141" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="385.355" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="298.89" y="141" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="300.475" y="155" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
-    <text x="619" y="158" fill="#007262" font-size="21" font-weight="700" text-anchor="end">10</text>
-    <text x="763" y="157" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">80</text>
-    <text x="928" y="157" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">6.58×</text>
+    <text x="653" y="157" fill="#102a3b" font-size="17" font-weight="600" text-anchor="end">$17,000</text>
+    <text x="820" y="157" fill="#007262" font-size="17" font-weight="700" text-anchor="end">$8,000 less</text>
+    <text x="449" y="158" fill="#007262" font-size="21" font-weight="700" text-anchor="end">10</text>
+    <text x="525" y="157" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">80</text>
+    <text x="932" y="157" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">6.58×</text>
   </g>
   <g id="qwen35">
     <rect x="24" y="175" width="910" height="1" rx="0" fill="#cad7df" />
     <text x="28" y="205" fill="#102a3b" font-size="17" font-weight="600" text-anchor="start">Qwen3.6 35B-A3B</text>
     <g class="pc">
-      <rect x="268.0" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="271.605" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="233.0" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="234.585" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="280.17" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="283.77500000000003" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="240.05" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="241.63500000000002" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="292.33" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="295.935" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="247.09" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="248.675" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="304.5" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="308.105" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="254.14" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="255.72500000000002" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="316.66" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="320.26500000000004" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="261.19" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="262.77500000000003" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="333.08" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="336.685" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="270.7" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="272.285" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="345.25" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="348.855" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="277.75" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="279.33500000000004" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="357.42" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="361.02500000000003" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="284.8" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="286.38500000000005" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="369.58" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="373.185" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="291.84" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="293.425" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="381.75" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="385.355" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="298.89" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="300.475" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="398.17" y="189" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="401.77500000000003" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="308.41" y="189" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="309.99500000000006" y="203" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
-    <text x="619" y="206" fill="#007262" font-size="21" font-weight="700" text-anchor="end">11</text>
-    <text x="763" y="205" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">88</text>
-    <text x="928" y="205" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">8.42×</text>
+    <text x="653" y="205" fill="#102a3b" font-size="17" font-weight="600" text-anchor="end">$18,700</text>
+    <text x="820" y="205" fill="#007262" font-size="17" font-weight="700" text-anchor="end">$6,300 less</text>
+    <text x="449" y="206" fill="#007262" font-size="21" font-weight="700" text-anchor="end">11</text>
+    <text x="525" y="205" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">88</text>
+    <text x="932" y="205" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">8.42×</text>
   </g>
   <g id="qwen27">
     <rect x="24" y="223" width="910" height="1" rx="0" fill="#cad7df" />
     <text x="28" y="253" fill="#102a3b" font-size="17" font-weight="600" text-anchor="start">Qwen3.6 27B</text>
     <g class="pc">
-      <rect x="268.0" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="271.605" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="233.0" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="234.585" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="280.17" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="283.77500000000003" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="240.05" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="241.63500000000002" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="292.33" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="295.935" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="247.09" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="248.675" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="304.5" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="308.105" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="254.14" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="255.72500000000002" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="316.66" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="320.26500000000004" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="261.19" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="262.77500000000003" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="333.08" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="336.685" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="270.7" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="272.285" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="345.25" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="348.855" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="277.75" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="279.33500000000004" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="357.42" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="361.02500000000003" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="284.8" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="286.38500000000005" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="369.58" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="373.185" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="291.84" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="293.425" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="381.75" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="385.355" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="298.89" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="300.475" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="398.17" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="401.77500000000003" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="308.41" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="309.99500000000006" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="410.33" y="237" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="413.935" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="315.45" y="237" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="317.035" y="251" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
-    <text x="619" y="254" fill="#007262" font-size="21" font-weight="700" text-anchor="end">12</text>
-    <text x="763" y="253" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">96</text>
-    <text x="928" y="253" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">11.18×</text>
+    <text x="653" y="253" fill="#102a3b" font-size="17" font-weight="600" text-anchor="end">$20,400</text>
+    <text x="820" y="253" fill="#007262" font-size="17" font-weight="700" text-anchor="end">$4,600 less</text>
+    <text x="449" y="254" fill="#007262" font-size="21" font-weight="700" text-anchor="end">12</text>
+    <text x="525" y="253" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">96</text>
+    <text x="932" y="253" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">11.18×</text>
   </g>
   <g id="gemma12">
     <rect x="24" y="271" width="910" height="1" rx="0" fill="#cad7df" />
     <text x="28" y="301" fill="#102a3b" font-size="17" font-weight="600" text-anchor="start">Gemma 4 12B IT</text>
     <g class="pc">
-      <rect x="268.0" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="271.605" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="233.0" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="234.585" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="280.17" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="283.77500000000003" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="240.05" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="241.63500000000002" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="292.33" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="295.935" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="247.09" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="248.675" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="304.5" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="308.105" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="254.14" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="255.72500000000002" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="316.66" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="320.26500000000004" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="261.19" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="262.77500000000003" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="333.08" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="336.685" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="270.7" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="272.285" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="345.25" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="348.855" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="277.75" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="279.33500000000004" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="357.42" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="361.02500000000003" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="284.8" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="286.38500000000005" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="369.58" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="373.185" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="291.84" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="293.425" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="381.75" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="385.355" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="298.89" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="300.475" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="398.17" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="401.77500000000003" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="308.41" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="309.99500000000006" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="410.33" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="413.935" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="315.45" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="317.035" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="422.5" y="285" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="426.105" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="322.5" y="285" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="324.08500000000004" y="299" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
-    <text x="619" y="302" fill="#007262" font-size="21" font-weight="700" text-anchor="end">13</text>
-    <text x="763" y="301" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">104</text>
-    <text x="928" y="301" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">11.12×</text>
+    <text x="653" y="301" fill="#102a3b" font-size="17" font-weight="600" text-anchor="end">$22,100</text>
+    <text x="820" y="301" fill="#007262" font-size="17" font-weight="700" text-anchor="end">$2,900 less</text>
+    <text x="449" y="302" fill="#007262" font-size="21" font-weight="700" text-anchor="end">13</text>
+    <text x="525" y="301" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">104</text>
+    <text x="932" y="301" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">11.12×</text>
   </g>
   <g id="qwen14">
     <rect x="24" y="319" width="910" height="1" rx="0" fill="#cad7df" />
     <text x="28" y="349" fill="#102a3b" font-size="17" font-weight="600" text-anchor="start">Qwen3 14B</text>
     <g class="pc">
-      <rect x="268.0" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="271.605" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="233.0" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="234.585" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="280.17" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="283.77500000000003" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="240.05" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="241.63500000000002" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="292.33" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="295.935" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="247.09" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="248.675" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="304.5" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="308.105" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="254.14" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="255.72500000000002" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="316.66" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="320.26500000000004" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="261.19" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="262.77500000000003" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="333.08" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="336.685" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="270.7" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="272.285" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="345.25" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="348.855" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="277.75" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="279.33500000000004" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="357.42" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="361.02500000000003" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="284.8" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="286.38500000000005" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="369.58" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="373.185" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="291.84" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="293.425" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="381.75" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="385.355" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="298.89" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="300.475" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="398.17" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="401.77500000000003" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="308.41" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="309.99500000000006" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="410.33" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="413.935" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="315.45" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="317.035" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="422.5" y="333" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="426.105" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="322.5" y="333" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="324.08500000000004" y="347" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
-    <text x="619" y="350" fill="#007262" font-size="21" font-weight="700" text-anchor="end">13</text>
-    <text x="763" y="349" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">104</text>
-    <text x="928" y="349" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">12.48×</text>
+    <text x="653" y="349" fill="#102a3b" font-size="17" font-weight="600" text-anchor="end">$22,100</text>
+    <text x="820" y="349" fill="#007262" font-size="17" font-weight="700" text-anchor="end">$2,900 less</text>
+    <text x="449" y="350" fill="#007262" font-size="21" font-weight="700" text-anchor="end">13</text>
+    <text x="525" y="349" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">104</text>
+    <text x="932" y="349" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">12.48×</text>
   </g>
   <g id="oss20">
     <rect x="24" y="367" width="910" height="1" rx="0" fill="#cad7df" />
     <text x="28" y="397" fill="#102a3b" font-size="17" font-weight="600" text-anchor="start">gpt-oss-20b</text>
     <g class="pc">
-      <rect x="268.0" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="271.605" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="233.0" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="234.585" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="280.17" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="283.77500000000003" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="240.05" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="241.63500000000002" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="292.33" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="295.935" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="247.09" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="248.675" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="304.5" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="308.105" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="254.14" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="255.72500000000002" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="316.66" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="320.26500000000004" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="261.19" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="262.77500000000003" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="333.08" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="336.685" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="270.7" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="272.285" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="345.25" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="348.855" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="277.75" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="279.33500000000004" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="357.42" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="361.02500000000003" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="284.8" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="286.38500000000005" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="369.58" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="373.185" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="291.84" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="293.425" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="381.75" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="385.355" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="298.89" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="300.475" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="398.17" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="401.77500000000003" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="308.41" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="309.99500000000006" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="410.33" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="413.935" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="315.45" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="317.035" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="422.5" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="426.105" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="322.5" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="324.08500000000004" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="434.67" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="438.27500000000003" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="329.55" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="331.13500000000005" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="446.83" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="450.435" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="336.59" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="338.175" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="463.25" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="466.855" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="346.11" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="347.69500000000005" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="475.42" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="479.02500000000003" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="353.16" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="354.74500000000006" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="487.58" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="491.185" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="360.2" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="361.785" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="499.75" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="503.355" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="367.25" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="368.83500000000004" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="511.92" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="515.525" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="374.3" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="375.88500000000005" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="528.34" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="531.9449999999999" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="383.81" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="385.39500000000004" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="540.5" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="544.1049999999999" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="390.86" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="392.44500000000005" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="552.67" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="556.2749999999999" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="397.91" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="399.49500000000006" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
     <g class="pc">
-      <rect x="564.83" y="381" width="9.61" height="20" rx="2" fill="#007262" />
-      <rect x="568.435" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
+      <rect x="404.95" y="381" width="5.57" height="20" rx="2" fill="#007262" />
+      <rect x="406.535" y="395" width="2.4" height="2.4" rx="1.2" fill="#ffffff" />
     </g>
-    <text x="619" y="398" fill="#007262" font-size="21" font-weight="700" text-anchor="end">24</text>
-    <text x="763" y="397" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">192</text>
-    <text x="928" y="397" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">12.57×</text>
+    <text x="653" y="397" fill="#102a3b" font-size="17" font-weight="600" text-anchor="end">$40,800</text>
+    <text x="820" y="397" fill="#a44612" font-size="17" font-weight="700" text-anchor="end">$15,800 more</text>
+    <text x="449" y="398" fill="#007262" font-size="21" font-weight="700" text-anchor="end">24</text>
+    <text x="525" y="397" fill="#102a3b" font-size="18" font-weight="500" text-anchor="end">192</text>
+    <text x="932" y="397" fill="#064dc0" font-size="18" font-weight="700" text-anchor="end">12.57×</text>
   </g>
   <rect x="24" y="415" width="910" height="1" rx="0" fill="#cad7df" />
-  <text x="26" y="445" fill="#415c6a" font-size="15" font-weight="400" text-anchor="start">¹ H100 speed relative to one PC for a single response. PC counts assume linear scaling across independent requests.</text>
+  <text x="26" y="443" fill="#415c6a" font-size="15" font-weight="400" text-anchor="start">Hardware only · $1,700 per PC vs. $25,000 for one H100. All PCs run separate copies. Fleet rates assume linear scaling.</text>
+  <text x="26" y="470" fill="#415c6a" font-size="15" font-weight="400" text-anchor="start">¹ H100 speed relative to one PC for a single response. Adding copies increases capacity for independent requests.</text>
 </svg>

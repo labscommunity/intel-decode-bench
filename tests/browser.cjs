@@ -59,6 +59,66 @@ function verifyMatrix({points, paired, memory, preview}) {
     beta: {label: 'Panther Lake 2', title: 'Panther Lake Machine 2 (PTL 2)', os: 'Windows 11'},
     lunar: {label: 'Lunar Lake', title: 'Lunar Lake', os: 'Windows 11'},
   };
+  const cash = n => '$' + n.toLocaleString('en-US');
+  same(byId('pcPrice').value, '1700', 'unit budget');
+  same(byId('gpuPrice').value, '25000', 'reference budget');
+  same(byId('baseDelta').textContent, '$8,000 less (32%)', 'headline savings');
+  same(byId('costTop').textContent.includes('$17,000 at $1,700 per PC'), true, 'above the fold');
+  same(byId('sensitivityDelta').textContent, '$6,300 less (25.2%)', '90% retention');
+  same(byId('loadCost').textContent.includes('$30,600 ($5,600 more)'), true, '64-stream crossover');
+  same(byId('shardRows').children.length, 7, 'lab models');
+  same(byId('historicalRows').children.length, 7, 'other studies');
+  const lab = [...byId('shardRows').children];
+  same(lab.at(-1).cells[1].textContent, 'Doesn’t fit', '70B size check');
+  same(lab.at(-1).cells[3].textContent, '40/40', '70B split');
+  same(byId('shardChoice').options.length,9,'model placements');
+  same(byId('splitSummary').textContent.includes('20.94 tok/s'),true,'split headline');
+  same(byId('splitSummary').textContent.includes('197.89 tok/s'),true,'independent copies');
+  set('shardChoice','llama70','change');
+  same(byId('splitSummary').textContent.includes('37.7 GB'),true,'70B placement');
+  same(byId('splitSummary').textContent.includes(lab.at(-1).cells[4].textContent+' tok/s'),true,'70B rate');
+  same(byId('model').value,'qwen30','no H100 rate invented');
+  set('shardChoice','qwen122','change');
+  same(byId('splitSummary').textContent.includes('10.54 tok/s'),true,'122B choice');
+  set('shardChoice','inkling975','change');
+  same(byId('splitSummary').textContent.includes('60.29 tok/s'),true,'975B choice');
+  byId('costRows').children[2].querySelector('button').click();
+  same(byId('model').value,'oss20','cost table model selector');
+  same(byId('costTop').textContent.includes('$15,800 more'),true,'premium label');
+  set('model','qwen30','change');
+  same(byId('shardChoice').value,'qwen30','reset placement selection');
+  const ecg = [...byId('historicalRows').children].find(r => r.cells[0].textContent.includes('122B'));
+  same(ecg.cells[4].textContent, '10.54', '122B rate');
+  same(ecg.cells[5].textContent, '$5,100', 'three-PC price');
+  const cost64=()=>byId('historicalRows').lastElementChild.cells[5].textContent;
+  same(cost64(), '$25,300', 'separate 64 GB budget');
+  set('largePrice',2500);
+  same(cost64(), '$27,500', '64 GB quote');
+  same(byId('baseDelta').textContent.includes('$8,000'),true,'64 GB quote leaves 32 GB prices unchanged');
+  set('largePrice',-3);
+  same(cost64(), '—', 'invalid price hidden');
+  same(byId('largeError').hidden, false,'invalid 64 GB quote');
+  set('largePrice',2300);
+  set('shardChoice','qwen14','change');
+  same(byId('splitSummary').textContent.includes('chat template'),true,'chat control');
+  set('shardChoice','qwen30','change');
+  set('pcPrice',2500);
+  same(byId('baseDelta').textContent, 'Same cost', 'purchase parity');
+  same(byId('shardRows').lastElementChild.cells[6].textContent, '$5,000', 'two-PC override');
+  set('gpuPrice',20000);
+  same(byId('baseDelta').textContent, '$5,000 more (25%)', 'premium');
+  set('pcPrice',0);
+  same(byId('baseDelta').textContent, '$20,000 less (100%)', 'owned PC scenario');
+  for (const [id, bad] of [['pcPrice',-1],['pcPrice',''],['pcPrice',1.5],['gpuPrice',0],['gpuPrice','']]) {
+    byId('resetPrices').click();
+    set(id,bad);
+    same(byId('priceError').hidden, false, 'invalid price alert');
+    same(byId('priceResults').hidden, true, 'hide invalid estimate');
+    same(byId('costTop').hidden, true, 'hide invalid headline');
+    same(byId('costRows').children.length, 0, 'clear invalid costs');
+    same(byId('baseDelta').textContent, '', 'clear invalid result');
+  }
+  byId('resetPrices').click();
   same(byId('pairLabel').textContent, 'Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11)', 'paired names');
   same(byId('memoryTitle').textContent, 'Qwen3.6 35B on Panther Lake 2 · Windows 11', 'retest machine');
   same(byId('wideRate').textContent, 'Panther Lake 1 tok/s', 'high load machine');
@@ -101,6 +161,17 @@ function verifyMatrix({points, paired, memory, preview}) {
          p.replicas.toLocaleString() + (p.replicas === 1 ? ' PC' : ' PCs'), 'PC count');
     same(byId('rate').textContent, p.rate.toFixed(2), 'PC rate');
     same(byId('target').value, p.target.toFixed(2), 'GPU rate');
+    const priced = p.device !== 'lunar' && p.gpu === 'h100';
+    same(byId('priceResults').hidden, !priced, 'H100 on Panther Lake only');
+    same(byId('costTop').hidden, !priced, 'headline applicability');
+    if (priced) {
+      const cost = byId('costRows').querySelector('tr.pick');
+      same(cost.cells[1].textContent, String(p.replicas), 'cost count');
+      same(cost.cells[2].textContent, String(p.streams*p.replicas), 'cost requests');
+      same(cost.cells[3].textContent, cash(1700*p.replicas), 'fleet price');
+      const saving = 25000-1700*p.replicas;
+      same(cost.cells[4].textContent, cash(Math.abs(saving))+(saving<0?' more':' less'), 'savings');
+    }
     if (p.model === 'qwen35' && p.device === 'beta') {
       const m = memory.find(row => row.c === p.streams);
       same(byId('detail').textContent.includes(m.old.toFixed(2) + ' tok/s at 57%'), true, '35B baseline');
@@ -127,10 +198,14 @@ function verifyMatrix({points, paired, memory, preview}) {
       const count = Math.ceil(p.target / (p.rate * (step / 100)));
       same(byId('whatif').textContent.startsWith(count.toLocaleString() + ' PC'), true, 'scenario');
       same(byId('kept').textContent, step + '%', 'percentage');
+      if (priced) {
+        same(byId('sensitivityDetail').textContent.startsWith(count + ' PCs for ' + cash(count*1700)), true, 'retained cost');
+      }
       checks++;
     }
   }
   set('reference', 'manual', 'change');
+  same(byId('priceResults').hidden, true, 'unpriced manual target');
   for (const v of ['', '0', '-1', '100000001']) {
     set('target', v);
     same(byId('estimate').textContent, '—', 'invalid target');
@@ -138,6 +213,10 @@ function verifyMatrix({points, paired, memory, preview}) {
   }
   set('target', '1');
   same(byId('estimate').textContent, '1 PC', 'small target');
+  set('model', 'qwen30', 'change');
+  set('pc', preview ? 'panther-lake-1' : 'alpha', 'change');
+  document.querySelector('input[name="load"][value="8"]').click();
+  set('reference','h100','change');
   return {count: points.length, checks};
 }
 

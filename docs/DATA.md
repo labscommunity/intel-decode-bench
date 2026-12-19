@@ -2,6 +2,13 @@
 
 For a quick answer, open the [one-page comparison](../report/intel-decode.pdf). For a particular workload, open the [calculator](../report/capacity.html) locally or filter [capacity.csv](../derived/capacity.csv) by `key`, `device`, `gpu` and `streams`. All rates use generated tokens per second.
 
+## Budget and sharding exports
+
+- [Hardware costs](../derived/hardware-costs.csv) price one fleet per row. Filter to `track=primary`, `streams_per_device=8`, `throughput_retained_pct=100` and PTL 1 for the handout. A negative `savings_usd` or `savings_pct` is a premium. The higher-load series has its own eight-stream control. See the [price sources and formulas](COSTS_AND_SHARDING.md).
+- [Sharding](../derived/sharding.csv) describes placements of one copy. Filter `series=Lab` for two-PC peer runs or `series=One PC` for the matched single-machine runs. The [placement comparison](../derived/placement-comparison.csv) joins them by model. Negative changes mean the two-PC layout decoded more slowly. The `identical_responses` field counts exact matches between decoded texts for the same five prompts. The `same_text_*` columns recompute medians and their percentage difference on just the matched prompts. All five trials remain in the main comparison. The relay and Qwen3 14B chat controls and two earlier studies have their own series labels. Layer counts run from the input stage to the output stage. Each layout includes a separate purchase estimate using the price for the measured RAM capacity. Streams count simultaneous replies for that layout.
+- [Sharding trials](../derived/sharding-trials.csv) preserve the five timed requests per placement or relay capture. Each first and last timestamp is measured in microseconds from the same request cohort origin. Use the logged engine token count when the API reports zero. See the [protocol](SHARDING_PROTOCOL.md).
+- The [handout ZIP](../report/cascadia-brief.zip) contains the one-pager, two editable slides with speaker notes, a PDF of the slides, the offline calculator, device matrix, methods and aggregate CSVs. Extract the archive and open `index.html`. Its local links do not depend on a deployment.
+
 ## Machine names
 
 | Test PC | Short name | OS | Device ID in the archive | ID in the site preview |

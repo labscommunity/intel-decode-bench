@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">How many PCs run one model?</title>
+  <desc id="description">One response on a single PC and split over two 32 GB PCs. Earlier studies used other workloads.</desc>
+  <rect x="0" y="0" width="960" height="540" fill="#ffffff" />
+  <rect x="0" y="0" width="960" height="5" fill="#064dc0" />
+  <text x="32" y="31" fill="#064dc0" font-size="12" font-weight="700" text-anchor="start">CASCADIA     /     PANTHER LAKE   /   SHARDING</text>
+  <text x="928" y="31" fill="#415c6a" font-size="11.5" font-weight="700" text-anchor="end">19 DEC 2026      /      02  OF  02</text>
+  <text x="32" y="69" fill="#102a3b" font-size="29" font-weight="700" text-anchor="start">How many PCs run one model?</text>
+  <text x="32" y="95" fill="#415c6a" font-size="14.6" font-weight="400" text-anchor="start">All six 12B–35B models ran faster on one 32 GB PC. The 70B weights alone took 37.7 GB and required two PCs.</text>
+  <rect x="32" y="111" width="896" height="33" fill="#eff5fc" />
+  <text x="40" y="133" fill="#415c6a" font-size="13" font-weight="700" text-anchor="start">Model</text>
+  <text x="290" y="133" fill="#415c6a" font-size="13" font-weight="700" text-anchor="end">Layers</text>
+  <text x="379" y="133" fill="#415c6a" font-size="13" font-weight="700" text-anchor="end">One PC</text>
+  <text x="473" y="133" fill="#064dc0" font-size="13" font-weight="700" text-anchor="end">Two PCs</text>
+  <rect x="505" y="122" width="15" height="8" fill="#7f98a8" />
+  <text x="527" y="132" fill="#415c6a" font-size="12" font-weight="700" text-anchor="start">One PC</text>
+  <rect x="606" y="122" width="15" height="8" fill="#064dc0" />
+  <text x="628" y="132" fill="#064dc0" font-size="12" font-weight="700" text-anchor="start">Two PCs</text>
+  <text x="819" y="132" fill="#415c6a" font-size="12" font-weight="700" text-anchor="end">tok/s · 1 stream</text>
+  <text x="917" y="133" fill="#415c6a" font-size="12.5" font-weight="700" text-anchor="end">Rate change</text>
+  <rect x="32" y="177.5" width="896" height="0.5" fill="#cad7df" />
+  <text x="40" y="166" fill="#102a3b" font-size="14.4" font-weight="700" text-anchor="start">Gemma 4 12B IT</text>
+  <text x="290" y="166" fill="#102a3b" font-size="14" font-weight="400" text-anchor="end">24/24</text>
+  <text x="379" y="166" fill="#415c6a" font-size="14" font-weight="400" text-anchor="end">8.80</text>
+  <text x="473" y="166" fill="#064dc0" font-size="15" font-weight="700" text-anchor="end">7.63</text>
+  <text x="917" y="166" fill="#102a3b" font-size="14" font-weight="700" text-anchor="end">−13.3%</text>
+  <rect x="505" y="152" width="78.956" height="8" fill="#7f98a8" />
+  <rect x="505" y="162" width="68.465" height="8" fill="#064dc0" />
+  <rect x="32" y="211.5" width="896" height="0.5" fill="#cad7df" />
+  <text x="40" y="200" fill="#102a3b" font-size="14.4" font-weight="700" text-anchor="start">Qwen3 14B</text>
+  <text x="290" y="200" fill="#102a3b" font-size="14" font-weight="400" text-anchor="end">20/20</text>
+  <text x="379" y="200" fill="#415c6a" font-size="14" font-weight="400" text-anchor="end">6.99</text>
+  <text x="473" y="200" fill="#064dc0" font-size="15" font-weight="700" text-anchor="end">4.48</text>
+  <text x="917" y="200" fill="#102a3b" font-size="14" font-weight="700" text-anchor="end">−35.8%</text>
+  <rect x="505" y="186" width="62.674" height="8" fill="#7f98a8" />
+  <rect x="505" y="196" width="40.231" height="8" fill="#064dc0" />
+  <rect x="32" y="245.5" width="896" height="0.5" fill="#cad7df" />
+  <text x="40" y="234" fill="#102a3b" font-size="14.4" font-weight="700" text-anchor="start">gpt-oss-20b</text>
+  <text x="290" y="234" fill="#102a3b" font-size="14" font-weight="400" text-anchor="end">12/12</text>
+  <text x="379" y="234" fill="#415c6a" font-size="14" font-weight="400" text-anchor="end">18.08</text>
+  <text x="473" y="234" fill="#064dc0" font-size="15" font-weight="700" text-anchor="end">12.54</text>
+  <text x="917" y="234" fill="#102a3b" font-size="14" font-weight="700" text-anchor="end">−30.6%</text>
+  <rect x="505" y="220" width="162.174" height="8" fill="#7f98a8" />
+  <rect x="505" y="230" width="112.472" height="8" fill="#064dc0" />
+  <rect x="32" y="279.5" width="896" height="0.5" fill="#cad7df" />
+  <text x="40" y="268" fill="#102a3b" font-size="14.4" font-weight="700" text-anchor="start">Qwen3.6 27B</text>
+  <text x="290" y="268" fill="#102a3b" font-size="14" font-weight="400" text-anchor="end">32/32</text>
+  <text x="379" y="268" fill="#415c6a" font-size="14" font-weight="400" text-anchor="end">4.12</text>
+  <text x="473" y="268" fill="#064dc0" font-size="15" font-weight="700" text-anchor="end">3.92</text>
+  <text x="917" y="268" fill="#102a3b" font-size="14" font-weight="700" text-anchor="end">−4.9%</text>
+  <rect x="505" y="254" width="37.001" height="8" fill="#7f98a8" />
+  <rect x="505" y="264" width="35.183" height="8" fill="#064dc0" />
+  <rect x="32" y="313.5" width="896" height="0.5" fill="#cad7df" />
+  <text x="40" y="302" fill="#102a3b" font-size="14.4" font-weight="700" text-anchor="start">Qwen3 30B-A3B</text>
+  <text x="290" y="302" fill="#102a3b" font-size="14" font-weight="400" text-anchor="end">24/24</text>
+  <text x="379" y="302" fill="#415c6a" font-size="14" font-weight="400" text-anchor="end">29.78</text>
+  <text x="473" y="302" fill="#064dc0" font-size="15" font-weight="700" text-anchor="end">20.94</text>
+  <text x="917" y="302" fill="#102a3b" font-size="14" font-weight="700" text-anchor="end">−29.7%</text>
+  <rect x="505" y="288" width="267.127" height="8" fill="#7f98a8" />
+  <rect x="505" y="298" width="187.833" height="8" fill="#064dc0" />
+  <rect x="32" y="347.5" width="896" height="0.5" fill="#cad7df" />
+  <text x="40" y="336" fill="#102a3b" font-size="14.4" font-weight="700" text-anchor="start">Qwen3.6 35B-A3B</text>
+  <text x="290" y="336" fill="#102a3b" font-size="14" font-weight="400" text-anchor="end">20/20</text>
+  <text x="379" y="336" fill="#415c6a" font-size="14" font-weight="400" text-anchor="end">22.79</text>
+  <text x="473" y="336" fill="#064dc0" font-size="15" font-weight="700" text-anchor="end">14.69</text>
+  <text x="917" y="336" fill="#102a3b" font-size="14" font-weight="700" text-anchor="end">−35.5%</text>
+  <rect x="505" y="322" width="204.488" height="8" fill="#7f98a8" />
+  <rect x="505" y="332" width="131.83" height="8" fill="#064dc0" />
+  <rect x="32" y="348" width="896" height="34" fill="#eaf7f3" />
+  <rect x="32" y="381.5" width="896" height="0.5" fill="#cad7df" />
+  <text x="40" y="370" fill="#102a3b" font-size="14.4" font-weight="700" text-anchor="start">Llama 3.3 70B Instruct</text>
+  <text x="290" y="370" fill="#102a3b" font-size="14" font-weight="400" text-anchor="end">40/40</text>
+  <text x="379" y="370" fill="#415c6a" font-size="14" font-weight="400" text-anchor="end">No fit</text>
+  <text x="473" y="370" fill="#064dc0" font-size="15" font-weight="700" text-anchor="end">1.76</text>
+  <text x="917" y="370" fill="#102a3b" font-size="14" font-weight="700" text-anchor="end">—</text>
+  <rect x="505" y="366" width="15.771" height="8" fill="#064dc0" />
+  <text x="32" y="404" fill="#064dc0" font-size="11.6" font-weight="700" text-anchor="start">EARLIER STUDIES    /    DIFFERENT WORKLOADS AND ENGINES</text>
+  <rect x="32" y="414" width="424" height="54" fill="#f3f6f8" />
+  <text x="43" y="436" fill="#102a3b" font-size="15" font-weight="700" text-anchor="start">Qwen3.5 122B-A10B   /   3 × 32 GB   /   $5,100</text>
+  <text x="43" y="456" fill="#415c6a" font-size="13.5" font-weight="400" text-anchor="start">10.54 tok/s · 1 stream · 2 ms GPU keep-alive</text>
+  <rect x="464" y="414" width="464" height="54" fill="#f3f6f8" />
+  <text x="475" y="436" fill="#102a3b" font-size="15" font-weight="700" text-anchor="start">Inkling 975B   /   11 × 64 GB   /   $25,300</text>
+  <text x="475" y="456" fill="#415c6a" font-size="13.5" font-weight="400" text-anchor="start">7.96 tok/s at 1 stream · 60.29 total at 88 streams</text>
+  <text x="32" y="488" fill="#415c6a" font-size="12" font-weight="400" text-anchor="start">Panther Lake Machine 1 (Ubuntu) alone and with Machine 2 (Windows 11). Five-run medians · 512 in (517 for Qwen3.6) / 256 out.</text>
+  <text x="32" y="506" fill="#415c6a" font-size="12" font-weight="400" text-anchor="start">Two 32 GB PCs cost $3,400. The 64 GB budget is $2,300 per PC. Estimated layout costs depend on model format, context and RAM.</text>
+  <text x="32" y="524" fill="#415c6a" font-size="12" font-weight="400" text-anchor="start">Earlier studies used 975 in / 256 out for Qwen and 23–48 in / 128 out for Inkling. No matching H100 run for 70B, 122B or 975B.</text>
+</svg>

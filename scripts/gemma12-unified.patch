@@ -1,0 +1,44 @@
+--- a/tools/gemma4_surgery/export_gemma4_text.py
++++ b/tools/gemma4_surgery/export_gemma4_text.py
+@@ -170,7 +170,9 @@
+
+     lm = _read_sub_ir("openvino_language_model.xml")
+     emb = _read_sub_ir("openvino_text_embeddings_model.xml")
+-    pl = _read_sub_ir("openvino_text_embeddings_per_layer_model.xml")
++    # The unified 12B text graph has no per-layer embeddings input.
++    pl_file = "openvino_text_embeddings_per_layer_model.xml"
++    pl = _read_sub_ir(pl_file) if os.path.exists(os.path.join(src_dir, pl_file)) else None
+
+     # --- locate LM params ---
+     p_embeds = find_param(lm, "inputs_embeds")
+@@ -204,19 +206,23 @@
+         f"shape={emb_out.get_partial_shape()}")
+
+     # --- per-layer subgraph (input_ids -> per_layer_inputs) ---
+-    pl_ids = find_param(pl, "input_ids") or pl.get_parameters()[0]
+-    pl_out = pl.get_results()[0].input_value(0)
+-    log(f"pl:  input names={sorted(pl_ids.output(0).get_names())} "
+-        f"shape={pl_ids.get_partial_shape()} dtype={pl_ids.get_element_type()}")
+-    log(f"pl:  output dtype={pl_out.get_element_type()} "
+-        f"shape={pl_out.get_partial_shape()}")
++    if pl is None and p_perlayer is not None:
++        raise ValueError("Missing required per-layer embedding IR")
++    if pl is not None:
++        pl_ids = find_param(pl, "input_ids") or pl.get_parameters()[0]
++        pl_out = pl.get_results()[0].input_value(0)
++        log(f"pl:  input names={sorted(pl_ids.output(0).get_names())} "
++            f"shape={pl_ids.get_partial_shape()} dtype={pl_ids.get_element_type()}")
++        log(f"pl:  output dtype={pl_out.get_element_type()} "
++            f"shape={pl_out.get_partial_shape()}")
+
+     # --- single shared input_ids Parameter ---
+     shared_ids = ops.parameter(emb_ids.get_partial_shape(),
+                                emb_ids.get_element_type(), name="input_ids")
+     shared_ids.output(0).set_names({"input_ids"})
+     rewire_param_to_source(emb_ids, shared_ids.output(0), "emb.input_ids")
+-    rewire_param_to_source(pl_ids, shared_ids.output(0), "pl.input_ids")
++    if pl is not None:
++        rewire_param_to_source(pl_ids, shared_ids.output(0), "pl.input_ids")
+
+     # --- neutralize VLM-only token_type_ids (present in 31B / transformers>=5
+     #     exports; absent on E2B). Text-only => every token is text (type 0).

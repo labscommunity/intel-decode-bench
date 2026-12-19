@@ -32,7 +32,7 @@ def build(study, site_url=None, destination=None):
     points, refs, pairs = study.pcs, study.references, study.estimates
     paired, scenarios, wide_counts = study.paired, study.fixed_eight, study.large_counts
     c = canvas.Canvas(
-        str(destination or OUT / "intel-decode.pdf"), pagesize=(612, 792), invariant=1, pageCompression=1
+        str(destination or OUT / "device-matrix.pdf"), pagesize=(612, 792), invariant=1, pageCompression=1
     )
     c.setTitle("Intel PC decode throughput per NVIDIA GPU")
     c.setAuthor("Cascadia")

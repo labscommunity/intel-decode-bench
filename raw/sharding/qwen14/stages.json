@@ -1,0 +1,176 @@
+{
+  "copy": {
+    "files": {
+      "config.json": {
+        "bytes": 768,
+        "sha256": "e94763a86072285acb31c2c9cbb9de07daa27a92146780c8ecbd2c155f408b89"
+      },
+      "generation_config.json": {
+        "bytes": 214,
+        "sha256": "81051cd3f6e77013827148d0b8a6ead93f8ac390d5ab805f849199f0af6a08db"
+      },
+      "openvino_detokenizer.bin": {
+        "bytes": 2189717,
+        "sha256": "d73093f72c80ebcaffb76a192727170ecd3c6a06c4df52df0e76b3f70ad9d7f7"
+      },
+      "openvino_detokenizer.xml": {
+        "bytes": 11383,
+        "sha256": "12c3bef7d6c2046627e425b7eeb84b1f2e4501a8e782d868940dc942a43b3fdc"
+      },
+      "openvino_tokenizer.bin": {
+        "bytes": 5588868,
+        "sha256": "1e31f7285e95a4d08f1e5516c5099f96e169253100b4919db936990fa1923395"
+      },
+      "openvino_tokenizer.xml": {
+        "bytes": 27343,
+        "sha256": "51358f24970c2597d53a5b226d29640e376bc28962120ff0c8579e70bc2cd5a1"
+      },
+      "pipeline_config.json": {
+        "bytes": 4974,
+        "sha256": "346eefcff0e1258c9d0e34bce2c373f9254684ac430733ecf71431bc723c822e"
+      },
+      "special_tokens_map.json": {
+        "bytes": 613,
+        "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+      },
+      "stage_1/openvino_model.bin": {
+        "bytes": 4733567196,
+        "sha256": "39484aa2000ebfacb359164382afba66a0dbf2a9bfd42b00e8cfdfc6b79e71ec"
+      },
+      "stage_1/openvino_model.xml": {
+        "bytes": 2096213,
+        "sha256": "f9013fda6200de58154801ea1a21cde5ca35776c512b12cc61970b774869a843"
+      },
+      "stage_1/stage_config.json": {
+        "bytes": 2166,
+        "sha256": "c2d2e8c8906b50572296bd9bf53b20082d136ef0666d8608049bbcac4f25d1f4"
+      },
+      "tokenizer.json": {
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      "tokenizer/config.json": {
+        "bytes": 768,
+        "sha256": "e94763a86072285acb31c2c9cbb9de07daa27a92146780c8ecbd2c155f408b89"
+      },
+      "tokenizer/generation_config.json": {
+        "bytes": 214,
+        "sha256": "81051cd3f6e77013827148d0b8a6ead93f8ac390d5ab805f849199f0af6a08db"
+      },
+      "tokenizer/special_tokens_map.json": {
+        "bytes": 613,
+        "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+      },
+      "tokenizer/tokenizer.json": {
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      "tokenizer/tokenizer_config.json": {
+        "bytes": 9706,
+        "sha256": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0"
+      },
+      "tokenizer_config.json": {
+        "bytes": 9706,
+        "sha256": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0"
+      }
+    },
+    "layers": [
+      20,
+      20
+    ],
+    "tree": "qwen14"
+  },
+  "source": {
+    "files": {
+      "config.json": {
+        "bytes": 768,
+        "sha256": "e94763a86072285acb31c2c9cbb9de07daa27a92146780c8ecbd2c155f408b89"
+      },
+      "generation_config.json": {
+        "bytes": 214,
+        "sha256": "81051cd3f6e77013827148d0b8a6ead93f8ac390d5ab805f849199f0af6a08db"
+      },
+      "openvino_detokenizer.bin": {
+        "bytes": 2189717,
+        "sha256": "d73093f72c80ebcaffb76a192727170ecd3c6a06c4df52df0e76b3f70ad9d7f7"
+      },
+      "openvino_detokenizer.xml": {
+        "bytes": 11383,
+        "sha256": "12c3bef7d6c2046627e425b7eeb84b1f2e4501a8e782d868940dc942a43b3fdc"
+      },
+      "openvino_tokenizer.bin": {
+        "bytes": 5588868,
+        "sha256": "1e31f7285e95a4d08f1e5516c5099f96e169253100b4919db936990fa1923395"
+      },
+      "openvino_tokenizer.xml": {
+        "bytes": 27343,
+        "sha256": "51358f24970c2597d53a5b226d29640e376bc28962120ff0c8579e70bc2cd5a1"
+      },
+      "pipeline_config.json": {
+        "bytes": 4974,
+        "sha256": "346eefcff0e1258c9d0e34bce2c373f9254684ac430733ecf71431bc723c822e"
+      },
+      "special_tokens_map.json": {
+        "bytes": 613,
+        "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+      },
+      "stage_0/openvino_model.bin": {
+        "bytes": 4975446748,
+        "sha256": "8a30b020c1c8038010f4887aa0c7b58464dfabe42cc67a3074cf30cb30b13bad"
+      },
+      "stage_0/openvino_model.xml": {
+        "bytes": 2056647,
+        "sha256": "7d9c75c999ee8dd90aeee142418b655de57f60dcd3ec86b6aaf1ee900c26fd62"
+      },
+      "stage_0/stage_config.json": {
+        "bytes": 2121,
+        "sha256": "c25caa360702203c4d3f200ea93193fc974ed658acfc81b5226767e3c054b673"
+      },
+      "stage_1/openvino_model.bin": {
+        "bytes": 4733567196,
+        "sha256": "39484aa2000ebfacb359164382afba66a0dbf2a9bfd42b00e8cfdfc6b79e71ec"
+      },
+      "stage_1/openvino_model.xml": {
+        "bytes": 2096213,
+        "sha256": "f9013fda6200de58154801ea1a21cde5ca35776c512b12cc61970b774869a843"
+      },
+      "stage_1/stage_config.json": {
+        "bytes": 2166,
+        "sha256": "c2d2e8c8906b50572296bd9bf53b20082d136ef0666d8608049bbcac4f25d1f4"
+      },
+      "tokenizer.json": {
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      "tokenizer/config.json": {
+        "bytes": 768,
+        "sha256": "e94763a86072285acb31c2c9cbb9de07daa27a92146780c8ecbd2c155f408b89"
+      },
+      "tokenizer/generation_config.json": {
+        "bytes": 214,
+        "sha256": "81051cd3f6e77013827148d0b8a6ead93f8ac390d5ab805f849199f0af6a08db"
+      },
+      "tokenizer/special_tokens_map.json": {
+        "bytes": 613,
+        "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+      },
+      "tokenizer/tokenizer.json": {
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      "tokenizer/tokenizer_config.json": {
+        "bytes": 9706,
+        "sha256": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0"
+      },
+      "tokenizer_config.json": {
+        "bytes": 9706,
+        "sha256": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0"
+      }
+    },
+    "layers": [
+      20,
+      20
+    ],
+    "tree": "qwen14"
+  }
+}

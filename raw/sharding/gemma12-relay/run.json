@@ -1,0 +1,16 @@
+{
+  "key": "gemma12",
+  "engine": "ov-runtime",
+  "model": "gemma12-r2",
+  "utc": "2026-12-19T16:47:15+00:00",
+  "stages": 2,
+  "ir_revision": "8c01ef52dcdd15d7de6cfc07dcbeafdb4069cbde",
+  "input_ids_sha256": "65510e3c78ab19e8a53ba49aec9bee889cc6d46743dde287a56891410ff71579",
+  "prompt_sha256": "e14613f05398c1ea8a0acf2e2cf39fefd1e8d81482f9e50a793c0c72ae2b1853",
+  "source_revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+  "transport": "controller",
+  "log_sha256": {
+    "rank0": "3e8219767ac0020e5ff639a789835cfea4dca3633bc31e7852c958e42d2968ba",
+    "rank1": "6d5a959d2d9cafae354054bdf395df93ea22dcc1afe79d709c5737545a9c3b4e"
+  }
+}

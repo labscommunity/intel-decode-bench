@@ -1,0 +1,25 @@
+machine,run,key,model,series,pcs,gb_per_pc,layer_split,streams,repeats,engine_prompt_tokens,output_tokens,statistic,decode_tps,min_tps,max_tps,layout_usd,engine,link
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),gemma12,gemma12,Gemma 4 12B IT,Lab,2,32,24/24,1,5,512,256,median,7.631401511376624,5.704998551937132,7.682967382549498,3400,ov-runtime,Tailscale peer
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen14,qwen14,Qwen3 14B,Lab,2,32,20/20,1,5,512,256,median,4.484310216280392,4.4515986581101,4.530120773019808,3400,ov-runtime,Tailscale peer
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),oss20,oss20,gpt-oss-20b,Lab,2,32,12/12,1,5,512,256,median,12.536697494651623,12.03129665813514,12.65428111947016,3400,ov-runtime,Tailscale peer
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen27,qwen27,Qwen3.6 27B,Lab,2,32,32/32,1,5,517,256,median,3.9216292988708137,3.9197869554286098,3.9319110804014294,3400,qwen35,Tailscale peer
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen30,qwen30,Qwen3 30B-A3B Instruct 2507,Lab,2,32,24/24,1,5,512,256,median,20.93680631434373,20.61430299565434,21.085871093718346,3400,ov-runtime,Tailscale peer
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen35,qwen35,Qwen3.6 35B-A3B,Lab,2,32,20/20,1,5,517,256,median,14.694410712928436,13.594792650623106,15.097704349648623,3400,qwen35,Tailscale peer
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),llama70,llama70,Llama 3.3 70B Instruct,Lab,2,32,40/40,1,5,512,256,median,1.7579697074105538,1.7565123781323964,1.7597020569088335,3400,ov-runtime,Tailscale peer
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),gemma12-relay,gemma12,Gemma 4 12B IT,Relay control,2,32,24/24,1,5,512,256,median,7.354210562411378,3.932576454761044,7.394432085432543,3400,ov-runtime,Controller SSH relay
+Panther Lake 1 (Ubuntu),gemma12-local,gemma12,Gemma 4 12B IT,One PC,1,32,48,1,5,512,256,median,8.800798988301564,8.797605091791624,8.803782436371181,1700,ov-runtime,Local
+Panther Lake 1 (Ubuntu),qwen14-local,qwen14,Qwen3 14B,One PC,1,32,40,1,5,512,256,median,6.985949392851138,6.969519530616252,6.988667943446055,1700,ov-runtime,Local
+Panther Lake 1 (Ubuntu),oss20-local,oss20,gpt-oss-20b,One PC,1,32,24,1,5,512,256,median,18.076678291979327,17.934600739918327,18.084910142464413,1700,ov-runtime,Local
+Panther Lake 1 (Ubuntu),qwen27-local,qwen27,Qwen3.6 27B,One PC,1,32,32+32,1,5,517,256,median,4.124269046092799,4.110569085560867,4.125026545759065,1700,qwen35,Local
+Panther Lake 1 (Ubuntu),qwen30-local,qwen30,Qwen3 30B-A3B Instruct 2507,One PC,1,32,48,1,5,512,256,median,29.775270271879744,29.459630659411665,29.8378470975322,1700,ov-runtime,Local
+Panther Lake 1 (Ubuntu),qwen35-local,qwen35,Qwen3.6 35B-A3B,One PC,1,32,20+20,1,5,517,256,median,22.793281827667236,22.327565524837883,22.97506142675492,1700,qwen35,Local
+Panther Lake 1 (Ubuntu) + Panther Lake 2 (Windows 11),qwen14-chat,qwen14,Qwen3 14B,Chat control,2,32,20/20,1,5,512,256,median,4.688511649811498,4.512503696492612,4.773742931209952,3400,ov-runtime,Tailscale peer
+Panther Lake 1 (Ubuntu),qwen14-chat-local,qwen14,Qwen3 14B,Chat control,1,32,40,1,5,512,256,median,7.1474300966621245,7.145161407374877,7.148645944134425,1700,ov-runtime,Local
+Panther Lake · Windows,one35,qwen35,Qwen3.6 35B-A3B,ECG,1,32,40,1,6,975,256,median via TTFT probe,33.1815,32.873,33.431,1700,Qwen3.6,Local
+Panther Lake · Windows,two35,qwen35,Qwen3.6 35B-A3B,ECG,2,32,20/20,1,3,975,256,median via TTFT probe,20.084,18.944,21.054,3400,Qwen3.6,2.5 GbE
+Panther Lake · Windows,three35,qwen35,Qwen3.6 35B-A3B,ECG,3,32,13/13/14,1,3,975,256,median via TTFT probe,17.749,17.163,19.15,5100,Qwen3.6,2.5 GbE
+Panther Lake · Windows,three122,qwen122,Qwen3.5 122B-A10B,ECG,3,32,16/16/16,1,3,975,256,median via TTFT probe,10.541,10.501,10.58,5100,2 ms keep-alive,2.5 GbE
+Panther Lake · Windows,without122,qwen122,Qwen3.5 122B-A10B,ECG,3,32,16/16/16,1,2,975,256,median via TTFT probe,2.6390000000000002,2.495,2.783,5100,keep-alive off,2.5 GbE
+Panther Lake · Inkling,inkling-1,inkling975,Inkling 975B-A41B,Inkling,11,64,6 per PC,1,2,25–48,128,mean of two phase rates,7.959989294843007,5.676967862223407,10.243010727462607,25300,Cascadia resident MoE,1 GbE
+Panther Lake · Inkling,inkling-8,inkling975,Inkling 975B-A41B,Inkling,11,64,6 per PC,8,2,25–48,128,mean of two phase rates,18.59619901841775,18.569429276904877,18.622968759930625,25300,Cascadia resident MoE,1 GbE
+Panther Lake · Inkling,inkling-88,inkling975,Inkling 975B-A41B,Inkling,11,64,6 per PC,88,2,23–48,128,mean of two phase rates,60.286375128761485,58.86086641981964,61.71188383770333,25300,Cascadia resident MoE,1 GbE

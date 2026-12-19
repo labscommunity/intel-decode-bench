@@ -22,14 +22,49 @@
 @media(max-width:710px){#memBars{grid-template-columns:1fr;gap:.7rem}.memCase{padding:.85rem}}
 #scenario{text-wrap:balance}
 @media(max-width:370px){#model{padding-inline:6px;font-size:.89rem}}
+.jump{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;margin:-.65rem 0 1.5rem;font-size:.91rem}
+.jump a,.priceInfo a{color:#124ebc;text-underline-offset:3px}
+#costs,#shards{scroll-margin-top:1rem}
+#costTop{margin-top:.8rem;padding-top:.7rem;border-top:1px solid #466273;font-weight:650;color:#8bf6dc}
+#costTop.over{color:#ffcfb1}
+#shardChoice{min-width:0;max-width:100%}
+#placementSelect{display:grid;gap:.8rem;grid-template-columns: minmax(175px,.65fr) minmax(0,1.35fr);align-items:center}
+@media(max-width:700px){#placementSelect{grid-template-columns:1fr;gap:0}}
+.priceInputs,.pricePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.priceInputs{margin-top:1rem}
+.priceInputs label{margin:0}
+.priceInputs input:invalid{border-color:#97371b}
+.pricePair>div{background:#f0f5fb;border-radius:.55rem;padding:1rem 1.2rem}
+.pricePair strong{display:block;font-size:clamp(1.25rem,2.7vw,1.8rem);line-height:1.28;margin:.22rem 0;overflow-wrap:anywhere}
+.pricePair small{display:block}
+#costs .less{color:#00614d;font-weight:650}
+#costs .more,#priceError{color:#963813;font-weight:650}
+#costs table :is(th,td):nth-child(n+2),#shards table :is(th,td):nth-child(n+2){text-align:right}
+#costs .sub,#shards .sub{margin-top:.6rem}
+#summaryLine{margin-top:1rem;font-weight:650}
+.priceInfo{margin-top:.75rem}
+#shards h3{margin:1.3rem 0 .3rem;font-size:1.02rem}
+#shards .splitNote{background:#eff7f6;border-left:3px solid #007262;padding:.75rem 1rem;margin-top:1rem}
+#costs .sub,#shards .sub,.priceInfo{max-width:100ch}
+@media(max-width:640px){
+ .pricePair,.priceInputs{grid-template-columns:1fr;gap:.55rem}
+ .priceInputs input{margin-bottom:.35rem}
+ #costs tr,#shards tr{display:block;padding:.7rem;border-bottom:1px solid #d6e1e8}
+ #costs td,#shards td{display:flex;align-items:baseline;justify-content:space-between;text-align:right;gap:.45rem;white-space:normal;padding:.12rem 0;border:none;font-size:.85rem}
+ #costs td:first-child,#shards td:first-child{font-weight:700;font-size:.94rem;margin-bottom:.22rem;text-align:left}
+ #costs table,#shards table,#costs tbody,#shards tbody{display:block;width:100%}
+ #costs thead,#shards thead{clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden}
+ #costs td:not(:first-child):before,#shards td:not(:first-child):before{content:attr(data-label);font-weight:400;text-align:left;color:#405e6b}
+}
 </style>
 <main>
 <header><div class="eyebrow">Cascadia &nbsp; / &nbsp; Decode benchmark</div><div class="sub" id="date"></div></header>
 <h1>How many Intel PCs?</h1>
-<p class="lead">Compare one GPU with a fleet of identical PCs serving independent requests. Panther Lake 1 runs Ubuntu and Panther Lake 2 runs Windows 11.</p>
+<p class="lead">Estimate the cost of matching one GPU with independent copies of a model. See how fast one reply runs when Cascadia splits a model across PCs.</p>
+<div class="jump"><a href="#costs">Hardware savings</a><a href="#shards">Sharding results</a><a href="#matrix">All GPU comparisons</a><a href="#wideBoth">Higher loads</a></div>
 <div class="grid">
 <section aria-label="Capacity calculation">
-<div class="card" aria-live="polite"><small id="scenario">Estimated independent replicas</small><div class="number" id="estimate">—</div><p id="reason"></p></div>
+<div class="card" aria-live="polite"><small id="scenario">Estimated independent replicas</small><div class="number" id="estimate">—</div><p id="reason"></p><p id="costTop" hidden></p></div>
 <label for="model">Model</label><select id="model"></select>
 <label for="pc">Test system</label><select id="pc"></select>
 <fieldset><legend>Streams per device</legend><label><input type="radio" name="load" value="1"><span>1</span></label><label><input type="radio" name="load" value="2"><span>2</span></label><label><input type="radio" name="load" value="4"><span>4</span></label><label><input type="radio" name="load" value="8" checked><span>8</span></label></fieldset>
@@ -51,6 +86,45 @@
 <div><label for="efficiency">Share of standalone throughput retained <output id="kept" for="efficiency">90%</output></label>
 <input type="range" min="1" max="100" step="1" value="90" id="efficiency">
 <p id="whatif" aria-live="polite"></p></div>
+</section>
+<section class="table" id="costs">
+<div class="stack"><h2>What would the PCs cost?</h2><button type="button" id="resetPrices">Reset prices</button></div>
+<p class="sub">Enter whole US dollars for each 32 GB Panther Lake PC and for one H100 SXM. The default PC budget includes the barebone, RAM and SSD. The H100 price covers the accelerator alone. Both estimates exclude networking, software, power, tax and support.</p>
+<div class="priceInputs">
+<label for="pcPrice">Per PC · USD<input type="number" min="0" max="10000000" step="1" required id="pcPrice" inputmode="numeric"></label>
+<label for="gpuPrice">One H100 · USD<input type="number" min="1" max="10000000" step="1" required id="gpuPrice" inputmode="numeric"></label>
+</div>
+<p id="priceError" role="alert" hidden></p>
+<p id="costUnavailable" hidden>Choose a Panther Lake PC and the measured H100 comparison above to estimate savings.</p>
+<div id="priceResults">
+<div class="pricePair" aria-live="polite">
+<div><small id="baseTitle"></small><strong id="baseDelta"></strong><small id="baseDetail"></small></div>
+<div><small id="sensitivityTitle"></small><strong id="sensitivityDelta"></strong><small id="sensitivityDetail"></small></div>
+</div>
+<p id="priceBreak" class="sub"></p>
+<p id="summaryLine"></p>
+<div class="scroll" tabindex="0"><table aria-label="Upfront cost at the selected load"><thead><tr><th>Model</th><th>PCs</th><th>Fleet requests</th><th>Fleet cost</th><th>vs. H100</th><th id="retainedTitle">With overhead</th></tr></thead><tbody id="costRows"></tbody></table></div>
+<p class="sub">Select a model to see its cost above. Fleet cost assumes each PC sustains its standalone throughput. The last column uses the throughput slider above. Each PC serves a separate set of requests. One H100 handles only the selected number of streams in this comparison.</p>
+<p id="loadCost" class="sub"></p>
+</div>
+<details class="priceInfo"><summary>Default prices and scope</summary><p id="parts"></p><p>The reference price is an illustrative purchase budget. These are upfront equipment estimates. A server quote, operating expenses and cost per token require additional data.</p></details>
+</section>
+<section class="table" id="shards">
+<div class="between"><h2>One model split across PCs</h2><small>Measured · one response</small></div>
+<p class="sub">Each PC holds consecutive layers of one model. Cascadia passes each token through both stages. The 12B–35B models also fit on one 32 GB PC. The 70B weights alone take 37.7 GB. Counts describe configurations that worked for these weights and prompts.</p>
+<div id="placementSelect">
+<label for="shardChoice">Model placement<select id="shardChoice"></select></label>
+<p class="splitNote" id="splitSummary" aria-live="polite"></p>
+</div>
+<div class="scroll" tabindex="0"><table aria-label="Measured single-response sharding on 32 GB Panther Lake PCs"><thead><tr><th>Model</th><th>PTL 1 tok/s</th><th>PCs × GB</th><th>Layers</th><th>Split tok/s</th><th>Five-run range</th><th>Split cost</th></tr></thead><tbody id="shardRows"></tbody></table></div>
+<p class="sub">PTL 1 is Panther Lake Machine 1 on Ubuntu. PTL 2 is Panther Lake Machine 2 on Windows 11. For this comparison we retested one PC with the same Cascadia/OpenVINO engine and streaming client as the two-PC split. These one-PC medians can differ from the independent-copy benchmarks above. We submit 512 tokens and generate 256. Both Qwen3.6 layouts add five internal tokens. Split cost covers a single copy. It does not imply H100 throughput.</p>
+<div class="stack"><h3>Earlier studies with different workloads</h3>
+<label for="largePrice">Per 64 GB PC · USD<input type="number" min="0" max="10000000" step="1" required id="largePrice" inputmode="numeric"></label></div>
+<p class="sub" id="largeBasis"></p>
+<p id="largeError" hidden role="alert">Use a whole dollar amount from $0 to $10,000,000 for the 64 GB PC.</p>
+<div class="scroll" tabindex="0"><table aria-label="Prior Cascadia studies"><thead><tr><th>Model</th><th>PCs × GB</th><th>Layers</th><th>Streams</th><th>Decode tok/s</th><th>Layout cost</th></tr></thead><tbody id="historicalRows"></tbody></table></div>
+<p class="sub" id="ecgDetail"></p>
+<p class="sub">Inkling used a custom Cascadia engine, 64 GB per PC, 23–48 prompt tokens and 128 output tokens. Rates are the mean of two phase totals in tok/s at each load. There is no matching H100 run for 70B, 122B or 975B.</p>
 </section>
 <section class="table" id="matrix">
 <div class="stack"><h2>PCs needed to match one GPU</h2><select id="board" class="mini" aria-label="GPU in comparison table"></select></div>
@@ -101,7 +175,7 @@
 <p class="sub">The original continuation often produced numbers alone. This separate test uses the model’s chat template with thinking off. Both prompts use 512 input tokens and generate 256. The change compares aggregate decode rates.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Device</th><th>Streams</th><th>Original tok/s</th><th>Chat tok/s</th><th>Change</th></tr></thead><tbody id="chatRows"></tbody></table></div>
 </section>
-<details><summary>Timing and assumptions</summary>
+<details><summary>Standalone timing and assumptions</summary>
 <p>Each active request receives a 512-token text prompt and generates 256 tokens. Decode counts tokens arriving after the last stream starts decoding through the first stream to finish. Prefill and drain are excluded. The one-stream rate is 255 divided by the seconds between first and last token.</p>
 <p>Cascadia 0.2.7 uses OpenVINO GenAI 2026.4.1 on the integrated GPU. Direct OpenVINO measurements time the engine instead of the streamed local API. The median covers five timed runs after warm-up. For measured comparisons, the range divides the slowest GPU run by the fastest PC run and the fastest GPU run by the slowest PC run, rounding up each time. It shows sensitivity to the observed repeats. Manual targets stay constant.</p>
 <p>For a target at eight streams, five Intel PCs need forty independent requests to realize the projected throughput. The required percentage divides the target by the sum of the projected PCs’ standalone rates. It is a threshold for the fleet. Extra replicas cannot accelerate a single response. The fixed request estimate splits the same total number of requests across identical PCs. It sums measured median rates at loads of 1, 2, 4 or 8 and picks the smallest feasible count. This estimates ideal capacity without network or scheduling overhead.</p></details>
@@ -119,7 +193,125 @@ const firstGPU=(a,b)=>a===b?0:a==='h100'?-1:b==='h100'?1:a.localeCompare(b);
 const chosen=()=>Number(document.querySelector('[name=load]:checked').value);
 for(const [k,v] of Object.entries(data.models))$('model').add(new Option(v,k));
 if(data.models.qwen30)$('model').value='qwen30';
-$('date').textContent='Private study  /  '+rows.map(x=>x.date).sort().at(-1);
+$('date').textContent='Private study  /  '+data.prices.as_of;
+const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const direction=n=>n>0?'less':n<0?'more':'equal';
+const relative=n=>n===0?'Same cost':usd(Math.abs(n))+' '+direction(n);
+const cardDiff=(delta,reference)=>relative(delta)+(delta?' ('+Number((100*Math.abs(delta)/reference).toFixed(1)).toLocaleString('en-US')+'%)':'');
+const splitSeries=data.splits.filter(x=>x.series==='Lab');
+const byRun=name=>data.splits.find(x=>x.run===name);
+const shardChoices=splitSeries.concat([byRun('three122'),byRun('inkling-1')]);
+for(const r of shardChoices)$('shardChoice').add(new Option(r.model,r.key));
+let lastPrimary;
+$('shardChoice').onchange=()=>splitPanel($('shardChoice').value,$('pcPrice').validity.valid?$('pcPrice').valueAsNumber:null);
+function fillRow(body,values,pick=false){
+ const parent=$(body), tr=el('tr',''), headings=parent.closest('table').tHead.rows[0].cells;
+ tr.classList.toggle('pick',pick);
+ values.forEach((v,i)=>{
+  const cell=el('td',String(v));cell.dataset.label=headings[i].textContent;
+  tr.append(cell);
+ });
+ parent.append(tr);
+ return tr;
+}
+function resetPrices(){
+ $('pcPrice').value=data.prices.ptl_32gb_usd;
+ $('largePrice').value=data.prices.ptl_64gb_usd;
+ $('gpuPrice').value=data.prices.h100_usd;
+}
+resetPrices();
+$('parts').append('Parts estimate on '+data.prices.as_of+' · ');
+const partPrice=cents=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+for(const part of data.prices.components){
+ const a=el('a',part.part);a.href=part.url;a.rel='noreferrer';a.target='_blank';
+ $('parts').append(a,' '+partPrice(part.price_cents)+'. ');
+}
+$('parts').append('Rounded up to '+usd(data.prices.ptl_32gb_usd)+' per PC.');
+function costPanel(k,d,ref){
+ const validPC=$('pcPrice').validity.valid, validGPU=$('gpuPrice').validity.valid;
+ const pc=validPC?$('pcPrice').valueAsNumber:null, gpu=$('gpuPrice').valueAsNumber;
+ const eligible=data.hardware[d].platform==='Panther Lake'&&ref?.device==='h100';
+ const pct=$('efficiency').valueAsNumber, streams=chosen();
+ $('priceResults').hidden=!(eligible&&validPC&&validGPU);
+ $('priceError').hidden=validPC&&validGPU;
+ $('priceError').textContent=validPC&&validGPU?'':'Use whole-dollar prices up to $10,000,000. The PC price may be zero and the H100 price must be positive.';
+ $('costUnavailable').hidden=eligible;
+ $('costRows').replaceChildren();
+ $('costTop').hidden=true;
+ $('costTop').textContent='';
+ for(const id of ['baseTitle','baseDelta','baseDetail','sensitivityTitle','sensitivityDelta','sensitivityDetail','priceBreak','summaryLine','loadCost'])$(id).textContent='';
+ if(lastPrimary!==k){$('shardChoice').value=k;lastPrimary=k}
+ splitPanel($('shardChoice').value,pc);
+ if($('priceResults').hidden)return;
+ const machine=label(d);
+ $('summaryLine').textContent=machine+' · '+streams+' stream'+(streams===1?'':'s')+' per device · versus '+usd(gpu);
+ $('retainedTitle').textContent='At '+pct+'% retained';
+ for(const model of Object.keys(data.models)){
+  const r=rows.find(x=>x.key===model&&x.device===d&&x.concurrency===streams);
+  const h=data.references.find(x=>x.key===model&&x.device==='h100'&&x.concurrency===streams);
+  if(!r||!h)continue;
+  const n=Math.ceil(h.decode_tps/r.decode_tps), adjusted=Math.ceil(h.decode_tps/(r.decode_tps*pct/100));
+  const delta=gpu-n*pc, diff=gpu-adjusted*pc;
+  const tr=fillRow('costRows',[data.models[model],n,n*streams,usd(n*pc),relative(delta),relative(diff)],model===k);
+  tr.cells[4].classList.add(direction(delta));tr.cells[5].classList.add(direction(diff));
+  const pick=el('button',data.models[model]);
+  pick.type='button';
+  pick.onclick=()=>{
+   $('model').value=model;systems(d);refresh();
+   $('costRows').querySelector('tr.pick button')?.focus({preventScroll:true});
+  };
+  tr.cells[0].replaceChildren(pick);
+  if(model!==k)continue;
+  $('costTop').hidden=false;
+  $('costTop').classList.toggle('over',delta<0);
+  $('costTop').textContent=usd(n*pc)+' at '+usd(pc)+' per PC · '+cardDiff(delta,gpu)+' vs. the H100 at '+usd(gpu)+'.';
+  for(const [id,count,amount,cap] of [['base',n,delta,100],['sensitivity',adjusted,diff,pct]]){
+   $(id+'Title').textContent=data.models[model]+' · '+cap+'% retained';
+   $(id+'Delta').textContent=cardDiff(amount,gpu);
+   $(id+'Delta').className=direction(amount);
+   $(id+'Detail').textContent=count+' PCs for '+usd(count*pc)+' · '+(count*streams).toLocaleString('en-US')+' requests';
+  }
+  $('priceBreak').textContent='At full throughput, '+n+' PCs stay within the budget at '+usd(Math.floor(gpu/n))+' each or less. At '+pct+'% retained, the ceiling is '+usd(Math.floor(gpu/adjusted))+' each.';
+  const wide=data.wideCounts.find(x=>x.device===d&&x.model===r.model&&x.gpu===h.gpu&&x.streams===64);
+  if(wide)$('loadCost').textContent='Separate high-load test · '+r.model+' at 64 streams per device projects to '+wide.replicas+' PCs at full throughput, costing '+usd(wide.replicas*pc)+' ('+relative(gpu-wide.replicas*pc)+'). This test used a larger scheduler and repeated inputs.';
+ }
+}
+function splitPanel(k,price){
+ $('splitSummary').textContent='';
+ const large=$('largePrice').validity.valid?$('largePrice').valueAsNumber:null;
+ $('largeError').hidden=large!==null;
+ const layout=r=>r.pcs+' × '+r.gb_per_pc+' GB', spend=r=>{
+  const quote=r.gb_per_pc===32?price:large;
+  return quote===null?'—':usd(quote*r.pcs);
+ };
+ $('shardRows').replaceChildren();$('historicalRows').replaceChildren();
+ for(const r of splitSeries){
+  const one=byRun(r.key+'-local');
+  const digits=fmt(r.min_tps)===fmt(r.max_tps)?3:2;
+  fillRow('shardRows',[r.model,one?fmt(one.decode_tps):'Doesn’t fit',layout(r),r.layer_split,fmt(r.decode_tps),r.min_tps.toFixed(digits)+'–'+r.max_tps.toFixed(digits),spend(r)],r.key===k);
+  if(r.key===k&&!one){
+   $('splitSummary').textContent=r.model+' · The 37.7 GB weight file needs at least two 32 GB machines to stay in memory. Cascadia split 80 layers evenly across PTL 1 + PTL 2 and decoded one response at '+fmt(r.decode_tps)+' tok/s.'+(price===null?'':' This pair costs '+spend(r)+'.');
+  }else if(r.key===k){
+   const change=100*(r.decode_tps/one.decode_tps-1);
+   const pair=data.paired.find(m=>m.key===k&&m.per_pc===8);
+   const multi=pair?' With a full copy on each PC, '+pair.total_concurrency+' replies totaled '+fmt(pair.paired_tps)+' tok/s.':'';
+   $('splitSummary').textContent=r.model+' · One reply ran at '+fmt(one.decode_tps)+' tok/s on PTL 1 alone and '+fmt(r.decode_tps)+' tok/s across PTL 1 + PTL 2 ('+Math.abs(change).toFixed(1)+'% '+(change<0?'slower':'faster')+').'+multi;
+   if(k==='qwen14')$('splitSummary').textContent+=' The plain prompts produced lists of numbers. With the chat template, one reply ran at '+fmt(byRun('qwen14-chat-local').decode_tps)+' tok/s on PTL 1 and '+fmt(byRun('qwen14-chat').decode_tps)+' tok/s across both PCs.';
+   if(k==='oss20')$('splitSummary').textContent+=' Both placements use an explicit OpenVINO implementation of attention that preserves the learned sink weights.';
+  }
+ }
+ for(const r of data.splits.filter(r=>['ECG','Inkling'].includes(r.series)&&r.run!=='without122')){
+  fillRow('historicalRows',[r.model,layout(r),r.layer_split,r.streams,fmt(r.decode_tps),spend(r)],r.key===k);
+  if(k==='qwen122'&&r.run==='three122')$('splitSummary').textContent='Earlier Windows study · Three 32 GB PCs each held 16 layers. A single reply ran at '+fmt(r.decode_tps)+' tok/s with a 2 ms GPU keep-alive.'+(price===null?'':' This layout costs '+spend(r)+'.');
+  if(k==='inkling975'&&r.run==='inkling-1')$('splitSummary').textContent='Earlier Inkling study · Eleven 64 GB PCs each held six layers. A single reply ran at '+fmt(r.decode_tps)+' tok/s and 88 simultaneous replies totaled '+fmt(byRun('inkling-88').decode_tps)+' tok/s. This configuration uses different hardware and software.'+(large===null?'':' The estimated purchase is '+spend(r)+'.');
+ }
+ $('ecgDetail').textContent='Earlier Windows runs on Qwen used a 975-token prompt and 256 output tokens. Decode time subtracts a separate first-token probe. The 122B run reached '+fmt(byRun('three122').decode_tps)+' tok/s with a 2 ms GPU keep-alive and '+fmt(byRun('without122').decode_tps)+' tok/s with it off. These figures use different conditions from the two-PC tests above.';
+}
+const kit=data.prices.ram_64gb, kitLink=el('a','two 32 GB modules');
+kitLink.href=kit.url;kitLink.rel='noreferrer';kitLink.target='_blank';
+$('largeBasis').append('Only the Inkling rows use the 64 GB price. The '+usd(data.prices.ptl_64gb_usd)+' estimate uses the same barebone and SSD with ',kitLink,' at '+partPrice(kit.price_cents)+' per kit.');
+for(const id of ['pcPrice','gpuPrice','largePrice'])$(id).oninput=()=>refresh(false);
+$('resetPrices').onclick=()=>{resetPrices();refresh(false)};
 function systems(preferred) {
  const keys=[...new Set(rows.filter(x=>x.key===$('model').value).map(x=>x.device))];
  $('pc').replaceChildren();
@@ -190,6 +382,7 @@ function refresh(reset=true){
   $('kept').textContent=$('efficiency').value+'%';
   $('whatif').textContent=fleet.toLocaleString()+' PC'+(fleet>1?'s':'')+' serving '+(fleet*p.concurrency).toLocaleString()+' independent request'+(fleet*p.concurrency>1?'s':'')+' would deliver a projected '+fmt(fleet*p.decode_tps*keep)+' tok/s.';
  }
+ costPanel(k,d,ref);
  for(const tr of document.querySelectorAll('#rows tr,#sizing tr'))tr.classList.toggle('pick',tr.dataset.k===k&&tr.dataset.d===d);
 }
 for(const k of Object.keys(data.models)){

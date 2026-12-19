@@ -1,0 +1,128 @@
+{
+  "copy": {
+    "files": {
+      "config.json": {
+        "bytes": 896,
+        "sha256": "0b7bc4b7ca16444cd451a167cdf9de46ce1f2653a123ddb05410cc2c3757b450"
+      },
+      "generation_config.json": {
+        "bytes": 183,
+        "sha256": "4ce3d6c93c474450fd6cc84c57706819653313affb57d814b8e7df25b4ba685d"
+      },
+      "pipeline_config.json": {
+        "bytes": 8964,
+        "sha256": "7bde748cd091692b6efcfca81cf28bb4869437226769372fe8d1f4e173a81db5"
+      },
+      "stage_1/openvino_model.bin": {
+        "bytes": 18839331149,
+        "sha256": "33762af3bc3e666152a2c4e93357b96c3b63e0a326a65f8ad595a8bba151bfb9"
+      },
+      "stage_1/openvino_model.xml": {
+        "bytes": 3730278,
+        "sha256": "b715f3c867f241033d440085b89a0efb7efaae8671e6002b889140f3cff28665"
+      },
+      "stage_1/stage_config.json": {
+        "bytes": 4006,
+        "sha256": "a976f484c8c5622456b079ad0baf80e61b80191bb04ace63c85246705fdd584b"
+      },
+      "tokenizer.json": {
+        "bytes": 17209920,
+        "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+      },
+      "tokenizer/config.json": {
+        "bytes": 896,
+        "sha256": "0b7bc4b7ca16444cd451a167cdf9de46ce1f2653a123ddb05410cc2c3757b450"
+      },
+      "tokenizer/generation_config.json": {
+        "bytes": 183,
+        "sha256": "4ce3d6c93c474450fd6cc84c57706819653313affb57d814b8e7df25b4ba685d"
+      },
+      "tokenizer/tokenizer.json": {
+        "bytes": 17209920,
+        "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+      },
+      "tokenizer/tokenizer_config.json": {
+        "bytes": 379,
+        "sha256": "8787373476dc2efa14ae72bf797b6910164e84adf0907cf2fb3b3b33f3475310"
+      },
+      "tokenizer_config.json": {
+        "bytes": 379,
+        "sha256": "8787373476dc2efa14ae72bf797b6910164e84adf0907cf2fb3b3b33f3475310"
+      }
+    },
+    "layers": [
+      40,
+      40
+    ],
+    "tree": "llama70"
+  },
+  "source": {
+    "files": {
+      "config.json": {
+        "bytes": 896,
+        "sha256": "0b7bc4b7ca16444cd451a167cdf9de46ce1f2653a123ddb05410cc2c3757b450"
+      },
+      "generation_config.json": {
+        "bytes": 183,
+        "sha256": "4ce3d6c93c474450fd6cc84c57706819653313affb57d814b8e7df25b4ba685d"
+      },
+      "pipeline_config.json": {
+        "bytes": 8964,
+        "sha256": "7bde748cd091692b6efcfca81cf28bb4869437226769372fe8d1f4e173a81db5"
+      },
+      "stage_0/openvino_model.bin": {
+        "bytes": 18834907469,
+        "sha256": "80ee6c8e83db049e44b81abdcea056939576718ef7883f235c3f097fb9540d82"
+      },
+      "stage_0/openvino_model.xml": {
+        "bytes": 3699127,
+        "sha256": "205508fa7a4ab4ccee7b686e9bfd562d418036caecd83ec113bb64082409fbc8"
+      },
+      "stage_0/stage_config.json": {
+        "bytes": 3961,
+        "sha256": "b5c770f45710bbb50a7f0c7593c3a29349dc54fbd8616bf1078445abbd7e629f"
+      },
+      "stage_1/openvino_model.bin": {
+        "bytes": 18839331149,
+        "sha256": "33762af3bc3e666152a2c4e93357b96c3b63e0a326a65f8ad595a8bba151bfb9"
+      },
+      "stage_1/openvino_model.xml": {
+        "bytes": 3730278,
+        "sha256": "b715f3c867f241033d440085b89a0efb7efaae8671e6002b889140f3cff28665"
+      },
+      "stage_1/stage_config.json": {
+        "bytes": 4006,
+        "sha256": "a976f484c8c5622456b079ad0baf80e61b80191bb04ace63c85246705fdd584b"
+      },
+      "tokenizer.json": {
+        "bytes": 17209920,
+        "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+      },
+      "tokenizer/config.json": {
+        "bytes": 896,
+        "sha256": "0b7bc4b7ca16444cd451a167cdf9de46ce1f2653a123ddb05410cc2c3757b450"
+      },
+      "tokenizer/generation_config.json": {
+        "bytes": 183,
+        "sha256": "4ce3d6c93c474450fd6cc84c57706819653313affb57d814b8e7df25b4ba685d"
+      },
+      "tokenizer/tokenizer.json": {
+        "bytes": 17209920,
+        "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+      },
+      "tokenizer/tokenizer_config.json": {
+        "bytes": 379,
+        "sha256": "8787373476dc2efa14ae72bf797b6910164e84adf0907cf2fb3b3b33f3475310"
+      },
+      "tokenizer_config.json": {
+        "bytes": 379,
+        "sha256": "8787373476dc2efa14ae72bf797b6910164e84adf0907cf2fb3b3b33f3475310"
+      }
+    },
+    "layers": [
+      40,
+      40
+    ],
+    "tree": "llama70"
+  }
+}
